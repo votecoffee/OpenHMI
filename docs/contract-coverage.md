@@ -490,11 +490,22 @@ retained image pages through foreign/missing replies, cursor retry/recovery and
 permission clearing, plus retained explicit recorded-tag selection without foreign
 choices. Existing asset selection/reuse and recorded-tag export checks remain.
 
+Project-history source contracts feed real revision/history, comparison, recovery
+list/detail and project HTTP responses from two offline apps through the focused
+read helper. Reused revision/recovery IDs cannot admit foreign data; missing sources
+are rejected, matching reads recover without repinning, and stale staging is
+rejected before store dispatch without changing the draft. A headless case rejects
+independent history/list/identity source failures while retaining browser copies,
+server recovery rows and restore reason, blocks staging, recovers matching reads,
+and rejects foreign recovery details without opening a merge candidate. No stage,
+merge or preserve operation is replayed. Existing rollback, local conflict recovery,
+merge/import and active-project preservation workflows remain.
+
 ## Next bounded work
 
-1. Extend the source-identity audit to project revision/history and recovery-list
-   reads, preserving dirty drafts, browser recovery copies, permission handling and
-   stage/merge non-replay. Keep exports separate from JSON read contracts.
+1. Audit engineering connection and tag-browser read identity, preserving latest
+   request/selection ownership and explicit browse dispatch. Use offline transport
+   fixtures; do not add polling, PLC I/O or automatic operation retries.
 2. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 

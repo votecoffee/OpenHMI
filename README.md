@@ -446,6 +446,9 @@ Image-picker and recorded-tag searches also check their source project before
 accepting results. Foreign or missing identities show a read error, retain the
 previous confirmed results and selections, and allow an explicit matching-source
 retry. Media and file downloads retain their existing behavior.
+Project history, revision comparisons and recovery-copy reads also verify their
+source project. A failed history refresh retains confirmed history, browser copies
+and the restore reason, and blocks staging until a matching refresh succeeds.
 
 Use **Activity** to inspect operator identity, control/tag context, requested
 values and confirmed/denied/uncertain outcomes. Filter and export the journal;

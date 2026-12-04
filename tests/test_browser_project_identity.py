@@ -411,3 +411,49 @@ class BrowserProjectIdentityTests(unittest.TestCase):
         for app in (original, replacement):
             self.assertEqual(app.state.activity.query()['items'], [])
             app.state.driver.factory.assert_not_called()
+
+    def test_project_history_helpers_reject_foreign_revisions_and_recovery_copies_without_staging(self):
+        from unittest.mock import patch
+        original, client = self.fixture()
+        replacement, other = self.fixture()
+        recovery_id = 'c' * 32
+        for app, current, title in ((original, client, 'Original history'), (replacement, other, 'Foreign history')):
+            state = current.get('/api/project').json()
+            project = {**state['draft'], 'title': title}
+            saved = current.put('/api/project/draft', json={'expected_revision': state['draft_revision'], 'project': project})
+            self.assertEqual(saved.status_code, 200, saved.text)
+            applied = current.post('/api/project/apply', json={'expected_revision': saved.json()['draft_revision'], 'reason': title})
+            self.assertEqual(applied.status_code, 200, applied.text)
+            copy = current.post('/api/project/recoveries', json={'base': state['draft'], 'local': project,
+                'base_revision': state['draft_revision'], 'reason': title})
+            self.assertEqual(copy.status_code, 200, copy.text)
+            with app.state.store.transaction() as db:
+                db.execute('UPDATE project_recovery SET id=? WHERE id=?', (recovery_id, copy.json()['id']))
+        paths = ['/api/project/revisions', '/api/project/recoveries', '/api/project',
+                 '/api/project/revisions/1/compare?scope=screens', '/api/project/revisions/2',
+                 '/api/project/recoveries/' + recovery_id]
+        same = [self.wire(client.get(path)) for path in paths]
+        foreign = [self.wire(other.get(path)) for path in paths]
+        missing = [{**reply, 'headers': {key: value for key, value in reply['headers'].items()
+                                       if key != 'x-openhmi-project'}} for reply in same]
+        self.assertTrue(all(reply['status'] == 200 for reply in same + foreign))
+        before = replacement.state.store.snapshot()
+        with patch.object(replacement.state.store, 'stage', side_effect=AssertionError('No stale stage')) as stage:
+            stale = other.post('/api/project/revisions/1/stage', json={'expected_revision': before['draft_revision'],
+                'reason': 'Old viewer'}, headers={'X-OpenHMI-Project': original.state.project_instance})
+            self.assertEqual(stale.status_code, 409)
+            stage.assert_not_called()
+        result = frontend('http_context', requests=[dict(path='/api/project')]
+                          + [dict(projectHistory=path) for path in paths * 4]
+                          + [dict(path='/api/project/revisions/1/stage', options={'method': 'POST'})],
+                          replies=[self.wire(client.get('/api/project')), *same, *foreign, *missing, *same, self.wire(stale)])
+        for start in (1, 19):
+            self.assertEqual([row['data'] for row in result['results'][start:start + 6]],
+                             [json.loads(reply['body']) for reply in same])
+        self.assertTrue(all(row.get('project_context') and 'data' not in row for row in result['results'][7:19]))
+        self.assertEqual([row['project_changed'] for row in result['results'][7:19]], [True] * 6 + [False] * 6)
+        self.assertTrue(result['results'][-1]['conflict'])
+        self.assertEqual(len(result['calls']), 26)
+        self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance for call in result['calls'][1:]))
+        self.assertEqual(replacement.state.store.snapshot(), before)
+        original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()

@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { api, json } from './api.mjs';
+import { readProjectHistorySnapshot } from './project-history-api.mjs';
 import { SecurityContext, allowed } from './security.jsx';
 import { readCandidate, recoveryPrefix } from './recovery-cache.mjs';
 import './project-history.css';
@@ -76,11 +77,20 @@ export function ProjectHistory() {
   const [message, setMessage] = useState(''), [candidate, setCandidate] = useState(null), [busy, setBusy] = useState(false);
   const [browserCopies, setBrowserCopies] = useState([]);
   const [comparisonGeneration, setComparisonGeneration] = useState(0);
+  const [historyError, setHistoryError] = useState('');
   async function refresh() {
-    const [history, copies] = await Promise.all([api(`/api/project/revisions${before ? `?before_revision=${before}` : ''}`), api(`/api/project/recoveries${recoveryBefore ? `?before_id=${recoveryBefore}` : ''}`)]);
+    let history, copies, project;
+    try {
+      [history, copies, project] = await Promise.all([
+        readProjectHistorySnapshot(`/api/project/revisions${before ? `?before_revision=${before}` : ''}`),
+        readProjectHistorySnapshot(`/api/project/recoveries${recoveryBefore ? `?before_id=${recoveryBefore}` : ''}`),
+        readProjectHistorySnapshot('/api/project'),
+      ]);
+    } catch (error) { setHistoryError(error.message); throw error; }
     setData(history); setRecovery(copies);
+    setHistoryError('');
+    setMessage(previous => previous === historyError ? '' : previous);
     setComparisonGeneration(value => value + 1);
-    const project = await api('/api/project');
     try { const prefix = recoveryPrefix(project.project_id, session?.user); setBrowserCopies(Object.keys(localStorage).filter(key => key.startsWith(prefix)).map(key => ({ key, candidate: readCandidate(key) })).filter(item => item.candidate)); }
     catch { setMessage('Browser recovery storage is unavailable. Server recovery copies are still listed.'); }
   }
@@ -88,7 +98,7 @@ export function ProjectHistory() {
   useEffect(() => {
     let stopped = false;
     setCompare(null);
-    if (selected !== null) api(`/api/project/revisions/${selected}/compare?scope=${scope}`).then(result => { if (!stopped) setCompare(result); }).catch(error => { if (!stopped) setMessage(error.message); });
+    if (selected !== null) readProjectHistorySnapshot(`/api/project/revisions/${selected}/compare?scope=${scope}`).then(result => { if (!stopped) setCompare(result); }).catch(error => { if (!stopped) setMessage(error.message); });
     return () => { stopped = true; };
   }, [selected, scope, comparisonGeneration]);
   async function stage() {
@@ -103,7 +113,7 @@ export function ProjectHistory() {
       if (!file) return;
       if (file.size > 32 * 1024 * 1024) throw new Error('Recovery JSON exceeds 32 MiB');
       const copy = JSON.parse(await file.text());
-      const current = await api('/api/project');
+      const current = await readProjectHistorySnapshot('/api/project');
       if (copy.format !== 'OpenHMI-recovery' || copy.version !== 1 || !copy.base || !copy.local || !copy.base_revision) throw new Error('Choose an OpenHMI local recovery JSON export');
       if (copy.project_id && copy.project_id !== current.project_id) throw new Error('Recovery belongs to a different project. Open the original project before importing it.');
       setCandidate({ base: copy.base, local: copy.local, base_revision: copy.base_revision });
@@ -114,15 +124,16 @@ export function ProjectHistory() {
   return <section className="engineering operations" aria-label="Project revisions"><h1>Project revisions and recovery</h1>
     <p>Applied revisions contain project configuration. Restoring stages a draft for review; Apply live records a new revision. PLC memory, recipes, accounts and operation histories are not rolled back.</p>
     <p role="status">{message}</p><div className="operations-actions"><button onClick={() => refresh().catch(error => setMessage(error.message))}>Refresh project history</button><a href="/">Open staged draft in editor</a></div>
+    {historyError && <p role="alert">Project history unavailable. {historyError}{data && ' Showing the last received history. Refresh before staging a revision.'}</p>}
     <table className="project-changes"><thead><tr><th>Revision</th><th>Recorded user / time</th><th>Reason / source</th><th /></tr></thead><tbody>{data?.items.map(item => <tr key={item.revision}><td>{item.revision}{item.revision === data.active_revision ? ' · active' : ''}{item.baseline ? ' · baseline' : ''}</td><td>{item.actor} ({item.provider})<br />{item.timestamp}</td><td>{item.reason}{item.source_revision ? ` · derived from revision ${item.source_revision}` : ''}</td><td><button onClick={() => setSelected(item.revision)}>Compare revision {item.revision}</button></td></tr>)}</tbody></table>
-    <button onClick={() => setBefore(null)}>Newest revisions</button> <button disabled={!data?.has_more} onClick={() => setBefore(data.next_before_revision)}>Older revisions</button>
+    <button onClick={() => setBefore(null)}>Newest revisions</button> <button disabled={!!historyError || !data?.has_more} onClick={() => setBefore(data.next_before_revision)}>Older revisions</button>
     {selected !== null && <section aria-label="Revision comparison"><h2>Compare revision {selected}</h2><label>Restore scope<select aria-label="Restore scope" value={scope} onChange={event => setScope(event.target.value)}><option value="screens">Screens and presentation only</option><option value="project">Full project configuration</option></select></label>
       {compare?.scope === scope && compare?.revision.revision === selected && <><p>Changes to the current draft:</p><Changes items={compare.changes} /><details><summary>Changes from the active project</summary><Changes items={compare.active_changes} /></details>
-        <label>Restore reason<input aria-label="Restore reason" maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} /></label><button disabled={busy || !reason.trim()} onClick={stage}>Stage revision as draft</button><button onClick={() => exportCandidate({ project: compare.revision.project, revision: compare.revision.revision })}>Export revision JSON</button></>}
+        <label>Restore reason<input aria-label="Restore reason" maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} /></label><button disabled={busy || !!historyError || !reason.trim()} onClick={stage}>Stage revision as draft</button><button onClick={() => exportCandidate({ project: compare.revision.project, revision: compare.revision.revision })}>Export revision JSON</button></>}
     </section>}
     <h2>Browser recovery copies</h2>{browserCopies.map((item, index) => <p key={item.key}>{item.candidate.local.title} · base draft {item.candidate.base_revision} <button onClick={() => setCandidate({ ...item.candidate, browser_key: item.key })}>Review browser copy {index + 1}</button></p>)}{!browserCopies.length && <p>No retained browser candidates for this project and account.</p>}
-    <h2>Retained recovery copies</h2><label>Import local recovery JSON<input aria-label="Import local recovery JSON" type="file" accept="application/json,.json" onChange={importRecovery} /></label><table className="project-changes"><thead><tr><th>Time / user</th><th>Reason</th><th /></tr></thead><tbody>{recovery?.items.map(item => <tr key={item.id}><td>{item.timestamp}<br />{item.actor} ({item.provider})</td><td>{item.reason}</td><td><button onClick={async () => { try { const copy = await api(`/api/project/recoveries/${item.id}`); setCandidate({ base: copy.base, local: copy.local, base_revision: copy.base_revision }); } catch (error) { setMessage(error.message); } }}>Review recovery {item.id.slice(0, 8)}</button></td></tr>)}</tbody></table>
-    <button onClick={() => setRecoveryBefore(null)}>Newest recovery copies</button> <button disabled={!recovery?.has_more} onClick={() => setRecoveryBefore(recovery.next_before_id)}>Older recovery copies</button>
+    <h2>Retained recovery copies</h2><label>Import local recovery JSON<input aria-label="Import local recovery JSON" type="file" accept="application/json,.json" onChange={importRecovery} /></label><table className="project-changes"><thead><tr><th>Time / user</th><th>Reason</th><th /></tr></thead><tbody>{recovery?.items.map(item => <tr key={item.id}><td>{item.timestamp}<br />{item.actor} ({item.provider})</td><td>{item.reason}</td><td><button onClick={async () => { try { const copy = await readProjectHistorySnapshot(`/api/project/recoveries/${item.id}`); setCandidate({ base: copy.base, local: copy.local, base_revision: copy.base_revision }); } catch (error) { setMessage(error.message); } }}>Review recovery {item.id.slice(0, 8)}</button></td></tr>)}</tbody></table>
+    <button onClick={() => setRecoveryBefore(null)}>Newest recovery copies</button> <button disabled={!!historyError || !recovery?.has_more} onClick={() => setRecoveryBefore(recovery.next_before_id)}>Older recovery copies</button>
     {candidate && <MergeReview candidate={candidate} onClose={() => setCandidate(null)} onAccepted={result => { if (candidate.browser_key) { try { localStorage.removeItem(candidate.browser_key); } catch {} } setCandidate(null); setMessage(`Recovered merged draft ${result.draft_revision}; open the editor to review and Apply live.`); refresh().catch(error => setMessage(error.message)); }} />}
   </section>;
 }

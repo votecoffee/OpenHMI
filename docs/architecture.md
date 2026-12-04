@@ -873,7 +873,16 @@ headers cannot install new image metadata or recorded-tag choices; existing fail
 feedback retains confirmed results and matching-source retry recovers. Image
 permission denial still clears results. The recorded-tag query's project-instance
 parameter and server fence remain intact. Media and file exports are unchanged.
-Project revision/history and recovery-list reads are the next source-identity audit.
+`project-history-api.mjs` now supplies guarded GETs for revision/history, comparison,
+recovery lists/details and project identity checks in the recovery workflow. The
+history page adopts history, recovery listings and project identity only after
+all three reads succeed, preventing a failed identity read from changing browser
+copy scope after lists were installed. Source failures retain confirmed lists and
+restore text with an alert, block staging/forward paging, and recover after a
+matching refresh. Comparison and recovery detail guards prevent foreign candidates
+from being installed. Local storage and dirty drafts are preserved. Stage/merge/
+preserve/preview POST helpers and permission gates are unchanged. Next audit:
+engineering connection and tag-browser reads, using offline transport fixtures.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply

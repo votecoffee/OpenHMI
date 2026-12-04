@@ -19,6 +19,7 @@ import { createReadoutsPalette } from '../frontend/palette-readouts.jsx';
 import { controlTypes, toEditor, toProject, scopedScreen } from '../frontend/model.mjs';
 import { resolveFaceplateControl } from '../frontend/faceplate-model.mjs';
 import { api, uploadProjectImage, readRuntimeSnapshot } from '../frontend/api.mjs';
+import { readProjectHistorySnapshot } from '../frontend/project-history-api.mjs';
 import { readLatestCommand, commandHistoryPath, commandTransactionPath } from '../frontend/command-api.mjs';
 import { commandStates, isCommandRecord, isCommandPage } from '../frontend/command-status.mjs';
 import { listProjectImages, isProjectImagePage } from '../frontend/image-api.mjs';
@@ -110,6 +111,7 @@ export async function contract(request) {
           : item.recipeTransfer ? readRecipeTransferStatus(item.recipeTransfer)
           : item.projectImages ? listProjectImages(item.projectImages)
           : item.recordedTags ? recordedHistoryTags(item.recordedTags)
+          : item.projectHistory ? readProjectHistorySnapshot(item.projectHistory)
           : item.runtime ? readRuntimeSnapshot(item.path) : api(item.path, item.options)) }); }
       catch (error) { results.push({ error: error.message, status: error.status,
           conflict: error.conflict, operation_id: error.operation_id, audit_status: error.audit_status,

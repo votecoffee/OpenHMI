@@ -2,6 +2,73 @@ import { test, expect } from '@playwright/test';
 
 test.use({ actionTimeout: 15000 });
 
+test('history source failures retain local copies and restore reason without staging or merging', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors = [], mutations = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const original = await (await page.request.get('/api/project')).json();
+  const copyKey = `openhmi-recovery:${original.project_id}:simulation:simulation:identity-fixture`;
+  const candidate = { format: 'OpenHMI-recovery', version: 1, project_id: original.project_id,
+    base: original.draft, local: { ...original.draft, title: 'Retained browser candidate' }, base_revision: original.draft_revision };
+  const stored = await page.request.post('/api/project/recoveries', { data: { base: candidate.base,
+    local: candidate.local, base_revision: candidate.base_revision, reason: 'Original server recovery' } });
+  expect(stored.ok()).toBe(true);
+  const copyId = (await stored.json()).id;
+  await page.addInitScript(({ key, candidate }) => localStorage.setItem(key, JSON.stringify(candidate)), { key: copyKey, candidate });
+  let target = '', mode = 'same';
+  await page.route(/\/api\/project(?:[/?].*)?$/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() !== 'GET' || path !== target || mode === 'same') return route.continue();
+    const response = await route.fetch();
+    if (mode === 'denied') return route.fulfill({ status: 403, body: 'Forbidden', contentType: 'text/plain' });
+    const data = JSON.parse((await response.text()).replaceAll('Original server recovery', 'FOREIGN RECOVERY'));
+    if (path === '/api/project') data.project_id = 'foreign-project-id';
+    return route.fulfill({ headers: mode === 'missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) }, json: data });
+  });
+  page.on('request', request => {
+    if (request.method() !== 'GET' && /\/api\/project\/(?:merge$|recoveries$|revisions\/\d+\/stage$)/.test(new URL(request.url()).pathname)) mutations.push(request.url());
+  });
+  try {
+    await page.goto('/revisions');
+    const panel = page.getByRole('region', { name: 'Project revisions', exact: true });
+    await expect(panel).toContainText('Retained browser candidate');
+    await expect(panel).toContainText('Original server recovery');
+    await panel.getByRole('button', { name: `Compare revision ${original.active_revision}`, exact: true }).click();
+    const reason = panel.getByLabel('Restore reason', { exact: true });
+    const stage = panel.getByRole('button', { name: 'Stage revision as draft', exact: true });
+    await reason.fill('Retained restore reason');
+    await expect(stage).toBeEnabled();
+    const refresh = panel.getByRole('button', { name: 'Refresh project history', exact: true });
+    for (const path of ['/api/project/revisions', '/api/project/recoveries', '/api/project']) {
+      target = path;
+      for (const failure of ['foreign', 'missing']) {
+        mode = failure;
+        await refresh.click();
+        await expect(panel.getByRole('alert')).toContainText('Project history unavailable');
+        await expect(stage).toBeDisabled();
+        await expect(reason).toHaveValue('Retained restore reason');
+        await expect(panel).toContainText('Retained browser candidate');
+        await expect(panel).toContainText('Original server recovery');
+        await expect(panel).not.toContainText('FOREIGN');
+        mode = 'same';
+        await refresh.click();
+        await expect(panel.getByRole('alert')).toHaveCount(0);
+        await expect(stage).toBeEnabled();
+      }
+    }
+    target = `/api/project/recoveries/${copyId}`; mode = 'foreign';
+    await panel.getByRole('button', { name: `Review recovery ${copyId.slice(0, 8)}`, exact: true }).click();
+    await expect(panel.getByRole('status')).toContainText('A different project is open');
+    await expect(page.getByRole('dialog', { name: 'Recover editor changes', exact: true })).toHaveCount(0);
+    expect(mutations).toEqual([]);
+    expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).local.title, copyKey)).toBe('Retained browser candidate');
+    expect((await (await page.request.get('/api/project')).json()).draft).toEqual(original.draft);
+    expect(errors).toEqual([]);
+  } finally {
+    await page.evaluate(key => localStorage.removeItem(key), copyKey);
+  }
+});
+
 async function save(page, project, apply = true) {
   const state = await (await page.request.get('/api/project')).json();
   const response = await page.request.put('/api/project/draft', { data: { expected_revision: state.draft_revision, project } });

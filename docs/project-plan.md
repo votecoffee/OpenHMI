@@ -740,11 +740,22 @@ not close hardware or operator acceptance gates.
     and existing asset/export workflows. Media/file responses, server payloads and
     OpenAPI remain unchanged.
 
+68. Delivered a focused project-history GET helper with source checks for revision
+    listings/details/comparison, recovery lists/details and project identity. The
+    history page adopts its two listings and browser-copy project context together
+    only after all reads succeed. Source failures retain confirmed lists, browser
+    copies and restore text, show unavailable feedback and block staging/paging.
+    Matching refresh recovers; foreign details cannot open restore candidates.
+    SQL/HTTP/JS and browser cases cover reused IDs, partial refresh failure, retained
+    local copies and stale-stage rejection. Dirty drafts, local storage, permission
+    gates, stage/merge/preserve/preview POSTs and server payload/OpenAPI are unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit to project revision/history and recovery-list readers, preserving dirty
-drafts, browser recovery copies, permission handling and stage/merge non-replay.
-Keep exports separate from JSON contracts. Preserve scan/resource draining
+audit to engineering connection and tag-browser reads, preserving latest request/
+selection ownership and explicit browse dispatch. Use offline transport fixtures;
+do not add polling, PLC I/O or automatic operation retries. Keep exports separate
+from JSON contracts. Preserve scan/resource draining
 and transport ownership. Prioritize observable failure behavior and contract
 coverage over further file splitting. Controller, operator-station and endurance
 acceptance stay deferred.

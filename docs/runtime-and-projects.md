@@ -83,6 +83,15 @@ recorded-tag selection stays explicit and image access denial still clears the
 picker list. Matching-source retries recover normally. The recorded-tag request's
 explicit project-instance parameter and server-side stale-query rejection remain
 intact. Media, CSV and other file responses are outside these JSON checks.
+Project revision/history, comparison and recovery-copy GETs now use a guarded
+helper, including project-identity reads used to scope browser copies and imported
+recovery files. History, server recovery listings and project identity are adopted
+together only after all three refresh reads succeed. Source failures retain the
+last confirmed lists, browser copies and restore reason with unavailable feedback;
+staging and forward paging wait for a matching refresh. Foreign comparison/copy
+details cannot open a restore candidate. Dirty drafts and browser storage are not
+modified by these reads. Stage, merge, preserve and merge-preview POST behavior
+and existing permission checks remain unchanged.
 
 ## Connection and tag contract
 
