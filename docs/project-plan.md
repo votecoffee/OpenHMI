@@ -720,11 +720,21 @@ not close hardware or operator acceptance gates.
     denied-refresh retention, sign-in/out and mutation receipts remain intact.
     Server payloads and OpenAPI remain unchanged.
 
+66. Delivered a guarded recipe-transfer status helper for listing and JSON-detail
+    callers. The panel validates source identity before page adoption, preserving
+    filtered history, target selection, verified records and confirmed receipts
+    through recoverable failures. Foreign/missing replies mark retained evidence
+    unavailable and block dispatch/forward paging. Matching reads recover while
+    unresolved requests still block new dispatch; permission denial still clears
+    status. SQL/HTTP/JS and browser cases cover reused transaction IDs, foreign
+    completed records during a pending transfer and no replay. Dispatch helpers,
+    receipt checks, download links and server payload/OpenAPI remain unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit to recipe-transfer listing/detail readers, preserving history filters,
-verified-record ownership, receipt evidence, permission handling and dispatch
-non-replay. Keep exports separate from JSON read contracts. Preserve scan/resource draining
+audit to image-picker and recorded-tag-browser readers, preserving search/cursor
+ownership, retained results, permission handling and explicit selection. Keep media
+and file exports separate from JSON contracts. Preserve scan/resource draining
 and transport ownership. Prioritize observable failure behavior and contract
 coverage over further file splitting. Controller, operator-station and endurance
 acceptance stay deferred.

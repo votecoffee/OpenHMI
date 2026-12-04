@@ -859,7 +859,14 @@ failure handling: initial retry feedback or retained library/selected revision a
 dirty content/reason, with dependent mutations blocked. Matching-source refresh
 preserves dirty fields. Existing denied-refresh retention, sign-in/out, image and
 recipe mutation receipts remain unchanged; no refresh replays an operation.
-Independent recipe-transfer listing/detail reads are the next source-identity audit.
+`readRecipeTransferStatus()` now guards listing and JSON-detail reads. The transfer
+panel uses it before its existing page validator; query/selection ownership,
+verified-profile matching, receipt retention, permission clearing and cancellation
+remain in the panel. Missing/foreign success replies cannot replace target metadata,
+history or verified records, and error state blocks dispatch and forward paging.
+Matching reads recover without replay, while unresolved transfers still block new
+requests. Dispatch helpers, receipt checks and download links remain unchanged.
+Image-picker and recorded-tag-browser reads are the next source-identity audit.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply

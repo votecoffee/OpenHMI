@@ -438,6 +438,10 @@ Recipe workspace refreshes also verify the source of both the library (including
 revisions, audit and policy) and recipe identity. A failed refresh retains the
 selected revision and unsaved content, blocks dependent operations and requires a
 matching-source refresh before editing or saving resumes.
+PLC recipe-transfer status also checks its source before displaying history,
+targets or verified records. Missing/foreign replies keep confirmed evidence marked
+unavailable and block dispatch and forward paging. Matching reads recover without
+replaying a transfer; permission denial clears the affected status.
 
 Use **Activity** to inspect operator identity, control/tag context, requested
 values and confirmed/denied/uncertain outcomes. Filter and export the journal;

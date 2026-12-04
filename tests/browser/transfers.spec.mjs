@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fulfillProjectRead } from './project-reply.mjs';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 
@@ -63,7 +64,7 @@ test('recipe transfer designer mapping, approved/test PLC copies, image and hist
   await expect(dispatch).toBeEnabled();
   const displayed = await (await page.request.get('/api/recipe-transfers')).json();
   const profilesEndpoint = '**/api/recipe-transfers?*';
-  await page.route(profilesEndpoint, route => route.fulfill({ json: displayed }));
+  await page.route(profilesEndpoint, route => fulfillProjectRead(route, { json: displayed }));
   const changed = (await (await page.request.get('/api/project')).json()).active;
   changed.recipe_transfers[0].name = 'Updated product transfer';
   await apply(changed);
@@ -79,14 +80,14 @@ test('recipe transfer designer mapping, approved/test PLC copies, image and hist
   const dispatchEndpoint = '**/api/recipe-transfers/product/dispatch';
   let failStatus = false, dispatchCount = 0;
   await page.route(profilesEndpoint, route => failStatus
-    ? route.fulfill({ status: 503, json: { detail: 'Synthetic status outage' } })
+    ? fulfillProjectRead(route, { status: 503, json: { detail: 'Synthetic status outage' } })
     : route.continue());
   await page.route(dispatchEndpoint, async route => {
     dispatchCount += 1;
     const response = await route.fetch();
     failStatus = response.ok();
     const receipt = await response.json();
-    await route.fulfill({ response, json: { ...receipt, transaction: { ...receipt.transaction, id: receipt.transaction.id + 1 } } });
+    await fulfillProjectRead(route, { response, json: { ...receipt, transaction: { ...receipt.transaction, id: receipt.transaction.id + 1 } } });
   });
   await dispatch.click();
   const panel = page.getByRole('region', { name: 'PLC recipe transfers', exact: true });
@@ -125,7 +126,7 @@ test('recipe transfer designer mapping, approved/test PLC copies, image and hist
   await expect(current.getByRole('img', { name: 'Transfer fixture', exact: true })).toBeVisible();
   const capturedStatus = await (await page.request.get('/api/recipe-transfers?verified_profile=product')).json();
   let transferReply = { json: { ...capturedStatus, has_more: true, next_before_id: capturedStatus.items.at(-1).id } };
-  await page.route(profilesEndpoint, route => route.fulfill(transferReply));
+  await page.route(profilesEndpoint, route => fulfillProjectRead(route, transferReply));
   await expect(current.getByRole('button', { name: 'Older transfers', exact: true })).toBeEnabled();
   transferReply = { json: { ...capturedStatus, items: [{ ...capturedStatus.items[0], snapshot: null }] } };
   await expect(current.getByRole('alert')).toContainText('Invalid recipe transfer status response');
@@ -148,6 +149,42 @@ test('recipe transfer designer mapping, approved/test PLC copies, image and hist
   await page.getByRole('button', { name: 'Transfer revision to PLC', exact: true }).click();
   await expect(current.locator('tbody tr').first()).toContainText('Test / not production approved');
   await expect(current.getByRole('link', { name: /^View command transaction #/ })).toBeVisible();
+  const receiptLink = current.getByRole('link', { name: /^View command transaction #/ });
+  const receiptHref = await receiptLink.getAttribute('href');
+  const originalSource = (await (await page.request.get('/api/project')).json()).project_instance;
+  const pendingStatus = await (await page.request.get('/api/recipe-transfers?verified_profile=product')).json();
+  const foreignRecord = item => item && ({ ...item,
+    profile: { ...item.profile, name: 'FOREIGN TARGET' },
+    snapshot: { ...item.snapshot, content: { ...item.snapshot.content, title: 'FOREIGN TRANSFER' } },
+    transaction: { ...item.transaction, state: 'completed', result_code: 0 } });
+  const foreignStatus = { ...pendingStatus, unresolved_profiles: [],
+    profiles: pendingStatus.profiles.map(item => ({ ...item, name: 'FOREIGN TARGET' })),
+    items: pendingStatus.items.map(foreignRecord), verified: foreignRecord(pendingStatus.verified) };
+  let sourceMode = 'foreign', extraDispatches = 0;
+  const observeDispatch = request => {
+    if (request.method() === 'POST' && /\/api\/recipe-transfers\/[^/]+\/dispatch$/.test(new URL(request.url()).pathname)) extraDispatches += 1;
+  };
+  page.on('request', observeDispatch);
+  await current.getByLabel('History target ID', { exact: true }).fill('Retained unapplied filter');
+  for (const mode of ['foreign', 'missing']) {
+    sourceMode = mode;
+    await page.route(profilesEndpoint, route => route.fulfill({
+      headers: sourceMode === 'missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) }, json: foreignStatus }));
+    await expect(current.getByRole('alert')).toContainText('Retained records may be outdated');
+    await expect(dispatch).toBeDisabled();
+    await expect(current.getByRole('button', { name: 'Older transfers', exact: true })).toBeDisabled();
+    await expect(current).not.toContainText('FOREIGN');
+    await expect(current.locator('tbody')).toContainText('requested');
+    await expect(current.getByLabel('PLC transfer target', { exact: true })).toHaveValue('product');
+    await expect(receiptLink).toHaveAttribute('href', receiptHref);
+    await page.unroute(profilesEndpoint);
+    await expect(current.getByRole('alert')).toHaveCount(0);
+    await expect(dispatch).toBeDisabled(); // Matching data still reports the real unresolved request.
+  }
+  await expect(current.getByLabel('History target ID', { exact: true })).toHaveValue('Retained unapplied filter');
+  expect(extraDispatches).toBe(0);
+  expect((await (await page.request.get('/api/project')).json()).project_instance).toBe(originalSource);
+  page.off('request', observeDispatch);
   const values = (await (await page.request.get('/api/tags')).json()).values;
   expect(values['CycleCommand.Running.RecipeProductionApproved']).toBe(true);
   expect(values['CycleCommand.Staging.RecipeProductionApproved']).toBe(false);

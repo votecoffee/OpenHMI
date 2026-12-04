@@ -468,11 +468,23 @@ through independent foreign/missing library and session replies. Failed/denied
 refreshes block saves and retain the draft; matching refresh recovers without any
 recipe write. Existing lifecycle, policy, identity and loaded-copy coverage remains.
 
+Recipe-transfer source contracts feed real SQL-backed listings, filtered pages and
+JSON details from two offline apps through the guarded production helper. Reused
+transaction IDs and different captured titles cannot admit foreign evidence;
+missing headers are rejected and matching replies recover. Stale dispatch is
+rejected before transfer/journal access, preserving durable records. Completed
+states are seeded offline evidence, not controller acceptance. The browser workflow
+injects foreign completed records while a real simulated transfer is pending:
+history, target, verified record, unapplied filter and confirmed receipt links stay
+with their source; dispatch/forward paging stay blocked and no new dispatch occurs.
+Matching reads recover but still respect unresolved status. Existing permission,
+receipt uncertainty, remapped-target, history/export and PLC-copy checks remain.
+
 ## Next bounded work
 
-1. Extend the source-identity audit to recipe-transfer listing/detail reads,
-   preserving history filters, verified-record ownership, receipt evidence,
-   permission handling and dispatch non-replay.
+1. Extend the source-identity audit to image-picker and recorded-tag-browser reads,
+   preserving search/cursor ownership, retained results, permission handling and
+   explicit selection. Keep media and file exports separate from JSON contracts.
 2. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 

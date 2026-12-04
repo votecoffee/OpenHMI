@@ -65,8 +65,16 @@ unsaved content/reason remain visible, while edits and dependent operations are
 blocked until a matching refresh succeeds. Failed initial loading shows Retry
 without installing foreign data. Existing denied-refresh handling also retains
 the public library and draft while blocking operations. Sign-in/out and recipe
-mutation helpers retain their existing receipt and non-replay behavior. Independent
-recipe-transfer status reads remain a separate audit.
+mutation helpers retain their existing receipt and non-replay behavior.
+Recipe-transfer status now uses a guarded JSON-read helper for listings and detail
+callers. The panel adopts targets, filtered history and verified records only from
+the initialized project. Missing/foreign replies retain confirmed evidence with
+unavailable feedback and block dispatch/forward paging. Target selection, unapplied
+history filters and confirmed receipt links survive recoverable source failures.
+Matching reads recover, but unresolved transfers still block a new request.
+Permission denial retains its existing status-clearing behavior. Dispatch helpers,
+receipt validation and JSON download links are unchanged; reads never retry a
+transfer operation.
 
 ## Connection and tag contract
 

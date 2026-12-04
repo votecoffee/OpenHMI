@@ -5,7 +5,7 @@ import { isOccurrencePage, isEventPage, isNotePage, isAlarmDetail, isShelfPage }
 import { isRecipeSelection, recipeSelectionPath } from '../frontend/recipe-selection.mjs';
 import { readRecipeSession, signInRecipe, signOutRecipe, requireRecipeSession, requireRecipeSignIn, requireRecipeSignOut } from '../frontend/recipe-auth.mjs';
 import { isRecipeLibrary, readRecipeLibrary } from '../frontend/recipe-library.mjs';
-import { recipeTransferPaths, recipeTransferPath, dispatchRecipeTransfer } from '../frontend/recipe-transfer-api.mjs';
+import { recipeTransferPaths, recipeTransferPath, readRecipeTransferStatus, dispatchRecipeTransfer } from '../frontend/recipe-transfer-api.mjs';
 import { isRecipeTransferPage, isRecipeTransferRecord, requireRecipeTransferReceipt, recipeTransferFailureMessage } from '../frontend/recipe-transfer-responses.mjs';
 import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRecipeRevision, selectRecipeRevision, saveRecipePolicy, uploadRecipeImage } from '../frontend/recipe-api.mjs';
 import { requireIdentitySnapshot, readSecuritySession } from '../frontend/security-session.mjs';
@@ -107,6 +107,7 @@ export async function contract(request) {
           : item.captureStatus ? readCaptureStatus(item.captureStatus)
           : item.recipeLibrary ? readRecipeLibrary()
           : item.recipeSession ? readRecipeSession()
+          : item.recipeTransfer ? readRecipeTransferStatus(item.recipeTransfer)
           : item.runtime ? readRuntimeSnapshot(item.path) : api(item.path, item.options)) }); }
       catch (error) { results.push({ error: error.message, status: error.status,
           conflict: error.conflict, operation_id: error.operation_id, audit_status: error.audit_status,
@@ -300,7 +301,7 @@ export async function contract(request) {
         : JSON.stringify(status >= 400 ? { detail: 'Synthetic denial' } : { ok: true, project_instance: request.projectInstance ?? 'a'.repeat(32) });
       return new Response(body, {
         status, headers: { 'Content-Type': 'application/json',
-          ...(['command_queries', 'operations_queries', 'recipe_sessions'].includes(request.operation) ? { 'X-OpenHMI-Project': request.projectInstance ?? 'a'.repeat(32) } : {}), ...(mutation ? {
+          ...(['command_queries', 'operations_queries', 'recipe_sessions', 'recipe_transfers'].includes(request.operation) ? { 'X-OpenHMI-Project': request.projectInstance ?? 'a'.repeat(32) } : {}), ...(mutation ? {
           'X-OpenHMI-Operation-ID': 'b'.repeat(32), 'X-OpenHMI-Audit-Status': status >= 400 ? 'denied' : 'pending' } : {}) },
       });
     };
@@ -310,9 +311,12 @@ export async function contract(request) {
       for (const item of request.queries ?? []) {
         const paths = recipeTransferPaths(item.filters, item.before, item.verified, item.options);
         histories.push(paths.historyQuery);
-        await api(paths.endpoint);
+        await readRecipeTransferStatus(paths.endpoint);
       }
-      for (const item of request.details ?? []) await api(recipeTransferPath(item.id, item.options));
+      for (const item of request.details ?? []) {
+        const path = recipeTransferPath(item.id, item.options);
+        await (item.options?.download ? api(path) : readRecipeTransferStatus(path));
+      }
       for (const item of request.dispatches ?? []) {
         try { results.push(await dispatchRecipeTransfer(item.profile, item.revision, item.version, item.project, item.reason)); }
         catch (error) { results.push({ error: error.message, status: error.status, operation_id: error.operation_id, audit_status: error.audit_status }); }

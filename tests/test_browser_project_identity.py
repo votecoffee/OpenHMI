@@ -311,3 +311,58 @@ class BrowserProjectIdentityTests(unittest.TestCase):
         self.assertEqual(replacement.state.recipes.snapshot(), before)
         self.assertEqual(replacement.state.activity.query()['items'], [])
         original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()
+
+    def test_transfer_helpers_reject_other_project_records_with_colliding_transaction_ids(self):
+        from unittest.mock import patch
+        from tests.test_recipe_transfer_contract import recipe_transfer_fixture
+        from tests.test_recipe_transfers import content
+        original, client, _ = recipe_transfer_fixture(self)
+        replacement, other, _ = recipe_transfer_fixture(self)
+        for app, current, title in ((original, client, 'Original transfer'), (replacement, other, 'Foreign transfer')):
+            self.assertFalse(app.state.store.snapshot()['active']['connections'])
+            response = current.post('/api/recipes', json={'code': 'IDENTITY',
+                'content': {**content(), 'title': title}, 'reason': 'Offline identity fixture'})
+            self.assertEqual(response.status_code, 200, response.text)
+            revision = response.json()
+            app.state.driver.poll()
+            dispatched = current.post('/api/recipe-transfers/product/dispatch', json={
+                'revision_id': revision['id'], 'expected_revision_version': revision['version'],
+                'expected_project_revision': app.state.store.snapshot()['active_revision'], 'reason': 'Local-memory fixture'})
+            self.assertEqual(dispatched.status_code, 200, dispatched.text)
+            self.assertEqual(dispatched.json()['transaction']['id'], 1)
+            # Seed durable completed evidence without claiming controller acceptance.
+            with app.state.store.transaction() as db:
+                app.state.commands._update(db, 1, 'completed', 'Offline completed-state fixture', 0)
+        paths = ['/api/recipe-transfers?limit=1&verified_profile=product',
+                 '/api/recipe-transfers?limit=1&before_id=2&profile_id=product&production_approved=false&verified_profile=product',
+                 '/api/recipe-transfers/1']
+        same = [self.wire(client.get(path)) for path in paths]
+        foreign = [self.wire(other.get(path)) for path in paths]
+        missing = [{**reply, 'headers': {key: value for key, value in reply['headers'].items()
+                                       if key != 'x-openhmi-project'}} for reply in same]
+        self.assertTrue(all(reply['status'] == 200 for reply in same + foreign))
+        self.assertEqual(json.loads(same[0]['body'])['verified']['snapshot']['content']['title'], 'Original transfer')
+        before = replacement.state.recipe_transfers.get(1)
+        audit_before = replacement.state.activity.query()['items']
+        with patch.object(replacement.state.recipe_transfers, 'submit', side_effect=AssertionError('No stale transfer')) as submit, \
+             patch.object(replacement.state.activity, 'run', side_effect=AssertionError('No stale journal operation')) as journal:
+            stale = other.post('/api/recipe-transfers/product/dispatch', json={'revision_id': 2,
+                'expected_revision_version': 1, 'reason': 'Old project'},
+                headers={'X-OpenHMI-Project': original.state.project_instance})
+            self.assertEqual(stale.status_code, 409)
+            submit.assert_not_called(); journal.assert_not_called()
+        result = frontend('http_context', requests=[dict(path='/api/project')]
+                          + [dict(recipeTransfer=path) for path in paths * 4]
+                          + [dict(path='/api/recipe-transfers/product/dispatch', options={'method': 'POST'})],
+                          replies=[self.wire(client.get('/api/project')), *same, *foreign, *missing, *same, self.wire(stale)])
+        for start in (1, 10):
+            self.assertEqual([row['data'] for row in result['results'][start:start + 3]],
+                             [json.loads(reply['body']) for reply in same])
+        self.assertTrue(all(row.get('project_context') and 'data' not in row for row in result['results'][4:10]))
+        self.assertEqual([row['project_changed'] for row in result['results'][4:10]], [True] * 3 + [False] * 3)
+        self.assertTrue(result['results'][-1]['conflict'])
+        self.assertEqual(len(result['calls']), 14)
+        self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance for call in result['calls'][1:]))
+        self.assertEqual(replacement.state.recipe_transfers.get(1), before)
+        self.assertEqual(replacement.state.activity.query()['items'], audit_before)
+        original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()

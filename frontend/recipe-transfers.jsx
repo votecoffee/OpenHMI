@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { api } from './api.mjs';
-import { recipeTransferPaths, recipeTransferPath, dispatchRecipeTransfer } from './recipe-transfer-api.mjs';
+import { recipeTransferPaths, recipeTransferPath, readRecipeTransferStatus, dispatchRecipeTransfer } from './recipe-transfer-api.mjs';
 import { isRecipeTransferPage, requireRecipeTransferReceipt, recipeTransferFailureMessage } from './recipe-transfer-responses.mjs';
 import { SecurityContext, allowed as hasPermission } from './security.jsx';
 
@@ -23,7 +22,7 @@ export function RecipeTransferPanel({ source, session, reason, dirty, busy, setB
     let stopped = false, timer;
     async function refresh() {
       try {
-        const result = await api(endpoint);
+        const result = await readRecipeTransferStatus(endpoint);
         if (!isRecipeTransferPage(result)) throw new Error('Invalid recipe transfer status response');
         if (!stopped) {
           setData({ ...result, historyQuery });

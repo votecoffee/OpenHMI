@@ -1,4 +1,6 @@
-import { api, json } from './api.mjs';
+import { api, json, readRuntimeSnapshot } from './api.mjs';
+
+export const readRecipeTransferStatus = path => readRuntimeSnapshot(path);
 
 export function recipeTransferPaths(filters = {}, before = null, verifiedProfile = null, { limit = 25 } = {}) {
   const parameters = new URLSearchParams({ limit: String(limit) });
