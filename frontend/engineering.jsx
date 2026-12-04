@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { api } from './api.mjs';
+import { readConnectionDiagnostics, browseConnectionTags } from './engineering-api.mjs';
 import { recordedHistoryTags, historyExportPath, fetchHistoryCsv, isRecordedTagPage } from './history-api.mjs';
 
 function structureInitial(members, values) {
@@ -230,7 +230,7 @@ export function EngineeringSettings({ tab, settings, onChange, editScope, catalo
     </fieldset>)}
     <label>Connection ID<input value={identifier} onChange={event => setIdentifier(event.target.value)} /></label><label>Connection name<input value={name} onChange={event => setName(event.target.value)} /></label><label>PLC route<input value={path} onChange={event => setPath(event.target.value)} /></label>
     <button onClick={() => add('connections', { id: identifier, name: name || identifier, kind: 'logix', path, enabled: false, timeout_seconds: 2, program_tags: true })}>Add connection</button>
-    <button onClick={async () => { try { const state = await api('/api/connections'); setMessage(JSON.stringify(state.connections, null, 2)); } catch (error) { setMessage(error.message); } }}>Refresh connection diagnostics</button><pre role="status">{message}</pre>
+    <button onClick={async () => { try { const state = await readConnectionDiagnostics(); setMessage(JSON.stringify(state.connections, null, 2)); } catch (error) { setMessage(error.message); } }}>Refresh connection diagnostics</button><pre role="status">{message}</pre>
   </section>;
   if (tab === 'faceplates') return <section className="engineering" aria-label="Faceplate definitions"><h2>UDT faceplate definitions</h2><p>Declare member types, then design controls with relative $.Member tags. Instances bind the definition to a compatible root UDT.</p>
     {settings.faceplates.map((item, i) => <fieldset key={item.id}><legend>{item.name}</legend><label>Required UDT type<input value={item.udt_type} onChange={event => update('faceplates', i, { udt_type: event.target.value })} /></label>
@@ -266,7 +266,7 @@ export function EngineeringSettings({ tab, settings, onChange, editScope, catalo
     <button disabled={!connection} onClick={async () => {
       const request = ++browseRequest.current;
       try {
-        const state = await api(`/api/connections/${connection}/browse`);
+        const state = await browseConnectionTags(connection);
         if (request !== browseRequest.current) return;
         setBrowse(state.tags);
         setMessage(state.error || `${state.tags.length} PLC tags available`);

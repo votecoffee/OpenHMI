@@ -92,6 +92,14 @@ staging and forward paging wait for a matching refresh. Foreign comparison/copy
 details cannot open a restore candidate. Dirty drafts and browser storage are not
 modified by these reads. Stage, merge, preserve and merge-preview POST behavior
 and existing permission checks remain unchanged.
+Engineering diagnostics and tag-browse reads now use guarded API helpers. Matching
+response identity is required before route diagnostics or cached PLC tag metadata
+is adopted. Foreign/missing responses show normal request feedback; prior tag
+choices, selection and metadata remain available for an explicit retry. The latest-
+request counter still prevents a delayed reply for a previous connection from
+replacing the selected connection. These GETs read cached state; no polling,
+connection attempt, controller read or automatic retry is added. Permission and
+not-found HTTP errors keep their existing behavior.
 
 ## Connection and tag contract
 

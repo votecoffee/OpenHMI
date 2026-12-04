@@ -449,6 +449,9 @@ retry. Media and file downloads retain their existing behavior.
 Project history, revision comparisons and recovery-copy reads also verify their
 source project. A failed history refresh retains confirmed history, browser copies
 and the restore reason, and blocks staging until a matching refresh succeeds.
+Engineering connection diagnostics and PLC-tag browsing also check their source
+project. Foreign or missing identities show an error without replacing tag choices
+or metadata. Browsing and refresh remain explicit actions, with no added polling.
 
 Use **Activity** to inspect operator identity, control/tag context, requested
 values and confirmed/denied/uncertain outcomes. Filter and export the journal;

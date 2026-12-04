@@ -457,3 +457,48 @@ class BrowserProjectIdentityTests(unittest.TestCase):
         self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance for call in result['calls'][1:]))
         self.assertEqual(replacement.state.store.snapshot(), before)
         original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()
+
+    def test_engineering_helpers_reject_foreign_cached_routes_and_tags_without_transport(self):
+        from unittest.mock import patch
+        from tests.test_logix_history import logix_project
+        original, client = self.fixture()
+        replacement, other = self.fixture()
+        for app, label in ((original, 'Original'), (replacement, 'Foreign')):
+            project = logix_project()
+            project['connections'][0]['name'] = label + ' cached route'
+            app.state.driver.plc_hold = False  # Construct cached owners only; no lifespan or polling.
+            app.state.driver.configure(project)
+            connection = app.state.driver.connections['plc']
+            connection.metadata = {'Cached': {'address': label + 'Cached', 'type': 'string', 'plc_type': 'STRING',
+                'external_access': 'Read Only', 'string_capacity_bytes': 82}}
+        paths = ['/api/connections', '/api/connections/plc/browse']
+        same = [self.wire(client.get(path)) for path in paths]
+        foreign = [self.wire(other.get(path)) for path in paths]
+        missing = [{**reply, 'headers': {key: value for key, value in reply['headers'].items()
+                                       if key != 'x-openhmi-project'}} for reply in same]
+        self.assertTrue(all(reply['status'] == 200 for reply in same + foreign))
+        self.assertEqual(json.loads(same[1]['body'])['tags'][0]['address'], 'OriginalCached')
+        with patch.object(replacement.state.driver, 'status', wraps=replacement.state.driver.status) as status:
+            stale = other.get('/api/connections', headers={'X-OpenHMI-Project': original.state.project_instance})
+            self.assertEqual(stale.status_code, 200)
+            self.assertEqual(stale.headers['x-openhmi-project'], replacement.state.project_instance)
+            status.assert_called_once()
+        not_found = self.wire(client.get('/api/connections/missing/browse'))
+        self.assertEqual(not_found['status'], 404)
+        result = frontend('http_context', requests=[dict(path='/api/project')]
+                          + [item for _ in range(4) for item in (dict(connections=True), dict(browseConnection='plc'))]
+                          + [dict(connections=True), dict(browseConnection='missing')],
+                          replies=[self.wire(client.get('/api/project')), *same, *foreign, *missing, *same, self.wire(stale), not_found])
+        for start in (1, 7):
+            self.assertEqual([row['data'] for row in result['results'][start:start + 2]],
+                             [json.loads(reply['body']) for reply in same])
+        self.assertTrue(all(row.get('project_context') and 'data' not in row for row in result['results'][3:7]))
+        self.assertEqual([row['project_changed'] for row in result['results'][3:7]], [True] * 2 + [False] * 2)
+        self.assertTrue(result['results'][-2]['project_context'])
+        self.assertTrue(result['results'][-2]['project_changed'])
+        self.assertNotIn('data', result['results'][-2])
+        self.assertEqual(result['results'][-1]['status'], 404)
+        self.assertNotIn('project_context', result['results'][-1])
+        self.assertEqual(len(result['calls']), 11, 'Browse/status errors must not dispatch automatic requests')
+        self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance for call in result['calls'][1:]))
+        original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()

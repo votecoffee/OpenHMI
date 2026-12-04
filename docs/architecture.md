@@ -881,8 +881,15 @@ copy scope after lists were installed. Source failures retain confirmed lists an
 restore text with an alert, block staging/forward paging, and recover after a
 matching refresh. Comparison and recovery detail guards prevent foreign candidates
 from being installed. Local storage and dirty drafts are preserved. Stage/merge/
-preserve/preview POST helpers and permission gates are unchanged. Next audit:
-engineering connection and tag-browser reads, using offline transport fixtures.
+preserve/preview POST helpers and permission gates are unchanged.
+`engineering-api.mjs` now owns guarded GETs for cached connection diagnostics and
+tag browsing, with encoded connection identifiers. The engineering panel keeps
+explicit dispatch, its existing request counter and selection/metadata ownership.
+Foreign/missing replies cannot install route or tag metadata; matching reads
+recover on another explicit click. Older replies remain ignored after switching
+connections. Permissions/not-found errors and server payloads are unchanged. These
+cached routes add no acquisition, connection attempts, polling or automatic retry.
+Security-administration reads are the next source-identity audit.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply

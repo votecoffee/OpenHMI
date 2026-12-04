@@ -501,11 +501,22 @@ and rejects foreign recovery details without opening a merge candidate. No stage
 merge or preserve operation is replayed. Existing rollback, local conflict recovery,
 merge/import and active-project preservation workflows remain.
 
+Engineering source contracts pass actual cached connection-status/tag-browse
+responses from two offline apps through the focused API helpers. Matching replies
+pass; foreign/missing sources cannot return metadata, and matching reads recover
+without repinning. An old-header GET still carries the current source identity and
+is rejected by the browser; not-found browse remains an HTTP error. Cache owners
+are constructed with a blocked transport
+factory and no polling/lifespan, proving these reads do not connect to a PLC. The
+browser regression preserves the delayed-response connection switch case, then
+checks source failures/recovery without losing selected tags/STRING metadata and
+rejects foreign diagnostic text. Request counts equal explicit button clicks.
+
 ## Next bounded work
 
-1. Audit engineering connection and tag-browser read identity, preserving latest
-   request/selection ownership and explicit browse dispatch. Use offline transport
-   fixtures; do not add polling, PLC I/O or automatic operation retries.
+1. Audit security-administration read identity, preserving account/group edit drafts,
+   permission handling and mutation non-replay. Then reassess the remaining
+   refactoring priorities against concrete ownership or contract gaps.
 2. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 

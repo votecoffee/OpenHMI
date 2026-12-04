@@ -324,6 +324,8 @@ test('UDT definition designer, multiple screens, popup actions and recorded tren
 });
 
 test('PLC browse keeps a delayed response from replacing the selected connection', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.route('**/api/project', async route => {
     const response = await route.fetch();
     const project = await response.json();
@@ -334,12 +336,19 @@ test('PLC browse keeps a delayed response from replacing the selected connection
   const delayed = new Promise(resolve => { release = resolve; });
   await page.route('**/api/connections/first/browse', async route => {
     await delayed;
-    await route.fulfill({ json: { tags: [{ address: 'Previous', type: 'number', plc_type: 'REAL' }] } });
+    await fulfillProjectRead(route, { json: { tags: [{ address: 'Previous', type: 'number', plc_type: 'REAL' }] } });
   });
-  await page.route('**/api/connections/second/browse', route => route.fulfill({ json: { tags: [{
+  let source = 'same', browseCalls = 0;
+  const currentTags = { tags: [{
     address: 'Current', type: 'string', plc_type: 'ShortString', external_access: 'Read Only',
     dimensions: [3, 0, 0], string_capacity_bytes: 24,
-  }] } }));
+  }] };
+  await page.route('**/api/connections/second/browse', route => {
+    browseCalls += 1;
+    return source === 'same' ? fulfillProjectRead(route, { json: currentTags }) : route.fulfill({
+      headers: source === 'missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) },
+      json: { tags: [{ ...currentTags.tags[0], address: 'FOREIGN TAG' }] } });
+  });
 
   try {
     await page.goto('/');
@@ -365,6 +374,42 @@ test('PLC browse keeps a delayed response from replacing the selected connection
     await expect(metadata).toContainText('PLC STRING capacity 24 bytes');
     await expect(tags).toHaveValue('Current');
     await expect(tags.getByRole('option', { name: /Previous/ })).toHaveCount(0);
+    const status = page.getByRole('region', { name: 'Tag manager', exact: true }).getByRole('status');
+    for (const failure of ['foreign', 'missing']) {
+      source = failure;
+      await browse.click();
+      await expect(status).toContainText(failure === 'foreign' ? 'A different project is open' : 'Project data identity could not be confirmed');
+      await expect(tags).toHaveValue('Current');
+      await expect(tags).not.toContainText('FOREIGN TAG');
+      await expect(metadata).toContainText('PLC STRING capacity 24 bytes');
+      source = 'same';
+      await browse.click();
+      await expect(status).toHaveText('1 PLC tags available');
+    }
+    expect(browseCalls).toBe(5);
+    let diagnosticsCalls = 0;
+    await page.route('**/api/connections', route => {
+      diagnosticsCalls += 1;
+      return source === 'same' ? fulfillProjectRead(route, { json: { connections: [{ name: 'Confirmed cached diagnostics' }] } })
+        : route.fulfill({ headers: source === 'missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) },
+          json: { connections: [{ name: 'FOREIGN DIAGNOSTICS' }] } });
+    });
+    await page.getByRole('button', { name: 'Connections', exact: true }).click();
+    const panel = page.getByRole('region', { name: 'Connection settings', exact: true });
+    const refresh = panel.getByRole('button', { name: 'Refresh connection diagnostics', exact: true });
+    await refresh.click();
+    await expect(panel.getByRole('status')).toContainText('Confirmed cached diagnostics');
+    for (const failure of ['foreign', 'missing']) {
+      source = failure;
+      await refresh.click();
+      await expect(panel.getByRole('status')).toContainText(failure === 'foreign' ? 'A different project is open' : 'Project data identity could not be confirmed');
+      await expect(panel).not.toContainText('FOREIGN DIAGNOSTICS');
+      source = 'same';
+      await refresh.click();
+      await expect(panel.getByRole('status')).toContainText('Confirmed cached diagnostics');
+    }
+    expect(diagnosticsCalls).toBe(5);
+    expect(errors).toEqual([]);
   } finally {
     release();
   }

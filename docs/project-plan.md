@@ -750,11 +750,21 @@ not close hardware or operator acceptance gates.
     local copies and stale-stage rejection. Dirty drafts, local storage, permission
     gates, stage/merge/preserve/preview POSTs and server payload/OpenAPI are unchanged.
 
+69. Delivered a focused engineering API module for cached connection diagnostics
+    and tag-browser GETs. Source checks precede metadata adoption, while the panel
+    retains explicit actions and its existing latest-request counter. Foreign or
+    missing headers show errors without replacing tag choices/selection/metadata;
+    matching clicks recover. SQL/HTTP/JS and browser checks cover overlapping
+    connection IDs, old-header response rejection, not-found errors, delayed replies,
+    STRING metadata and explicit request counts. Cache-only fixtures prove no
+    connection attempt is added. Permissions, server payloads/OpenAPI, polling and
+    acquisition behavior remain unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit to engineering connection and tag-browser reads, preserving latest request/
-selection ownership and explicit browse dispatch. Use offline transport fixtures;
-do not add polling, PLC I/O or automatic operation retries. Keep exports separate
+audit to security-administration reads, preserving account/group edit drafts,
+permission handling and mutation non-replay. Then reassess remaining refactoring
+priorities against concrete ownership or contract gaps. Keep exports separate
 from JSON contracts. Preserve scan/resource draining
 and transport ownership. Prioritize observable failure behavior and contract
 coverage over further file splitting. Controller, operator-station and endurance
