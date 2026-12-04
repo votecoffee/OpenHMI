@@ -480,11 +480,21 @@ with their source; dispatch/forward paging stay blocked and no new dispatch occu
 Matching reads recover but still respect unresolved status. Existing permission,
 receipt uncertainty, remapped-target, history/export and PLC-copy checks remain.
 
+Image/tag browser source contracts feed actual SQL image metadata and recorded-tag
+pages from two offline apps through the production helpers. Matching image IDs
+and tag names cannot admit foreign metadata; missing sources are rejected and
+matching replies recover with the original project header/query instance, search
+and cursor. Stale recorded-tag queries are rejected before historian scans. These
+fixtures cover metadata, not image decoding or acquisition. Browser cases verify
+retained image pages through foreign/missing replies, cursor retry/recovery and
+permission clearing, plus retained explicit recorded-tag selection without foreign
+choices. Existing asset selection/reuse and recorded-tag export checks remain.
+
 ## Next bounded work
 
-1. Extend the source-identity audit to image-picker and recorded-tag-browser reads,
-   preserving search/cursor ownership, retained results, permission handling and
-   explicit selection. Keep media and file exports separate from JSON contracts.
+1. Extend the source-identity audit to project revision/history and recovery-list
+   reads, preserving dirty drafts, browser recovery copies, permission handling and
+   stage/merge non-replay. Keep exports separate from JSON read contracts.
 2. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 

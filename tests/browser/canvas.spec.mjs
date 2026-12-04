@@ -893,6 +893,9 @@ test('image picker pages recover from malformed cursors and clear rows on access
     if (route.request().method() !== 'GET') return route.continue();
     const params = new URL(route.request().url()).searchParams;
     queries.push(Object.fromEntries(params));
+    if (['foreign', 'missing'].includes(mode)) return route.fulfill({
+      headers: mode === 'missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) },
+      json: { items: [{ id: 'c'.repeat(64), name: 'FOREIGN IMAGE' }], next_before: null } });
     if (mode === 'denied') return fulfillProjectRead(route, { status: 403, json: { detail: 'Synthetic image access denial' } });
     if (mode === 'malformed') return fulfillProjectRead(route, { json: { items: [{ id: secondId, name: 'Second.png' }], next_before: 'bad cursor' } });
     const older = params.get('before') === '42';
@@ -926,6 +929,19 @@ test('image picker pages recover from malformed cursors and clear rows on access
     await more.click();
     await expect(second).toBeVisible();
     await expect(picker.getByRole('alert')).toBeHidden();
+    for (const source of ['foreign', 'missing']) {
+      mode = source;
+      await previous.click();
+      await expect(picker.getByRole('alert')).toContainText(source === 'foreign'
+        ? 'A different project is open' : 'Project data identity could not be confirmed');
+      await expect(second).toBeVisible();
+      await expect(picker).not.toContainText('FOREIGN IMAGE');
+      mode = 'valid';
+      await previous.click();
+      await expect(first).toBeVisible();
+      await more.click();
+      await expect(second).toBeVisible();
+    }
     mode = 'denied';
     await previous.click();
     await expect(picker.getByRole('alert')).toHaveText('Synthetic image access denial');

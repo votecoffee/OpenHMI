@@ -442,6 +442,10 @@ PLC recipe-transfer status also checks its source before displaying history,
 targets or verified records. Missing/foreign replies keep confirmed evidence marked
 unavailable and block dispatch and forward paging. Matching reads recover without
 replaying a transfer; permission denial clears the affected status.
+Image-picker and recorded-tag searches also check their source project before
+accepting results. Foreign or missing identities show a read error, retain the
+previous confirmed results and selections, and allow an explicit matching-source
+retry. Media and file downloads retain their existing behavior.
 
 Use **Activity** to inspect operator identity, control/tag context, requested
 values and confirmed/denied/uncertain outcomes. Filter and export the journal;

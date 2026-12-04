@@ -1,4 +1,4 @@
-import { api, readRuntimeSnapshot } from './api.mjs';
+import { readRuntimeSnapshot } from './api.mjs';
 import { captureHistoryPath } from './trend-api.mjs';
 
 export const readTrendHistory = path => readRuntimeSnapshot(path);
@@ -25,7 +25,7 @@ export function historyTagsPath({ prefix = '', projectInstance, after = null, li
 }
 
 export function recordedHistoryTags(options) {
-  return api(historyTagsPath(options));
+  return readRuntimeSnapshot(historyTagsPath(options));
 }
 
 export function historyExportPath({ tags, seconds = 3600, start = null, end = null, complete = false, projectInstance }) {

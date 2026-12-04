@@ -366,3 +366,48 @@ class BrowserProjectIdentityTests(unittest.TestCase):
         self.assertEqual(replacement.state.recipe_transfers.get(1), before)
         self.assertEqual(replacement.state.activity.query()['items'], audit_before)
         original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()
+
+    def test_image_and_recorded_tag_helpers_reject_foreign_metadata_and_keep_original_query_identity(self):
+        from unittest.mock import patch
+        original, client = self.fixture()
+        replacement, other = self.fixture()
+        for app, name, stamp in ((original, 'Original 设备.png', 100), (replacement, 'Foreign 设备.png', 200)):
+            with app.state.store.transaction() as db:
+                # Metadata fixtures exercise listings, not image decoding or acquisition.
+                db.execute('INSERT INTO canvas_image VALUES(?,?,?,?)', ('a' * 64, 'image/png', b'fixture', name))
+                for tag in ('设备 A', '设备 B'):
+                    db.execute('INSERT INTO tag_history(tag,timestamp,value,quality,source_timestamp) VALUES(?,?,?,?,?)',
+                               (tag, stamp, '12.5', 'good', None))
+        def pages(current, app):
+            return [self.wire(current.get('/api/canvas-images', params={'search': '设备', 'limit': 1})),
+                    self.wire(current.get('/api/canvas-images', params={'search': '设备', 'before': 2, 'limit': 1})),
+                    *[self.wire(current.get('/api/history/tags', params={'prefix': '设备', 'limit': 1,
+                        'project_instance': app.state.project_instance, **({'after': '设备 A'} if after else {})})) for after in (False, True)]]
+        same, foreign = pages(client, original), pages(other, replacement)
+        self.assertTrue(all(reply['status'] == 200 for reply in same + foreign))
+        missing = [{**reply, 'headers': {key: value for key, value in reply['headers'].items()
+                                       if key != 'x-openhmi-project'}} for reply in same]
+        queries = [dict(projectImages={'search': '设备', 'limit': 1}), dict(projectImages={'search': '设备', 'before': 2, 'limit': 1}),
+                   *[dict(recordedTags={'prefix': '设备', 'limit': 1, 'projectInstance': original.state.project_instance,
+                        **({'after': '设备 A'} if after else {})}) for after in (False, True)]]
+        with patch.object(replacement.state.historian, 'recorded_tags', side_effect=AssertionError('No stale history scan')) as scan:
+            stale = other.get('/api/history/tags', params={'project_instance': original.state.project_instance})
+            self.assertEqual(stale.status_code, 409)
+            scan.assert_not_called()
+        result = frontend('http_context', requests=[dict(path='/api/project')] + queries * 4,
+                          replies=[self.wire(client.get('/api/project')), *same, *foreign, *missing, *same])
+        for start in (1, 13):
+            self.assertEqual([row['data'] for row in result['results'][start:start + 4]],
+                             [json.loads(reply['body']) for reply in same])
+        self.assertTrue(all(row.get('project_context') and 'data' not in row for row in result['results'][5:13]))
+        self.assertEqual([row['project_changed'] for row in result['results'][5:13]], [True] * 4 + [False] * 4)
+        self.assertEqual(len(result['calls']), 17)
+        from urllib.parse import parse_qs, urlsplit
+        for call in result['calls'][1:]:
+            self.assertEqual(call['method'], 'GET')
+            self.assertEqual(call['headers']['X-OpenHMI-Project'], original.state.project_instance)
+            if '/api/history/tags?' in call['path']:
+                self.assertEqual(parse_qs(urlsplit(call['path']).query)['project_instance'], [original.state.project_instance])
+        for app in (original, replacement):
+            self.assertEqual(app.state.activity.query()['items'], [])
+            app.state.driver.factory.assert_not_called()

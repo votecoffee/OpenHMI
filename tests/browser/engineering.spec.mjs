@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fulfillProjectRead } from './project-reply.mjs';
 import { readFile } from 'node:fs/promises';
 
 test('History panel exports recorded tags without a trend control', async ({ page }) => {
@@ -36,16 +37,18 @@ test('History panel exports recorded tags without a trend control', async ({ pag
     await expect(panel.getByRole('status')).toHaveText('CSV download started.');
     await panel.getByRole('combobox', { name: 'Export time range', exact: true }).selectOption('custom');
     await panel.getByRole('combobox', { name: 'Export time zone', exact: true }).selectOption('utc');
-    const end = new Date(Date.now() + 1000);
+    // Exercise canonical zero-second inputs deterministically and include current samples.
+    const end = new Date(Math.ceil(Date.now() / 60000) * 60000);
     const start = new Date(end.getTime() - 60000);
     const startTime = panel.getByLabel('Export start time', { exact: true });
     const endTime = panel.getByLabel('Export end time', { exact: true });
-    await startTime.fill(end.toISOString().slice(0, 19));
-    await endTime.fill(start.toISOString().slice(0, 19));
+    const inputTime = value => value.toISOString().slice(0, 19).replace(/:00$/, '');
+    await startTime.fill(inputTime(end));
+    await endTime.fill(inputTime(start));
     await button.click();
     await expect(panel.getByRole('status')).toHaveText('Start time must be before the end time.');
-    await startTime.fill(start.toISOString().slice(0, 19));
-    await endTime.fill(end.toISOString().slice(0, 19));
+    await startTime.fill(inputTime(start));
+    await endTime.fill(inputTime(end));
     const [exactRequest, exactFile] = await Promise.all([
       page.waitForRequest(request => request.url().includes('/api/history.csv?')),
       page.waitForEvent('download', { timeout: 15000 }),
@@ -373,7 +376,9 @@ test('recorded tag search rejects malformed pages without crashing the editor', 
   page.on('pageerror', error => errors.push(error.message));
   let mode = 'valid';
   const row = { tag: 'Retired.Sensor', latest: '2026-01-01T00:00:00+00:00' };
-  await page.route(/\/api\/history\/tags\?/, route => route.fulfill({ json:
+  await page.route(/\/api\/history\/tags\?/, route => ['foreign', 'source_missing'].includes(mode) ? route.fulfill({
+    headers: mode === 'source_missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) },
+    json: { items: [{ ...row, tag: 'FOREIGN.Sensor' }], next_after: null } }) : fulfillProjectRead(route, { json:
     mode === 'missing' ? { next_after: null }
       : mode === 'cursor' ? { items: [row], next_after: 42 }
         : { items: mode === 'empty' ? [] : [row], next_after: null } }));
@@ -386,6 +391,18 @@ test('recorded tag search rejects malformed pages without crashing the editor', 
     const status = panel.getByRole('status', { name: 'Recorded tag search status', exact: true });
     await find.click();
     await expect(choice).toBeVisible();
+    await choice.check();
+    for (const source of ['foreign', 'source_missing']) {
+      mode = source;
+      await find.click();
+      await expect(status).toContainText(source === 'foreign' ? 'A different project is open' : 'Project data identity could not be confirmed');
+      await expect(choice).toBeChecked();
+      await expect(panel).not.toContainText('FOREIGN.Sensor');
+      mode = 'valid';
+      await find.click();
+      await expect(status).toHaveText('1 recorded tags on this page.');
+    }
+    await choice.uncheck();
     for (const invalid of ['missing', 'cursor']) {
       mode = invalid;
       await find.click();

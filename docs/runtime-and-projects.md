@@ -75,6 +75,14 @@ Matching reads recover, but unresolved transfers still block a new request.
 Permission denial retains its existing status-clearing behavior. Dispatch helpers,
 receipt validation and JSON download links are unchanged; reads never retry a
 transfer operation.
+Image-picker and recorded-tag-browser JSON helpers now require matching response
+project identity before their existing page validators run. A foreign/missing
+success reply cannot introduce an image name/ID or recorded tag. Existing search,
+cursor and retry handling retains confirmed results through recoverable errors;
+recorded-tag selection stays explicit and image access denial still clears the
+picker list. Matching-source retries recover normally. The recorded-tag request's
+explicit project-instance parameter and server-side stale-query rejection remain
+intact. Media, CSV and other file responses are outside these JSON checks.
 
 ## Connection and tag contract
 

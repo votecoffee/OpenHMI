@@ -1,4 +1,4 @@
-import { api } from './api.mjs';
+import { readRuntimeSnapshot } from './api.mjs';
 
 export function projectImageListPath({ before = null, search = '', limit = null } = {}) {
   const params = new URLSearchParams();
@@ -9,7 +9,7 @@ export function projectImageListPath({ before = null, search = '', limit = null 
 }
 
 export function listProjectImages(options) {
-  return api(projectImageListPath(options));
+  return readRuntimeSnapshot(projectImageListPath(options));
 }
 
 export function isProjectImagePage(page) {

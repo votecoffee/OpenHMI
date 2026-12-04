@@ -730,11 +730,21 @@ not close hardware or operator acceptance gates.
     completed records during a pending transfer and no replay. Dispatch helpers,
     receipt checks, download links and server payload/OpenAPI remain unchanged.
 
+67. Delivered source-identity checks for image-picker and recorded-tag-browser
+    read helpers. Foreign/missing headers are rejected before existing page guards,
+    preserving confirmed results, search/cursor handling and explicit selections
+    through recoverable failures. Matching retries recover; image permission denial
+    still clears results. Recorded-tag request-instance fencing remains intact.
+    SQL/HTTP/JS contracts reuse image IDs/tag names across projects, and browser
+    cases verify source rejection/recovery, cursor handling, retained selection
+    and existing asset/export workflows. Media/file responses, server payloads and
+    OpenAPI remain unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit to image-picker and recorded-tag-browser readers, preserving search/cursor
-ownership, retained results, permission handling and explicit selection. Keep media
-and file exports separate from JSON contracts. Preserve scan/resource draining
+audit to project revision/history and recovery-list readers, preserving dirty
+drafts, browser recovery copies, permission handling and stage/merge non-replay.
+Keep exports separate from JSON contracts. Preserve scan/resource draining
 and transport ownership. Prioritize observable failure behavior and contract
 coverage over further file splitting. Controller, operator-station and endurance
 acceptance stay deferred.

@@ -866,7 +866,14 @@ remain in the panel. Missing/foreign success replies cannot replace target metad
 history or verified records, and error state blocks dispatch and forward paging.
 Matching reads recover without replay, while unresolved transfers still block new
 requests. Dispatch helpers, receipt checks and download links remain unchanged.
-Image-picker and recorded-tag-browser reads are the next source-identity audit.
+`listProjectImages()` and `recordedHistoryTags()` now use the guarded reader before
+their existing page validators. Picker request-sequence ownership and history
+search/cursor/selection state remain in their components. Foreign/missing success
+headers cannot install new image metadata or recorded-tag choices; existing failure
+feedback retains confirmed results and matching-source retry recovers. Image
+permission denial still clears results. The recorded-tag query's project-instance
+parameter and server fence remain intact. Media and file exports are unchanged.
+Project revision/history and recovery-list reads are the next source-identity audit.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply
