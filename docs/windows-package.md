@@ -160,3 +160,38 @@ byte-identical reproducible-build guarantee. Review/update the lock deliberately
 The build records whether source differs from its commit; distribute only a
 reviewed, clean-source build. Build tooling follows the
 [PyInstaller one-folder workflow](https://pyinstaller.org/en/stable/usage.html).
+
+## Fixed offline candidate rehearsal
+
+For a fixed candidate, commit source first and pass `--work` to the builder to
+keep transient build files in a uniquely owned scratch directory. The output
+folder and build-work folder must be separate and new. Omitting `--work` keeps
+the existing retained `.local/windows-build-*` behavior.
+
+The package drill accepts `--archive <matching ZIP> --require-clean-source`.
+It verifies extracted files and archive contents against the same manifest,
+records the source commit and package/manifest hashes, and retains a
+`reference-backup.zip` with its hash and project/revision identity. This reference
+contains synthetic accounts, an alarm with recovery steps, a saved trend and a
+group-protected numeric edit. The drill tests anonymous/unauthorized edit denial,
+authorized editing, restart, import hold and recovery on PLC-free copies.
+
+Contributors can then exercise the frozen designer/operator UI headlessly:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify-packaged-browser.py --package <extracted OpenHMI folder> --archive <matching ZIP> --work <new owned scratch folder>
+```
+
+This bounded check requires the contributor Node/Playwright dependencies and
+installed Chrome. It owns loopback ports 8765/8766 and refuses occupied ports.
+It starts only frozen executables with Python/Node removed from their PATH,
+initial connection hold and new PLC-free libraries. Selected maintained browser
+cases cover drag/drop and binding, applying to an open viewer, alarms, trends,
+login and protected touch entry. Screenshots, video and tracing are disabled.
+JSON results, logs and fixture backups are retained in the work directory; copy
+needed evidence to ignored durable storage before cleaning owned scratch.
+
+The reference and browser backups are synthetic test fixtures, not customer
+projects. The build-PC process/browser checks do not establish clean-machine,
+operator-display, Windows/domain, controller or graceful console-stop acceptance.
+No soak or endurance run is part of either command.

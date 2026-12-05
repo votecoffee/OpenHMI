@@ -21,6 +21,7 @@ def run(*arguments):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='New output directory; existing paths are never replaced')
+    parser.add_argument('--work', type=Path, help='New build-work folder; use owned scratch storage')
     args = parser.parse_args()
     if sys.platform != 'win32' or platform.machine().upper() not in ('AMD64', 'X86_64'):
         parser.error('This preview build requires Windows x64')
@@ -45,7 +46,13 @@ def main():
     local = ROOT / '.local'
     local.mkdir(exist_ok=True)
     # Each invocation owns a new work directory. Preserve build evidence, never clear shared paths.
-    work = Path(tempfile.mkdtemp(prefix='windows-build-', dir=local))
+    if args.work is None:
+        work = Path(tempfile.mkdtemp(prefix='windows-build-', dir=local))
+    else:
+        work = args.work.resolve()
+        if work == output or work.is_relative_to(output) or output.is_relative_to(work):
+            parser.error('Build work and package output must be separate directories')
+        work.mkdir(parents=True, exist_ok=False)
     run(sys.executable, '-m', 'pip', 'install', '--no-deps', '--no-build-isolation', ROOT)
     run(sys.executable, '-m', 'PyInstaller', '--onedir', '--console', '--name', 'OpenHMI',
         '--distpath', output, '--workpath', work / 'work', '--specpath', work,

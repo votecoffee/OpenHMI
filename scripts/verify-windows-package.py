@@ -14,27 +14,26 @@ import urllib.error
 import urllib.request
 
 from PIL import Image
+from package_candidate import verify_candidate
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package', type=Path, required=True, help='Extracted OpenHMI folder')
     parser.add_argument('--work', type=Path, required=True, help='New retained drill folder; never reuse a live project library')
+    parser.add_argument('--archive', type=Path, help='Matching package ZIP for source-bound archive verification')
+    parser.add_argument('--require-clean-source', action='store_true')
     args = parser.parse_args()
     package, work = args.package.resolve(), args.work.resolve()
     executable = package / 'OpenHMI.exe'
-    manifest = json.loads((package / 'manifest.json').read_text(encoding='utf-8'))
-    for name, expected in manifest['files'].items():
-        path = package / name
-        assert path.resolve().is_relative_to(package), 'Manifest path outside package'
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, f'Package mismatch: {name}'
+    identity = verify_candidate(package, args.archive, args.require_clean_source)
     work.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ)
     env['PATH'] = str(Path(os.environ['SystemRoot']) / 'System32')
     env.pop('PYTHONHOME', None); env.pop('PYTHONPATH', None)
     hidden = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
     check = subprocess.run([str(executable), '--self-check'], cwd=work, env=env, capture_output=True, text=True, check=True, creationflags=hidden)
-    report = {'self_check': json.loads(check.stdout), 'manifest_files_verified': len(manifest['files']), 'path_has_python_or_node': False}
+    report = {'self_check': json.loads(check.stdout), 'manifest_files_verified': identity['manifest_files_verified'], 'candidate': identity, 'path_has_python_or_node': False}
     assert report['self_check']['frozen'] is True
     project = work / 'project library' / 'Pilot.openhmi.sqlite3'
     handler = work / 'startup-probe.py'
@@ -121,12 +120,14 @@ def main():
             assert diagnostics['capture']['monotonic_seconds'] > 0
             report['bench_diagnostic_capture_metadata'] = True
             state['draft']['title'] = 'Packaged restart fixture'
+            state['draft']['alarms'][0]['cause'] = 'Synthetic offline package alarm'
+            state['draft']['alarms'][0]['response'] = '1. Inspect the supply.\n2. Verify the sensor.\n3. Clear the cause before acknowledging.'
             state['draft']['tags'] += [{'name': 'PackageMaximum', 'type': 'number', 'initial': 50.0}, {'name': 'PackageUser', 'type': 'string', 'initial': '', 'writable': True}, {'name': 'PackagePrivileges', 'type': 'integer', 'initial': 0, 'writable': True}]
             state['draft']['historian']['tags'] = [
                 {'tag': 'TankLevel', 'sample_ms': 100},
                 {'tag': 'PackageMaximum', 'sample_ms': 100, 'mode': 'change'},
             ]
-            state['draft']['controls'] += [{'id': 'package_number', 'kind': 'input', 'label': 'Packaged number', 'tag': 'TankLevel', 'minimum': 10.0, 'maximum_tag': 'PackageMaximum'}, {'id': 'package_text', 'kind': 'text_input', 'label': 'Packaged text', 'tag': 'OperatorText', 'max_length': 4}]
+            state['draft']['controls'] += [{'id': 'package_number', 'kind': 'input', 'label': 'Packaged number', 'tag': 'TankLevel', 'minimum': 10.0, 'maximum_tag': 'PackageMaximum', 'security_groups': ['Administrators']}, {'id': 'package_text', 'kind': 'text_input', 'label': 'Packaged text', 'tag': 'OperatorText', 'max_length': 4}]
             state['draft']['controls'].append({
                 'id': 'package_trend', 'kind': 'trend', 'label': 'Packaged trend',
                 'tags': ['TankLevel', 'MotorRunning'], 'seconds': 10,
@@ -185,6 +186,8 @@ def main():
             assert canvas_image[:4] == b'RIFF' and canvas_image[8:12] == b'WEBP'
             request(f'/api/controls/{alarm_button["id"]}/activate', {}, 'POST')
             alarm = json.loads(request('/api/alarms/occurrences'))['items'][0]
+            assert len(alarm['response'].splitlines()) == 3
+            report['alarm_cause_and_recovery_steps'] = {'cause': alarm['cause'], 'response': alarm['response']}
             shelved = json.loads(request(f'/api/alarms/occurrences/{alarm["occurrence_id"]}/shelve', {'duration_seconds': 3600, 'reason': 'Packaged shelf fixture'}, 'POST'))
             assert json.loads(request('/api/alarms'))['annunciated_outstanding'] == []
             report['timed_shelving_does_not_clear_alarm'] = json.loads(request('/api/alarms'))['active_count'] == 1
@@ -214,12 +217,28 @@ def main():
             security.change(SecurityChange(operation='user', name='package_operator', groups=['Administrators'],
                             password='PackageSmokeOnly-2026!', expected_version=security.snapshot()['version'],
                             reason='Synthetic offline package fixture'), 'package-smoke-fixture')
+            security.change(SecurityChange(operation='user', name='package_viewer', groups=['Operators'],
+                            password='PackageSmokeOnly-2026!', expected_version=security.snapshot()['version'],
+                            reason='Synthetic protected-edit fixture'), 'package-smoke-fixture')
         finally:
             fixture.close()
         report['synthetic_account_fixture'] = 'Source API seed while packaged process is stopped; executable login verified below'
         child = start(log)
         try:
+            protected_before = json.loads(request('/api/tags'))['values']['TankLevel']
+            for name, expected in ((None, 401), ('package_viewer', 403)):
+                if name:
+                    request('/api/security/login', {'name': name, 'password': 'PackageSmokeOnly-2026!'}, 'POST')
+                try:
+                    request('/api/controls/package_number/value', {'value': 26.0}, 'PUT')
+                    raise AssertionError('Protected edit accepted an unauthorized user')
+                except urllib.error.HTTPError as error:
+                    assert error.code == expected
+                assert json.loads(request('/api/tags'))['values']['TankLevel'] == protected_before
             request('/api/security/login', {'name': 'package_operator', 'password': 'PackageSmokeOnly-2026!'}, 'POST')
+            request('/api/controls/package_number/value', {'value': 26.0}, 'PUT')
+            request('/api/controls/package_number/value', {'value': 25.0}, 'PUT')
+            report['protected_edit_denial_and_authorized_write'] = True
             request('/api/security/publication/claim', {'client': 'package-fixture'}, 'POST')
             for _ in range(50):
                 if json.loads(request('/api/tags'))['values']['PackagePrivileges'] == -2147483648:
@@ -232,10 +251,18 @@ def main():
             assert json.loads(request('/api/project'))['active']['title'] == 'Packaged restart fixture'
             assert json.loads(request('/api/alarms/shelves'))['items'][0]['expires_at'] == shelved['expires_at']
             report['forced_restart_preserved_project'] = True
+            backup = request('/api/workspace/backup')
+            (work / 'reference-backup.zip').write_bytes(backup)
+            state = json.loads(request('/api/project'))
+            assert state['active']['connections'] == [] and state['draft']['connections'] == []
+            report['reference_backup'] = {'file': 'reference-backup.zip', 'sha256': hashlib.sha256(backup).hexdigest(),
+                'project_id': state['project_id'], 'active_revision': state['active_revision'],
+                'plc_connections': 0, 'contains_synthetic_accounts': True}
             target = base + '/api/workspace/import?name=Restored'
             with opener.open(urllib.request.Request(target, backup, method='POST'), timeout=10) as response:
                 assert response.status == 200
             request('/api/workspace/open', {'file': 'Restored.openhmi.sqlite3'}, 'POST')
+            request('/api/security/login', {'name': 'package_operator', 'password': 'PackageSmokeOnly-2026!'}, 'POST')
             restored = json.loads(request('/api/project'))['active']
             assert restored['title'] == 'Packaged restart fixture'
             machine = restored['layout']['decorations']['machine']
