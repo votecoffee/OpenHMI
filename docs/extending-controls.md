@@ -26,7 +26,11 @@ Add the saved-kind/component-name mapping to `frontend/model.mjs`. Implement the
 palette definition in the matching `palette-inputs`, `palette-images`,
 `palette-process`, `palette-machine` or `palette-readouts` factory. Reuse fresh
 field descriptors from `palette-fields.jsx`; do not share mutable catalog options
-between projects. Keep renderers in their focused control modules.
+between projects. Keep renderers in their focused control modules. Chart series
+editors/defaults belong in `chart-fields.jsx`; import it directly from palette
+code instead of pulling fields from the runtime chart module. Preserve the
+legacy `charts.jsx` exports for existing callers. `test_chart_fields_contract.py`
+exercises the actual Puck callbacks through saved-control models and serializers.
 
 Register the component in `palette-components.jsx`'s explicit order and in the
 appropriate designer category in `controls.jsx`. Composition must still reject

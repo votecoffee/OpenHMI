@@ -799,6 +799,9 @@ have a focused HTTP registrar while retaining existing model imports and OpenAPI
 references, cookies, origin checks and HMI delegation. Recipe image read/upload
 handlers also have a focused registrar; streaming limits, permissions, normalization
 ownership and public cache/security headers are preserved.
+Chart series editors now live in `chart-fields.jsx`, independently of live chart
+rendering and localization. Existing chart imports remain compatible; contract
+checks exercise actual field edits through the Python models and serializers.
 Earlier verification notes are retained in the [checkpoint history](docs/maintainability-checkpoints.md).
 Activity/diagnostics query contracts send actual browser-generated URLs through
 the registrar, covering filters, UTC dates, paging, export permissions and headers.

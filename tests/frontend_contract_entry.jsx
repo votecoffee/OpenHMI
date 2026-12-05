@@ -36,8 +36,10 @@ import { acknowledgeAlarms, isAlarmSnapshot, alarmSnapshotPath, alarmOccurrences
 import { engineeringCatalog } from '../frontend/engineering.jsx';
 import { createPaletteFields } from '../frontend/palette-fields.jsx';
 import { paletteFactories } from '../frontend/palette-components.jsx';
+import { chartFieldsContract } from './chart_fields_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'chart_fields') return chartFieldsContract(request);
   if (request.operation === 'workspace_backup') {
     const valid = await Promise.all((request.zips ?? []).map(bytes => isCompleteBackupZip(new Blob([new Uint8Array(bytes)]))));
     const calls = [], results = [];

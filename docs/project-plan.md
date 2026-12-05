@@ -861,6 +861,15 @@ not close hardware or operator acceptance gates.
     recorded headless/API results. Earlier records now point to subsequent
     qualifications instead of presenting completed drills as future work.
 
+80. Separated chart series fields/defaults from runtime chart rendering into
+    `chart-fields.jsx`. Palette callers use it directly while legacy chart
+    exports retain function identity. Actual field callback contracts cover
+    cardinality, precision, labels/units, numeric/retired tag choices, invalid
+    ranges, XY pairs, input immutability and saved-model/serializer compatibility.
+    A bundle dependency check excludes live/runtime modules from the editor.
+    Eighteen contract/regression tests, the asset build and the headless chart
+    workflow pass. Saved schemas and component bodies are unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

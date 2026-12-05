@@ -2,7 +2,7 @@ import React from 'react';
 import { ChoiceFields, DiscreteInput } from './discrete-input.jsx';
 import { StateFields } from './machine-state.jsx';
 import { ImageField } from './state-image.jsx';
-import { ChartFields } from './charts.jsx';
+import { ChartFields } from './chart-fields.jsx';
 
 // Build fresh field descriptors for each project/catalog; never share mutable options.
 export function createPaletteFields(catalog) {

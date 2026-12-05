@@ -1,7 +1,8 @@
 import React from 'react';
 import { Sparkline, LiveTrend, TrendFields } from './trend.jsx';
 import { TrendRecordingFields } from './trend-recording.jsx';
-import { PieChart, LiveChart, XYChart, XYFields, chartSeries } from './charts.jsx';
+import { PieChart, LiveChart, XYChart } from './charts.jsx';
+import { XYFields, chartSeries } from './chart-fields.jsx';
 import { ProgressBar } from './display-controls.jsx';
 import { SetpointComparison, AnalogRange } from './process-controls.jsx';
 

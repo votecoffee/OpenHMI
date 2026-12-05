@@ -152,7 +152,12 @@ paths, authorization, revision guards and lock ownership.
   symbols and alarm indicators. `action-button.jsx`, `faceplate.jsx`,
   `screen-frame.jsx` and `conditional-control.jsx` own their respective runtime
   behavior. Input, chart, machine-state and image families retain their focused
-  modules. `control-common.jsx` supplies shared display helpers. Components do
+  modules. `chart-fields.jsx` owns bar/radar/pie/XY series editing and defaults
+  without importing live quality, localization or plot code. Palette factories
+  import it directly; `charts.jsx` retains compatibility re-exports while owning
+  the runtime charts. Contract tests drive actual field callbacks into Pydantic
+  and editor/project round trips, and check the editor's bundle dependencies.
+  `control-common.jsx` supplies shared display helpers. Components do
   not import the palette back into their implementation. `palette-fields.jsx`
   builds fresh shared fields, tag filters, defaults and security-group editors
   for each catalog; it does not cache descriptors across projects. Definition
