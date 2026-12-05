@@ -154,6 +154,35 @@ and fresh scratch paths. Candidate, runtime/frontend source and build lock are
 unchanged. No PLC access, browser/desktop interaction, screenshots or soak was
 used. This local retry is not a communication benchmark or controller acceptance.
 
-Next are bounded retry-budget exhaustion and rejection of altered installed
-payloads before recovery. Clean-machine, Windows/domain, controller, physical
-console/display and endurance acceptance remain deferred.
+The bounded negative cases follow below. Clean-machine, Windows/domain,
+controller, physical console/display and endurance acceptance remain deferred.
+
+## Watchdog failure record
+
+On 2026-12-05 the same fixed `bd5324b` candidate passed two bounded negative cases
+in a fresh two-version installation. The canonical ZIP SHA-256 was rechecked as
+`a46bf353a9718b43b0c7fc760b790e66d5af67cc2efc5259526b3de8a3454128`.
+
+| Case | Result |
+| --- | --- |
+| One-retry budget exhausted | Original exit 73 recovered once; ending the recovered runtime with 74 returned manager exit 74. Exactly two server starts and one recovery message; no second retry. |
+| Altered installed payload | Only the disposable installation's README was altered. After original exit 73, recovery returned 1 with `Installed file hash mismatch: READ-ME.md`. Exactly one server start; no recovered server or additional command dispatch. |
+| Pending command | Budget recovery retained one uncertain transaction/requested event and rejected another request after explicit local-only hold release. Integrity refusal left its sole transaction requested with sequence 1 and one requested event. |
+| Cleanup and integrity | Both owned jobs were empty and fixture SQLite integrity passed. The altered installed copy and original/altered README evidence were preserved. |
+
+Seventeen selected package-manager/command tests passed. An initial budget harness
+run passed runtime checks but failed an assumed absolute job process count. The
+final harness records process totals without interpreting launcher/helper counts
+as runtime counts; it asserts server-start/recovery logs, exit codes, verified
+runtime handles and empty owned jobs. The corrected budget case and integrity
+case passed. This was a harness correction, with no candidate/application change.
+
+Reports, logs, fixture handlers, reproduction configuration and README evidence
+are retained in ignored `.local/evidence/watchdog-failures-20261205`. Generated
+paths document this run; reproduce with durable archives and new work/application
+roots. Neither archive nor the canonical extracted candidate was modified. There
+were zero PLC connections, no desktop/browser interaction and no soak.
+
+Next consolidate the offline candidate acceptance handoff and deferred gates.
+These build-PC checks do not qualify a target station, account/domain integration,
+controller writes/recovery, physical console/display or endurance.

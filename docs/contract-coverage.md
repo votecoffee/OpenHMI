@@ -589,10 +589,17 @@ a subsequent request is rejected. Seventeen selected tests and three native stop
 regressions pass with the shared console/HTTP helpers. Hardware writes remain
 outside this PLC-free check. See the [watchdog record](pilot-acceptance.md#watchdog-candidate-record).
 
+The same candidate also passes bounded retry-budget exhaustion (manager exit 74,
+one retry and exactly two server starts) and altered installed README refusal
+(exit 1, one server start and unchanged pending command). Both owned jobs empty
+and SQLite integrity passes. Seventeen selected tests pass; canonical package and
+application source are unchanged. Job totals are observational evidence rather
+than an assumed runtime count. See the [failure record](pilot-acceptance.md#watchdog-failure-record).
+
 ## Next bounded work
 
-1. Qualify bounded retry-budget exhaustion and installed-file integrity refusal
-   before recovery. Preserve failure evidence and verify empty owned jobs.
+1. Consolidate the offline candidate acceptance handoff with one launch/import
+   procedure, a concise qualification matrix and explicit deferred gates.
 2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
    review nullable/history data before adding stricter response filtering.
 

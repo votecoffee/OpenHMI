@@ -846,11 +846,21 @@ not close hardware or operator acceptance gates.
     No application changes, controller access or soak were needed. See the
     [watchdog record](pilot-acceptance.md#watchdog-candidate-record).
 
+78. Qualified bounded watchdog failure cases on the same fixed candidate. A
+    recovered runtime ended with code 74 exhausts the one-retry budget without a
+    third server start. Altering only a disposable installed README blocks
+    recovery with code 1 and a file-hash diagnostic; the pending local command
+    remains unchanged. Both owned jobs empty and SQLite integrity passes.
+    Seventeen selected tests pass. The canonical archive and application source
+    are unchanged. See the [failure record](pilot-acceptance.md#watchdog-failure-record).
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
-process/browser, managed-stop and watchdog-success qualifications are delivered.
-Next verify bounded retry-budget exhaustion and installed-payload integrity
-rejection before another runtime launches. Preserve fixed archive identities,
+process/browser, managed-stop and bounded watchdog qualifications are delivered.
+Next consolidate the offline candidate acceptance handoff: one launch/import
+procedure, a concise qualification matrix and explicit deferred acceptance gates.
+Prioritize reproducible rehearsal failures over additional drills without a
+concrete gap. Preserve fixed archive identities,
 uncertain-operation evidence and resource/transport ownership. Controller,
 target-account/station, physical console/display and endurance acceptance remain
 deferred.

@@ -846,8 +846,9 @@ controller, target-station and endurance acceptance remain separate. The initial
 [build-PC candidate record](docs/pilot-acceptance.md#fixed-offline-candidate-record)
 and [managed launch/stop record](docs/pilot-acceptance.md#managed-candidate-record)
 are available. The [bounded watchdog recovery record](docs/pilot-acceptance.md#watchdog-candidate-record)
-adds held-acquisition and uncertain-command checks. Budget/integrity failure
-cases remain open.
+adds held-acquisition and uncertain-command checks. The
+[watchdog failure record](docs/pilot-acceptance.md#watchdog-failure-record)
+also verifies retry-budget exhaustion and refusal of an altered installed payload.
 
 ## License
 

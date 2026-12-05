@@ -57,10 +57,13 @@ class OwnedJob:
     def assign(self, process):
         check(self.kernel.AssignProcessToJobObject(self.handle, int(process._handle)))
 
-    def active(self):
+    def accounting(self):
         info = Accounting()
         check(self.kernel.QueryInformationJobObject(self.handle, 1, C.byref(info), C.sizeof(info), None))
-        return info.active
+        return {'active': info.active, 'total': info.total, 'terminated': info.terminated}
+
+    def active(self):
+        return self.accounting()['active']
 
     def close(self):
         if self.handle:
@@ -110,6 +113,7 @@ def run_controller(script, work, config, timeout=90):
         deadline = time.monotonic() + 3
         while scope.active() and time.monotonic() < deadline: time.sleep(.05)
         report['owned_job_active_after_exit'] = scope.active()
+        report['owned_job_total_processes'] = scope.accounting()['total']
         (work / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         assert code == 0 and report['owned_job_active_after_exit'] == 0, report
         return report

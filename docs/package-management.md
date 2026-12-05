@@ -208,5 +208,18 @@ console/job ownership are shared with the managed stop drill. No browser,
 desktop input, screenshots or soak are used.
 
 The [watchdog record](pilot-acceptance.md#watchdog-candidate-record) covers this
-bounded success path. Retry-budget exhaustion and integrity-failure refusal
-remain separate negative cases.
+bounded success path. Add `--scenario budget` in a new work folder to end the
+recovered runtime with code 74; the manager must return that code without another
+retry or server start. Add `--scenario integrity` to alter only the disposable
+installation's `READ-ME.md` before ending the original runtime. Recovery must
+return 1 with a hash-mismatch diagnostic and no second server start; the local
+command remains pending without another dispatch. Both cases verify empty owned
+jobs and SQLite integrity. Job process totals are recorded, not assumed to equal
+the number of runtimes.
+
+Run integrity last in a **fresh disposable installation**: it intentionally
+preserves the altered installed file, original/altered evidence and prior active
+selection. Do not point it at a normal installation or the canonical extracted
+candidate. Reproduce subsequent cases by installing the retained ZIPs into another
+new root, rather than repairing or deleting the altered evidence. The
+[failure record](pilot-acceptance.md#watchdog-failure-record) covers both cases.
