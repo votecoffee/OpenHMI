@@ -2,6 +2,63 @@ import { test, expect } from '@playwright/test';
 import { fulfillProjectRead } from './project-reply.mjs';
 
 test.use({ baseURL: 'http://127.0.0.1:8766' });
+
+test('security administration rejects foreign or malformed reads and keeps drafts without replaying changes', async ({ page }) => {
+  const login = await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });
+  expect(login.ok()).toBe(true);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let mode = 'foreign', changes = 0;
+  await page.route('**/api/security', async route => {
+    if (route.request().method() !== 'GET') { changes += 1; return route.continue(); }
+    if (mode === 'same') return route.continue();
+    if (mode === 'denied') return route.fulfill({ status: 403, body: 'Forbidden', contentType: 'text/plain' });
+    const response = await route.fetch();
+    const data = await response.json();
+    if (mode === 'malformed') return fulfillProjectRead(route, { json: { ...data, users: [null] } });
+    return route.fulfill({ headers: mode === 'missing' ? {} : { 'X-OpenHMI-Project': 'f'.repeat(32) },
+      json: { ...data, users: [...data.users, { name: 'FOREIGN USER', groups: [], enabled: true }] } });
+  });
+  await page.goto('/security');
+  await expect(page.getByRole('alert')).toContainText('A different project is open');
+  await expect(page.getByRole('button', { name: 'Save HMI group', exact: true })).toHaveCount(0);
+  mode = 'same';
+  await page.getByRole('button', { name: 'Retry security', exact: true }).click();
+  const group = page.getByLabel('HMI group name', { exact: true });
+  const user = page.getByLabel('Local user name', { exact: true });
+  const reason = page.locator('.security-admin').getByRole('textbox', { name: /^Security change reason/ });
+  const save = page.getByRole('button', { name: 'Save HMI group', exact: true });
+  await group.fill('RetainedGroupDraft');
+  await user.fill('RetainedUserDraft');
+  await reason.fill('Retained security edit reason');
+  for (const failure of ['foreign', 'missing', 'malformed']) {
+    mode = failure;
+    await page.getByRole('button', { name: 'Refresh security', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('Security administration unavailable');
+    await expect(save).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save local user', exact: true })).toBeDisabled();
+    await expect(group).toHaveValue('RetainedGroupDraft');
+    await expect(user).toHaveValue('RetainedUserDraft');
+    await expect(reason).toHaveValue('Retained security edit reason');
+    await expect(page.locator('body')).not.toContainText('FOREIGN USER');
+    mode = 'same';
+    await page.getByRole('button', { name: 'Refresh security', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(save).toBeEnabled();
+  }
+  mode = 'denied';
+  await page.getByRole('button', { name: 'Refresh security', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('HTTP 403');
+  await expect(save).toHaveCount(0);
+  mode = 'same';
+  await page.getByRole('button', { name: 'Retry security', exact: true }).click();
+  await expect(group).toHaveValue('RetainedGroupDraft');
+  await expect(user).toHaveValue('RetainedUserDraft');
+  await expect(reason).toHaveValue('Retained security edit reason');
+  await expect(save).toBeEnabled();
+  expect(changes).toBe(0);
+  expect(errors).toEqual([]);
+});
 test('malformed identity status preserves the last confirmed sign-in and recovers', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

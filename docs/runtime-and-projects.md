@@ -100,6 +100,14 @@ request counter still prevents a delayed reply for a previous connection from
 replacing the selected connection. These GETs read cached state; no polling,
 connection attempt, controller read or automatic retry is added. Permission and
 not-found HTTP errors keep their existing behavior.
+Security-administration GETs now check project identity and the account/group,
+Windows-assignment, permissions and audit fields consumed by the page. Missing,
+foreign or malformed snapshots keep confirmed configuration and typed edits with
+unavailable feedback, and block saves until an explicit matching refresh succeeds.
+Denied reads clear displayed configuration; retry restores it while preserving
+draft field state. Initial failures provide Retry security. Existing permission
+gates, Windows authentication and security PUT behavior remain unchanged; no
+failed read automatically retries a security change.
 
 ## Connection and tag contract
 

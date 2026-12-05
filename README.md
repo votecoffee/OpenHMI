@@ -452,6 +452,9 @@ and the restore reason, and blocks staging until a matching refresh succeeds.
 Engineering connection diagnostics and PLC-tag browsing also check their source
 project. Foreign or missing identities show an error without replacing tag choices
 or metadata. Browsing and refresh remain explicit actions, with no added polling.
+Security administration also validates its source and consumed snapshot fields.
+Failed refreshes retain edit drafts and block saves until matching data returns;
+access denial clears the displayed configuration and offers an explicit retry.
 
 Use **Activity** to inspect operator identity, control/tag context, requested
 values and confirmed/denied/uncertain outcomes. Filter and export the journal;

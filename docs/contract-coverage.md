@@ -512,12 +512,24 @@ browser regression preserves the delayed-response connection switch case, then
 checks source failures/recovery without losing selected tags/STRING metadata and
 rejects foreign diagnostic text. Request counts equal explicit button clicks.
 
+Security-admin source contracts feed real authenticated SQL/HTTP snapshots from
+two offline apps through the guarded, validating helper. Overlapping versions
+and different groups/Windows assignments cannot admit foreign data; missing
+headers are rejected, matching reads recover, denied HTTP status is preserved,
+and stale PUT is rejected before security change dispatch. Consumed-shape cases
+cover malformed permissions, groups, users, bindings, audit details, booleans and
+unsafe versions while preserving nullable historical actors. The browser checks
+foreign initial load, independent source/shape failures, retained account/group/
+reason drafts, disabled saves, denial clearing and explicit retry with zero PUTs.
+Existing group enforcement, login and session-recovery workflows remain.
+
 ## Next bounded work
 
-1. Audit security-administration read identity, preserving account/group edit drafts,
-   permission handling and mutation non-replay. Then reassess the remaining
-   refactoring priorities against concrete ownership or contract gaps.
-2. Continue response parity across other operator pages as concrete gaps arise.
+1. Guard identity-publication status reads while preserving lease ownership and
+   uncertain-renewal handling. Use offline fixtures; do not publish to a PLC.
+2. Audit workspace library/artifact read source identity, then classify remaining
+   direct or legacy read callers before closing the protected-read audit.
+3. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 
 Recipe authentication, images, transfers and library HTTP separation is delivered.

@@ -21,6 +21,7 @@ import { resolveFaceplateControl } from '../frontend/faceplate-model.mjs';
 import { api, uploadProjectImage, readRuntimeSnapshot } from '../frontend/api.mjs';
 import { readProjectHistorySnapshot } from '../frontend/project-history-api.mjs';
 import { readConnectionDiagnostics, browseConnectionTags } from '../frontend/engineering-api.mjs';
+import { readSecurityAdminSnapshot, requireSecurityAdminSnapshot } from '../frontend/security-admin-api.mjs';
 import { readLatestCommand, commandHistoryPath, commandTransactionPath } from '../frontend/command-api.mjs';
 import { commandStates, isCommandRecord, isCommandPage } from '../frontend/command-status.mjs';
 import { listProjectImages, isProjectImagePage } from '../frontend/image-api.mjs';
@@ -115,12 +116,19 @@ export async function contract(request) {
           : item.projectHistory ? readProjectHistorySnapshot(item.projectHistory)
           : item.connections ? readConnectionDiagnostics()
           : item.browseConnection ? browseConnectionTags(item.browseConnection)
+          : item.securityAdmin ? readSecurityAdminSnapshot()
           : item.runtime ? readRuntimeSnapshot(item.path) : api(item.path, item.options)) }); }
       catch (error) { results.push({ error: error.message, status: error.status,
           conflict: error.conflict, operation_id: error.operation_id, audit_status: error.audit_status,
           ...(error.project_context ? { project_context: true, project_changed: error.project_changed } : {}) }); }
     }
     return { calls, results };
+  }
+  if (request.operation === 'security_admin_snapshots') {
+    return request.snapshots.map(data => {
+      try { return { valid: true, same: requireSecurityAdminSnapshot(data) === data }; }
+      catch (error) { return { valid: false, error: error.message }; }
+    });
   }
   if (request.operation === 'recipe_component_exports') {
     const palette = createReadoutsPalette(request.catalog, createPaletteFields(request.catalog));

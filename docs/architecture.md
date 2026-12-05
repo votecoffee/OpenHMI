@@ -889,7 +889,16 @@ Foreign/missing replies cannot install route or tag metadata; matching reads
 recover on another explicit click. Older replies remain ignored after switching
 connections. Permissions/not-found errors and server payloads are unchanged. These
 cached routes add no acquisition, connection attempts, polling or automatic retry.
-Security-administration reads are the next source-identity audit.
+`security-admin-api.mjs` now guards administration GET identity and validates the
+fields actually rendered by `SecurityAdmin`, including safe version numbers,
+permissions, group/user lists, Windows bindings and audit details. Legacy nullable
+audit actors remain readable. Invalid/foreign reads cannot replace confirmed
+configuration; the page preserves typed drafts and blocks saves until matching
+refresh. Access denial clears its displayed snapshot, and initial/denied failures
+offer explicit retry. Mutations retain the existing PUT/receipt path without
+automatic replay. Remaining active unguarded helper reads are publication status
+and workspace library/artifact listings; the legacy session helper needs a
+consumer audit before changing compatibility behavior.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply

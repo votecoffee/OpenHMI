@@ -760,11 +760,23 @@ not close hardware or operator acceptance gates.
     connection attempt is added. Permissions, server payloads/OpenAPI, polling and
     acquisition behavior remain unchanged.
 
+70. Delivered a guarded security-administration read module and consumed-field
+    validator for version, permissions, groups/users, Windows bindings and audit.
+    Missing/foreign/malformed reads retain confirmed configuration and draft fields
+    while blocking saves until matching refresh. Denial clears displayed data;
+    initial/denied failures offer explicit retry without erasing local form state.
+    SQL/HTTP/JS and browser cases cover overlapping versions, stale PUT rejection,
+    malformed shapes, nullable historical actors and recovery with zero writes.
+    Permission gates, Windows authentication, PUT receipts and server OpenAPI are
+    unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit to security-administration reads, preserving account/group edit drafts,
-permission handling and mutation non-replay. Then reassess remaining refactoring
-priorities against concrete ownership or contract gaps. Keep exports separate
+audit first to identity-publication status, preserving lease ownership and
+uncertain-renewal handling with offline fixtures and no PLC publication. Then cover
+workspace library/artifact source identity and classify remaining direct/legacy
+read callers before closing this audit. Reassess broader refactoring against
+concrete ownership or contract gaps. Keep exports separate
 from JSON contracts. Preserve scan/resource draining
 and transport ownership. Prioritize observable failure behavior and contract
 coverage over further file splitting. Controller, operator-station and endurance

@@ -502,3 +502,73 @@ class BrowserProjectIdentityTests(unittest.TestCase):
         self.assertEqual(len(result['calls']), 11, 'Browse/status errors must not dispatch automatic requests')
         self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance for call in result['calls'][1:]))
         original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()
+
+    def test_security_admin_helpers_reject_foreign_accounts_without_replaying_changes(self):
+        from unittest.mock import patch
+        from openhmi.security_routes import SecurityChange
+        from tests.test_security import bootstrap, PASSWORD, FakeWindows
+        original, client = self.fixture()
+        replacement, other = self.fixture()
+        for app, current, name in ((original, client, 'OriginalGroup'), (replacement, other, 'ForeignGroup')):
+            bootstrap(app)
+            security = app.state.security
+            security.windows = FakeWindows()
+            security.change(SecurityChange(operation='group', expected_version=security.snapshot()['version'],
+                name=name, permissions=['runtime.operate'], reason='Offline group fixture'), 'test-console')
+            security.change(SecurityChange(operation='binding', expected_version=security.snapshot()['version'],
+                account='EXAMPLE\\Maintainers', kind='group', group='Operators', reason='Offline Windows fixture'), 'test-console')
+            self.assertEqual(current.post('/api/security/login', json={'name': 'admin', 'password': PASSWORD}).status_code, 200)
+        initial = self.wire(client.get('/api/project'))
+        same = self.wire(client.get('/api/security'))
+        foreign = self.wire(other.get('/api/security'))
+        missing = {**same, 'headers': {key: value for key, value in same['headers'].items() if key != 'x-openhmi-project'}}
+        self.assertEqual((same['status'], foreign['status']), (200, 200))
+        before = replacement.state.security.snapshot()
+        with patch.object(replacement.state.security, 'change', side_effect=AssertionError('No stale security update')) as change:
+            stale = other.put('/api/security', json={'operation': 'group', 'name': 'OldEditor',
+                'expected_version': before['version'], 'permissions': [], 'reason': 'Old project'},
+                headers={'X-OpenHMI-Project': original.state.project_instance})
+            self.assertEqual(stale.status_code, 409)
+            change.assert_not_called()
+        anonymous = TestClient(original)
+        self.addCleanup(anonymous.close)
+        denied = self.wire(anonymous.get('/api/security'))
+        self.assertEqual(denied['status'], 401)
+        result = frontend('http_context', requests=[dict(path='/api/project')]
+                          + [dict(securityAdmin=True)] * 4
+                          + [dict(path='/api/security', options={'method': 'PUT'}), dict(securityAdmin=True)],
+                          replies=[initial, same, foreign, missing, same, self.wire(stale), denied])
+        for index in (1, 4): self.assertEqual(result['results'][index]['data'], json.loads(same['body']))
+        self.assertTrue(all(row.get('project_context') and 'data' not in row for row in result['results'][2:4]))
+        self.assertEqual([row['project_changed'] for row in result['results'][2:4]], [True, False])
+        self.assertTrue(result['results'][5]['conflict'])
+        self.assertEqual(result['results'][6]['status'], 401)
+        self.assertEqual(len(result['calls']), 7)
+        self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance for call in result['calls'][1:]))
+        self.assertEqual(replacement.state.security.snapshot(), before)
+        self.assertNotIn('password_hash', same['body'])
+        original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()
+
+    def test_security_admin_consumed_shapes_validate_actual_snapshot_and_reject_malformed_fields(self):
+        from copy import deepcopy
+        from tests.test_security import bootstrap
+        app, _ = self.fixture()
+        bootstrap(app)
+        actual = app.state.security.snapshot()
+        legacy = deepcopy(actual)
+        legacy['audit'][0]['actor'] = None
+        invalid = [None, {}, {**actual, 'version': 0}, {**actual, 'version': 2**53},
+                   {**actual, 'groups': [None]}, {**actual, 'users': [None]}, {**actual, 'bindings': [None]},
+                   {**actual, 'audit': [None]}, {**actual, 'permissions': {}},
+                   {**actual, 'windows_available': 'yes'}, {**actual, 'windows_enabled': 0}]
+        for path, value in [(('groups', 0, 'permissions'), {}), (('groups', 0, 'color'), None),
+                            (('users', 0, 'groups'), None), (('users', 0, 'enabled'), 'true'),
+                            (('audit', 0, 'details'), None), (('audit', 0, 'details', 'reason'), {})]:
+            item = deepcopy(actual)
+            parent = item
+            for key in path[:-1]: parent = parent[key]
+            parent[path[-1]] = value
+            invalid.append(item)
+        result = frontend('security_admin_snapshots', snapshots=[actual, legacy, *invalid])
+        self.assertEqual(result[:2], [dict(valid=True, same=True)] * 2)
+        self.assertTrue(all(not row['valid'] and row['error'] == 'Invalid security administration response' for row in result[2:]))
