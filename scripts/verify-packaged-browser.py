@@ -4,6 +4,7 @@ import hashlib
 import http.cookiejar
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -14,6 +15,9 @@ import urllib.request
 from package_candidate import verify_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
+REHEARSAL_CASES = ('no-code live editing, autosave', 'compact annotations, LED', 'input palette drag',
+                   'touch entry, colored lock', 'filtered acknowledgement', 'configure independent')
+
 
 
 def main():
@@ -24,6 +28,14 @@ def main():
     parser.add_argument('--grep', help='Focused maintained-case recheck; defaults to the six-case rehearsal')
     parser.add_argument('--expected-tests', type=int, default=6)
     args = parser.parse_args()
+    try:
+        selection = [name for name in REHEARSAL_CASES if not args.grep or re.search(args.grep, name)]
+    except re.error as error:
+        parser.error(f'Invalid case filter: {error}')
+    if not selection or len(selection) != args.expected_tests:
+        parser.error('Select only reviewed cases and match --expected-tests to the selected count')
+    pattern = '|'.join(re.escape(name) for name in selection)
+
     package, work = args.package.resolve(), args.work.resolve()
     identity = verify_candidate(package, args.archive, require_clean=True)
     node = shutil.which('node')
@@ -85,7 +97,6 @@ def main():
         config_path = work / 'playwright.config.mjs'
         config_path.write_text('export default ' + json.dumps(config) + ';\n', encoding='utf-8')
         tests = ['canvas.spec.mjs', 'designer.spec.mjs', 'entry-security.spec.mjs', 'alarm-workflows.spec.mjs', 'trend.spec.mjs']
-        pattern = args.grep or 'no-code live editing, autosave|compact annotations, LED|input palette drag|touch entry, colored lock|filtered acknowledgement|configure independent'
         report['selection'] = {'grep': pattern, 'expected_tests': args.expected_tests}
         with (work / 'browser-report.json').open('wb') as output, (work / 'browser-stderr.log').open('wb') as error:
             result = subprocess.run([node, str(ROOT / 'node_modules/@playwright/test/cli.js'), 'test',

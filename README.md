@@ -842,7 +842,9 @@ and credentials outside tracked source; `.local/` is ignored for local artifacts
 The [fixed offline candidate rehearsal](docs/windows-package.md#fixed-offline-candidate-rehearsal)
 checks a source-bound Windows package, reference backup and selected headless
 workflows on the frozen executable. It uses new PLC-free fixture libraries;
-controller, target-station and endurance acceptance remain separate.
+controller, target-station and endurance acceptance remain separate. The initial
+[build-PC candidate record](docs/pilot-acceptance.md#fixed-offline-candidate-record)
+is available; managed shutdown qualification remains open.
 
 ## License
 

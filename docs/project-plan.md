@@ -813,16 +813,26 @@ not close hardware or operator acceptance gates.
     Media review identifies content-hash canvas/recipe images separately and
     preserves their existing cache/access policy.
 
+75. Built a clean-source Windows candidate and retained source/archive/manifest
+    identities plus a protected reference-backup hash. The frozen-process drill
+    passed alarm recovery text, edit limits, anonymous/group denial and authorized
+    editing, saved trends, forced restart, authenticated backup/import hold,
+    image/capture preservation and screens-only revision rollback. Six maintained
+    headless cases passed against frozen executables across the initial run and
+    one focused fixture recheck: drag/drop/binding, apply to an open viewer, alarm
+    workflows, trend review and protected touch entry. Five candidate/selection
+    unit checks pass. Harness corrections were isolated from the fixed runtime;
+    no application/driver changes or PLC connections were needed. See the
+    [candidate record](pilot-acceptance.md#fixed-offline-candidate-record).
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
-Recipe HTTP separation, the active JSON read source pass and history CSV source
-checks are delivered. Return to the offline pilot candidate/rehearsal in step 1
-above: record a fixed package/source/project-backup identity and exercise the
-existing no-code alarm/trend/protected-edit workflow on a disposable project copy.
-Use failed rehearsal checks and concrete ownership/contract gaps to choose further
-implementation. The navigation export/media classification is delivered for the
-current clients: record downloads carry source IDs, image resources use content
-hashes, and existing cache/access policies remain. Preserve resource and transport
-ownership. Controller, operator-station and endurance acceptance stay deferred; do not substitute an offline rehearsal for those gates.
+Recipe HTTP separation, current JSON/download source checks and the initial fixed
+offline candidate/process/browser rehearsal are delivered. Next qualify managed
+launch, package selection/rollback and bounded shutdown against this same candidate.
+The current drills stop only owned process handles and do not prove graceful
+console shutdown. Prioritize demonstrated failures and concrete contract gaps.
+Preserve resource/transport ownership and the fixed artifact identities. Controller,
+target-account/station, physical-display and endurance acceptance remain deferred.
 
 Each increment must pass relevant regression tests and contract checks before
 publication. See [module boundaries](architecture.md#module-boundaries-and-compatibility-checks).

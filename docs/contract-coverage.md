@@ -565,11 +565,18 @@ added; payloads, CSV formatting and attachment names remain unchanged. History C
 continues through the shared URL helper. Canvas/recipe media were classified by
 their content-hash IDs; cache/access behavior is unchanged.
 
+Fixed Windows candidate qualification now combines archive/extraction/source
+admission, a packaged-process drill and six selected maintained headless browser
+workflows. The candidate bytes remained fixed across two harness-only corrections.
+Reports retain package and reference-backup hashes; restored data and group-protected
+editing are exercised on PLC-free copies. Focused selection is limited to reviewed
+cases before package/library access. See the [candidate record](pilot-acceptance.md#fixed-offline-candidate-record)
+for evidence scope and remaining acceptance gates.
+
 ## Next bounded work
 
-1. Prepare the fixed offline pilot candidate/rehearsal with recorded source,
-   package and project-backup identities. Exercise the no-code alarm, trend and
-   protected-edit workflow on a disposable project copy.
+1. Qualify managed package launch/selection/rollback and bounded shutdown against
+   the retained fixed candidate; keep forced stops distinct from graceful shutdown.
 2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
    review nullable/history data before adding stricter response filtering.
 

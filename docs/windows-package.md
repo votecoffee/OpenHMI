@@ -195,3 +195,9 @@ The reference and browser backups are synthetic test fixtures, not customer
 projects. The build-PC process/browser checks do not establish clean-machine,
 operator-display, Windows/domain, controller or graceful console-stop acceptance.
 No soak or endurance run is part of either command.
+
+Use `--grep <reviewed-case fragment> --expected-tests <count>` only for a focused
+recheck. The runner restricts selection to its six reviewed PLC-free cases and
+rejects unreviewed or miscounted choices before package/library access. The
+[fixed candidate record](pilot-acceptance.md#fixed-offline-candidate-record)
+distinguishes package source identity from later rehearsal-only corrections.

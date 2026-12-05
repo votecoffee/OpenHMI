@@ -58,3 +58,36 @@ the owner, decision, date and any accepted limits or remaining actions. The loca
 software drills can supply rehearsal evidence. Clean-machine, credential,
 controller and operator acceptance require observations from their designated
 environments.
+
+## Fixed offline candidate record
+
+The 2026-12-05 build-PC candidate was built from clean source
+`bd5324bd726f9b3d38cb57e5342b3341c3ed9b39` with the pinned Windows build environment.
+Its retained archive is `OpenHMI-0.1.0.dev0-windows-x64.zip`:
+
+- Archive SHA-256: `a46bf353a9718b43b0c7fc760b790e66d5af67cc2efc5259526b3de8a3454128`.
+- Protected reference backup SHA-256: `cef8691a82fe8e694b7251864cd0f987f5559ead39c691373daf52f955537edb`.
+- Local package: `.local/candidates/offline-20261205-01`.
+- Retained reports, logs and fixture backups: `.local/evidence/offline-candidate-20261205`.
+
+The matching archive and extracted files passed manifest verification. The
+packaged-process drill verified alarm cause/recovery steps, bounded edits,
+anonymous/group denial and authorized editing, identity publication to local
+fixture tags, saved trends, forced restart, secured backup/import hold,
+image/capture preservation and screens-only rollback. The reference backup has
+zero PLC connections and synthetic accounts; it is a test fixture.
+
+Six selected headless browser cases were exercised on owned frozen executables,
+with Python/Node removed from their runtime PATH. Five passed initially; the
+remaining stale-data case passed after its synthetic reply received the matching
+project header. A separate setup-order correction moved protected-control
+configuration after account creation. These were rehearsal fixture corrections;
+the fixed package/runtime bytes were unchanged. Source unit checks cover archive
+payload/inventory tampering, dirty source/extraction and rejection of unreviewed
+or miscounted focused-case selections. The reviewed selector discovers exactly
+six cases. No screenshots, trace/video capture, controller access or soak was used.
+
+This records the initial offline candidate/process/browser rehearsal. Managed
+launch/selection/rollback and bounded graceful shutdown on this candidate are next.
+The forced-stop drills do not establish graceful console shutdown. Clean-machine,
+Windows/domain, controller, physical-display and endurance acceptance remain open.
