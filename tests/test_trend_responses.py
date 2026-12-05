@@ -67,7 +67,7 @@ class TrendResponseContractTests(unittest.TestCase):
             'recording': {'sample_ms': 100, 'max_samples': 10}})
         recorder.configure(Project.model_validate(project).model_dump())
         app = FastAPI()
-        add_trend_routes(app, recorder, SimpleNamespace(require=Mock()))
+        add_trend_routes(app, recorder, SimpleNamespace(require=Mock()), 'a' * 32)
         statuses, histories = [], []
         with TestClient(app) as client:
             statuses.append(client.get('/api/trends/capture').json())

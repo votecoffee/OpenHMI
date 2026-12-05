@@ -1,5 +1,7 @@
 import { readRuntimeSnapshot } from './api.mjs';
 import { captureHistoryPath } from './trend-api.mjs';
+import { projectCsvPath } from './csv-export-api.mjs';
+export { historyExportPath, fetchHistoryCsv } from './csv-export-api.mjs';
 
 export const readTrendHistory = path => readRuntimeSnapshot(path);
 
@@ -13,7 +15,7 @@ export function trendReadPaths({ tags, seconds, end = null, captureId = null }) 
   return {
     query: captureId !== null ? captureHistoryPath(captureId, { seconds, end })
       : tags ? `/api/history?${params}&trend_context=true` : '',
-    csv: captureId === null && tags ? '/api/history.csv?' + params : '',
+    csv: captureId === null && tags ? projectCsvPath('/api/history.csv?' + params) : '',
   };
 }
 
@@ -26,19 +28,6 @@ export function historyTagsPath({ prefix = '', projectInstance, after = null, li
 
 export function recordedHistoryTags(options) {
   return readRuntimeSnapshot(historyTagsPath(options));
-}
-
-export function historyExportPath({ tags, seconds = 3600, start = null, end = null, complete = false, projectInstance }) {
-  const params = new URLSearchParams({ tags });
-  if (end !== null) params.set('end', String(end));
-  if (start !== null) params.set('start', String(start));
-  else params.set('seconds', String(seconds));
-  if (complete) params.set('project_instance', projectInstance);
-  return (complete ? '/api/history/full.csv?' : '/api/history.csv?') + params;
-}
-
-export function fetchHistoryCsv(path) {
-  return fetch(path, { signal: AbortSignal.timeout(30000) });
 }
 
 export function isRecordedTagPage(page) {

@@ -326,6 +326,13 @@ backups include captures. Projects reserve at most 100,000 samples across up to
 An engineer with project editing permission can delete a stopped capture to
 free space.
 
+History and saved-capture CSV download URLs include the originating project ID.
+A stale ID is rejected before reading or staging another project's data. Fetched
+history exports additionally require matching response identity, CSV content type
+and an attachment header before a file is prepared. Errors retain the export
+selection for explicit retry. Unscoped API requests remain supported. The bounded
+row limit/truncation indication and complete/capture streaming ownership remain.
+
 ## Project library and complete backups
 
 The `openhmi` CLI hosts a project library in the selected database's directory.

@@ -105,10 +105,6 @@ function HistoryExport({ tags, projectInstance }) {
         return;
       }
       const response = await fetchHistoryCsv(exportPath);
-      if (!response.ok) throw new Error(`History export failed (HTTP ${response.status}).`);
-      if (response.headers.get('X-OpenHMI-Project') !== projectInstance) {
-        throw new Error('A different project was opened. Reload before exporting history.');
-      }
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
       link.href = url;

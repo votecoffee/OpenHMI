@@ -92,6 +92,30 @@ export async function contract(request) {
     return { paths: (request.queries ?? []).map(workspaceArtifactPath),
       valid: (request.pages ?? []).map(item => isWorkspaceArtifactPage(item.data, item.after ?? '')) };
   }
+  if (request.operation === 'csv_exports') {
+    const calls = [], results = [], cancelled = [];
+    let index = 0;
+    globalThis.fetch = async (path, options) => {
+      const reply = request.replies[index++];
+      if (!reply) throw new Error('Unexpected automatic CSV request');
+      calls.push({ path, method: options.method ?? 'GET', headers: options.headers,
+        cache: options.cache, timed: options.signal instanceof AbortSignal });
+      if (reply.networkError) throw new Error(reply.networkError);
+      const response = new Response(reply.body, { status: reply.status, headers: reply.headers });
+      const cancel = response.body.cancel.bind(response.body), position = index - 1;
+      response.body.cancel = async (...args) => { cancelled.push(position); return cancel(...args); };
+      return response;
+    };
+    if (request.initialize !== false) await api('/api/project');
+    for (const path of request.paths) {
+      try {
+        const response = await fetchHistoryCsv(path);
+        results.push({ body: await response.text(), truncated: response.headers.get('X-OpenHMI-Truncated') });
+      } catch (error) { results.push({ error: error.message, status: error.status,
+        ...(error.project_context ? { project_context: true } : {}) }); }
+    }
+    return { calls, results, cancelled };
+  }
   if (request.operation === 'http_context') {
     const calls = [], results = [];
     let index = 0;
@@ -315,10 +339,12 @@ export async function contract(request) {
           timeout: options.signal instanceof AbortSignal } : {}) });
       const mutation = ['alarm_mutations', 'recipe_mutations', 'recipe_sessions', 'recipe_transfers'].includes(request.operation) && path !== '/api/project';
       const status = mutation ? request.status ?? 200 : 200;
-      const body = mutation && request.malformedResponse ? (request.malformedResponse === 'null' ? 'null' : 'invalid JSON')
+      const csv = request.operation === 'history_queries' && path.startsWith('/api/history.csv?');
+      const body = csv ? 'tag,timestamp,value,quality,source_timestamp\r\n' : mutation && request.malformedResponse ? (request.malformedResponse === 'null' ? 'null' : 'invalid JSON')
         : JSON.stringify(status >= 400 ? { detail: 'Synthetic denial' } : { ok: true, project_instance: request.projectInstance ?? 'a'.repeat(32) });
       return new Response(body, {
-        status, headers: { 'Content-Type': 'application/json',
+        status, headers: { 'Content-Type': csv ? 'text/csv' : 'application/json',
+          ...(csv ? { 'Content-Disposition': 'attachment; filename="tag-history.csv"' } : {}),
           ...(['service_requests', 'command_queries', 'operations_queries', 'recipe_sessions', 'recipe_transfers', 'image_queries', 'history_queries'].includes(request.operation) ? { 'X-OpenHMI-Project': request.projectInstance ?? 'a'.repeat(32) } : {}), ...(mutation ? {
           'X-OpenHMI-Operation-ID': 'b'.repeat(32), 'X-OpenHMI-Audit-Status': status >= 400 ? 'denied' : 'pending' } : {}) },
       });

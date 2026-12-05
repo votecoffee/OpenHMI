@@ -113,6 +113,7 @@ test('on-change trend holds prior values and leaves a gap after a missed heartbe
     await timeline.press('Escape');
     await expect(readout).toHaveCount(0);
     await expect(chart.getByRole('link', { name: 'Export history CSV' })).not.toHaveAttribute('href', /trend_context/);
+    await expect(chart.getByRole('link', { name: 'Export history CSV' })).toHaveAttribute('href', new RegExp('project_instance=' + original.project_instance));
     const retained = await traces.nth(0).getAttribute('points');
     const warning = chart.getByRole('status').filter({ hasText: 'History unavailable' });
     fault = { json: { start: 101, end: 111, truncated: false, samples: [null] } };
@@ -273,6 +274,10 @@ test('configure independent trend scales, live precision, and aligned Boolean la
     await expect(chart.getByText(/arrêt manuel/)).toBeVisible();
     const download = chart.getByRole('link', { name: 'Exporter la capture CSV' });
     const href = await download.getAttribute('href');
+    const source = new URL(href, page.url());
+    expect(source.searchParams.get('project_instance')).toBe(original.project_instance);
+    source.searchParams.set('project_instance', 'f'.repeat(32));
+    expect((await page.request.get(source.href)).status()).toBe(409);
     const csv = await (await page.request.get(href)).text();
     expect(csv.trim().split(/\r?\n/)).toHaveLength(41);
     await page.reload();

@@ -541,13 +541,25 @@ The current production JSON read source pass is complete. Startup bootstrap,
 the test-only legacy session reader and separate ZIP/CSV downloads are classified
 in [architecture](architecture.md#module-boundaries-and-compatibility-checks).
 
+History CSV source/admission contracts now cover generated links and fetched
+exports. Two offline SQL-backed applications reuse the same tag/capture ID yet
+cannot serve a stale pinned download: rejection precedes history query, complete
+staging or capture export. Production JavaScript rejects missing/foreign source,
+non-CSV/non-attachment responses and denied HTTP status; rejected bodies are
+cancelled, matching reads recover, and request counts prove no automatic retry.
+Missing pins/conflicting URL IDs fail before dispatch. Browser checks preserve
+selections, prevent rejected downloads and retain truncation feedback; existing
+numeric/text CSV cells, exact bounds, complete-export ownership and capture
+restore regressions remain covered. OpenAPI changes only add optional source
+queries to bounded-history and saved-capture CSV routes.
+
 ## Next bounded work
 
-1. Audit history CSV source identity for both fetched exports and download links.
-   Preserve stream/download ownership, HTTP errors and explicit retry behavior;
-   do not apply JSON validators to binary downloads.
-2. Continue response parity across other operator pages as concrete gaps arise.
-   Review older nullable/history data before adding strict response filtering.
+1. Review remaining navigation exports during offline candidate preparation:
+   activity/alarm CSV, command/recipe-transfer JSON, diagnostics JSON and project
+   media. Record source identity and permission behavior before rehearsal.
+2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
+   review nullable/history data before adding stricter response filtering.
 
 Recipe authentication, images, transfers and library HTTP separation is delivered.
 Project-instance and operation receipt context now has a shared implementation

@@ -1,4 +1,5 @@
 import { api, json, readRuntimeSnapshot } from './api.mjs';
+import { projectCsvPath } from './csv-export-api.mjs';
 
 export const trendCapturePath = id => '/api/trends/' + encodeURIComponent(id);
 export const readCaptureStatus = id => readRuntimeSnapshot(trendCapturePath(id));
@@ -12,7 +13,7 @@ export function captureHistoryPath(identifier, { seconds = 60, end = null } = {}
   return `/api/trend-captures/${identifier}?${params}`;
 }
 
-export const captureCsvPath = identifier => `/api/trend-captures/${identifier}/csv`;
+export const captureCsvPath = identifier => projectCsvPath(`/api/trend-captures/${identifier}/csv`);
 
 export function isCaptureStatus(status) {
   const epoch = value => Number.isFinite(value) && Math.abs(value) <= 8.64e12;

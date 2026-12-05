@@ -4,7 +4,7 @@ from fastapi import HTTPException, Query, Request
 from .trend_contracts import CaptureCommand
 
 
-def add_trend_routes(app, recorder, security):
+def add_trend_routes(app, recorder, security, instance):
     @app.get('/api/trends/{control_id}')
     def list_captures(control_id: str):
         return recorder.listing(control_id)
@@ -31,7 +31,9 @@ def add_trend_routes(app, recorder, security):
         return recorder.history(identifier, seconds, end)
 
     @app.get('/api/trend-captures/{identifier}/csv')
-    def capture_csv(identifier: int):
+    def capture_csv(identifier: int, project_instance: str | None = Query(default=None, max_length=32)):
+        if project_instance is not None and project_instance != instance:
+            raise HTTPException(409, 'A different project was opened. Reload before exporting history.')
         if not 1 <= identifier <= 9223372036854775807:
             raise HTTPException(422, 'Invalid capture ID')
         return recorder.csv(identifier)

@@ -36,7 +36,7 @@ class HistoryQueryContractTests(unittest.TestCase):
             csv=Mock(return_value=Response('capture\n', media_type='text/csv')))
         app = FastAPI()
         add_history_routes(app, historian, 'a' * 32)
-        add_trend_routes(app, recorder, SimpleNamespace(require=Mock()))
+        add_trend_routes(app, recorder, SimpleNamespace(require=Mock()), 'a' * 32)
         return TestClient(app), historian, recorder
 
     def test_actual_browser_windows_search_and_exports_bind_to_routers(self):
@@ -75,7 +75,8 @@ class HistoryQueryContractTests(unittest.TestCase):
                             self.assertEqual(call[2], float(params['end'][0]))
                             self.assertEqual(call[3], 20000)
                             self.assertTrue(request['timed'])
-                            self.assertNotIn('headers', request)
+                            self.assertEqual(request['headers']['X-OpenHMI-Project'], 'a' * 32)
+                            self.assertEqual(params['project_instance'], ['a' * 32])
                         else:
                             historian.export_batches.assert_called_with(['设备 A', 'Motor.Speed'], 0.0, 31536000.0)
                             self.assertTrue(historian.export_slot.acquire(blocking=False))
@@ -132,7 +133,9 @@ class HistoryQueryContractTests(unittest.TestCase):
             for path in invalid:
                 with self.subTest(path=path): self.assertEqual(client.get(path).status_code, 422)
             for path in ('/api/history/tags?project_instance=' + 'b' * 32,
-                         '/api/history/full.csv?tags=A&project_instance=' + 'b' * 32):
+                         '/api/history/full.csv?tags=A&project_instance=' + 'b' * 32,
+                         '/api/history.csv?tags=A&project_instance=' + 'b' * 32,
+                         '/api/trend-captures/1/csv?project_instance=' + 'b' * 32):
                 self.assertEqual(client.get(path).status_code, 409)
         historian.query.assert_not_called()
         historian.recorded_tags.assert_not_called()

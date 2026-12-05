@@ -42,7 +42,9 @@ def add_history_routes(app, historian, instance):
 
     @router.get('/api/history.csv')
     def history_csv(tags: str, seconds: int = Query(default=3600, ge=1, le=31536000),
-                    end: float | None = None, start: float | None = None):
+                    end: float | None = None, start: float | None = None,
+                    project_instance: str | None = Query(default=None, max_length=32)):
+        require_history_project(project_instance)
         import csv
         from io import StringIO
         data = historian.query(*history_window(tags, seconds, end, start), 20000)

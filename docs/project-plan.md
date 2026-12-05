@@ -789,16 +789,29 @@ not close hardware or operator acceptance gates.
     separate contracts. Project switching, filesystem/transport ownership and
     mutation acknowledgement handling are unchanged.
 
+73. Separated CSV export path/admission logic into a focused browser module,
+    preserving the history helper exports. Bounded-history and saved-capture
+    routes now reject stale optional project IDs before reading or staging data;
+    generated history/capture links always carry the originating project ID.
+    Fetched exports require matching source identity and CSV attachment headers,
+    cancel rejected bodies, preserve HTTP failures and never retry automatically.
+    SQL/HTTP/JavaScript and browser coverage includes colliding tag/capture IDs,
+    source/file errors, explicit recovery, retained selections, truncation,
+    exact bounds, complete export ownership and capture restore. OpenAPI changes
+    only add two optional source query parameters; unscoped API calls remain
+    compatible. Checkpoints 61–72 are preserved in the repository history.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
-Recipe HTTP separation and the active JSON read source audit are complete for
-current production callers. Next audit history CSV export source identity, covering
-both explicit fetch and download links while preserving streaming/download
-ownership and avoiding automatic retries. Keep binary contracts separate from
-JSON snapshot validators. Reassess broader refactoring against concrete ownership
-or contract gaps. Preserve scan/resource draining and transport ownership.
-Prioritize observable failure behavior and contract coverage over further file
-splitting. Controller, operator-station and endurance
-acceptance stay deferred.
+Recipe HTTP separation, the active JSON read source pass and history CSV source
+checks are delivered. Return to the offline pilot candidate/rehearsal in step 1
+above: record a fixed package/source/project-backup identity and exercise the
+existing no-code alarm/trend/protected-edit workflow on a disposable project copy.
+Use failed rehearsal checks and concrete ownership/contract gaps to choose further
+implementation. Other navigation exports/media are outside the JSON/history CSV
+source pass. Candidate review must first classify activity/alarm CSV,
+command/transfer/diagnostics JSON downloads and project media. Preserve resource
+and transport ownership. Controller, operator-station and endurance acceptance
+stay deferred; do not substitute an offline rehearsal for those gates.
 
 Each increment must pass relevant regression tests and contract checks before
 publication. See [module boundaries](architecture.md#module-boundaries-and-compatibility-checks).

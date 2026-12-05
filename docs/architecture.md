@@ -911,11 +911,11 @@ direct reads have distinct purposes:
 | `app.jsx` initial `/api/project` | Bootstraps the project pin before the guarded catalog read and application mount. |
 | `security-session.mjs` `readSecuritySession` | Legacy compatibility export used by contract tests only; production `app.jsx` uses the guarded reader plus the same shape validator. |
 | `workspace-backup.mjs` | Separate bounded ZIP download checks source identity, headers, length and archive structure before saving. |
-| `history-api.mjs` `fetchHistoryCsv`, trend/capture CSV links | Binary downloads; next source-identity audit must cover both fetch and navigation paths without applying JSON validators. |
+| `csv-export-api.mjs`, history/trend/capture CSV links | Source-pinned URLs cover navigation; fetched CSVs check source and attachment headers before transferring body ownership to the caller. `history-api.mjs` retains compatibility exports. |
 | Other direct `api` calls | Explicit POST/PUT operations, retaining receipts and non-replay behavior. |
 
 This closes the current JSON read source pass. Full response-schema coverage and
-binary export qualification remain separate work. New production JSON read helpers
+other export/media qualification remain separate work. New production JSON read helpers
 must opt into the source guard and retain their domain shape validators.
 
 Preserve model/import
@@ -923,3 +923,13 @@ compatibility, project-instance identity, write non-replay behavior, apply
 rollback, command locks and journal ordering in further extractions. Extend the contract fixtures whenever a request
 model, saved control field or editor serialization branch changes. These software
 checks do not establish controller or operator-station acceptance.
+
+History CSV navigation keeps the originating project ID in the URL because links
+cannot send API headers. Bounded and complete history exports and saved-capture
+routes reject a conflicting optional ID before querying/staging data. Unscoped
+API calls remain compatible. Fetched CSV requests also carry the pinned header,
+use no-store and retain the 30-second timeout. Source or attachment/type failures
+cancel the rejected response body; accepted bodies remain caller-owned. Complete
+export staging, download semaphore/file cleanup, capture streaming and controller
+transport are unchanged. The two added query parameters are covered by the
+OpenAPI delta and HTTP-to-JavaScript contracts.

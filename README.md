@@ -488,6 +488,11 @@ Diagnostics also shows background worker health and retry state. Grant `activity
 groups; security administrators can inspect both. See
 [journal behavior, recovery and retention](docs/activity-and-diagnostics.md).
 
+History and saved-capture CSV links retain their originating project identity;
+a stale link is rejected before export work starts. Fetched history exports also
+verify project identity and CSV attachment headers before preparing a download.
+Failures retain tag/range selections for an explicit retry.
+
 ### Languages
 
 Open **Languages** in the builder, enter a language code/name, choose a flag, and

@@ -55,6 +55,8 @@ test('History panel exports recorded tags without a trend control', async ({ pag
       button.click(),
     ]);
     const bounds = new URL(exactRequest.url()).searchParams;
+    expect(bounds.get('project_instance')).toBe(original.project_instance);
+    expect(exactRequest.headers()['x-openhmi-project']).toBe(original.project_instance);
     expect(Number(bounds.get('start'))).toBe(Math.floor(start.getTime() / 1000));
     expect(Number(bounds.get('end'))).toBe(Math.floor(end.getTime() / 1000));
     expect(await readFile(await exactFile.path(), 'utf8')).toContain('TankLevel,');

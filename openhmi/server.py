@@ -112,7 +112,7 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     add_security_routes(app, security)
     canvas_images = CanvasImages(store)
     add_canvas_routes(app, canvas_images, security)
-    add_trend_routes(app, trends, security)
+    add_trend_routes(app, trends, security, instance)
     add_recipe_routes(app, store, application, recipe_users, security, commands, activity)
     web = Path(__file__).parent / "web"
 
