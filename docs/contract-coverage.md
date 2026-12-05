@@ -553,11 +553,23 @@ numeric/text CSV cells, exact bounds, complete-export ownership and capture
 restore regressions remain covered. OpenAPI changes only add optional source
 queries to bounded-history and saved-capture CSV routes.
 
+The remaining current operator navigation exports now use a shared pinned URL
+helper. Two offline SQL projects reuse command/transfer IDs; stale activity/alarm
+CSV, diagnostics JSON and command/transfer JSON links return 409 before data reads
+or record lookup. Matching links and existing unscoped calls download normally.
+Permission denial is preserved before source checking on protected routes. Pure
+builder tests cover encoding, missing/conflicting pins and external-path rejection
+without export requests. Browser tests check stale-link rejection followed by the
+existing successful downloads. Only five optional OpenAPI source parameters are
+added; payloads, CSV formatting and attachment names remain unchanged. History CSV
+continues through the shared URL helper. Canvas/recipe media were classified by
+their content-hash IDs; cache/access behavior is unchanged.
+
 ## Next bounded work
 
-1. Review remaining navigation exports during offline candidate preparation:
-   activity/alarm CSV, command/recipe-transfer JSON, diagnostics JSON and project
-   media. Record source identity and permission behavior before rehearsal.
+1. Prepare the fixed offline pilot candidate/rehearsal with recorded source,
+   package and project-backup identities. Exercise the no-code alarm, trend and
+   protected-edit workflow on a disposable project copy.
 2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
    review nullable/history data before adding stricter response filtering.
 

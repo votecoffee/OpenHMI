@@ -1,3 +1,4 @@
+import { projectDownloadPath } from './project-download.mjs';
 import { readRuntimeSnapshot } from './api.mjs';
 
 export function diagnosticsPath(criteria = {}, offset = 0, { limit = null } = {}) {
@@ -6,7 +7,7 @@ export function diagnosticsPath(criteria = {}, offset = 0, { limit = null } = {}
   return '/api/diagnostics?' + params;
 }
 
-export const diagnosticsExportPath = (criteria = {}) => '/api/diagnostics.json?' + new URLSearchParams(criteria);
+export const diagnosticsExportPath = (criteria = {}) => projectDownloadPath('/api/diagnostics.json?' + new URLSearchParams(criteria));
 export const readDiagnostics = (criteria, offset, options) => readRuntimeSnapshot(diagnosticsPath(criteria, offset, options));
 
 export function isDiagnosticsSnapshot(data, offset) {

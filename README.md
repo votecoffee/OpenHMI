@@ -491,7 +491,10 @@ groups; security administrators can inspect both. See
 History and saved-capture CSV links retain their originating project identity;
 a stale link is rejected before export work starts. Fetched history exports also
 verify project identity and CSV attachment headers before preparing a download.
-Failures retain tag/range selections for an explicit retry.
+Failures retain tag/range selections for an explicit retry. Activity/alarm CSV,
+diagnostics JSON and command/recipe-transfer JSON links also retain project
+identity and reject stale links before export data is read. Existing permissions
+and unscoped API calls remain compatible.
 
 ### Languages
 

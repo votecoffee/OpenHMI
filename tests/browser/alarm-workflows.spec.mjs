@@ -1,3 +1,4 @@
+import { expectProjectDownload } from './download-source.mjs';
 import { test, expect } from '@playwright/test';
 import { fulfillProjectRead } from './project-reply.mjs';
 
@@ -139,6 +140,7 @@ test('filtered acknowledgement and attributed notes preserve hidden outstanding 
     await page.unroute(`**${detailPath}`);
     await expect(detailWarning).toBeHidden();
     await page.getByLabel('Event filter', { exact: true }).selectOption('operator_note');
+    await expectProjectDownload(page, page.getByRole('link', { name: 'Export alarm events CSV', exact: true }));
     const download = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Export alarm events CSV', exact: true }).click();
     expect((await download).suggestedFilename()).toBe('alarm-events.csv');

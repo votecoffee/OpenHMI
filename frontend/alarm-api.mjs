@@ -1,3 +1,4 @@
+import { projectDownloadPath } from './project-download.mjs';
 import { api, json } from './api.mjs';
 
 export function acknowledgeAlarms(id, comment, selected = null) {
@@ -54,7 +55,7 @@ export function alarmEventsPath(filters, before = null, event = '', { limit = nu
   return '/api/alarms/events?' + query;
 }
 
-export const alarmEventsCsvPath = (filters, event = '') => '/api/alarms/events.csv?' + alarmParameters(filters, null, true, event);
+export const alarmEventsCsvPath = (filters, event = '') => projectDownloadPath('/api/alarms/events.csv?' + alarmParameters(filters, null, true, event));
 export const alarmDetailPath = identifier => '/api/alarms/occurrences/' + encodeURIComponent(identifier);
 
 export function alarmShelvesPath(after = '', { limit = null } = {}) {

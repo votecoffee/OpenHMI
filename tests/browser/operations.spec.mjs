@@ -1,3 +1,4 @@
+import { expectProjectDownload } from './download-source.mjs';
 import { test, expect } from '@playwright/test';
 import { fulfillProjectRead } from './project-reply.mjs';
 
@@ -194,6 +195,7 @@ test('protected operator journal, denial attribution, filters, export and diagno
   await expect(successful).toContainText('succeeded');
   await successful.getByText('Operation details', { exact: true }).click();
   await expect(successful).toContainText('callback_returned');
+  await expectProjectDownload(page, page.getByRole('link', { name: 'Export activity CSV', exact: true }));
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Export activity CSV', exact: true }).click();
   expect((await downloadPromise).suggestedFilename()).toBe('operator-activity.csv');
@@ -230,7 +232,8 @@ test('protected operator journal, denial attribution, filters, export and diagno
   await quality.selectOption('good');
   await applyFilter.click();
   await expect(page.locator('.diagnostics-tags tbody tr')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Export diagnostics JSON', exact: true })).toHaveAttribute('href', '/api/diagnostics.json?search=TankLevel&quality=good&connection=');
+  await expect(page.getByRole('link', { name: 'Export diagnostics JSON', exact: true })).toHaveAttribute('href', '/api/diagnostics.json?search=TankLevel&quality=good&connection=&project_instance=' + (await (await page.request.get('/api/project')).json()).project_instance);
+  await expectProjectDownload(page, page.getByRole('link', { name: 'Export diagnostics JSON', exact: true }));
   const jsonDownload = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Export diagnostics JSON', exact: true }).click();
   expect((await jsonDownload).suggestedFilename()).toBe('runtime-diagnostics.json');
@@ -265,7 +268,7 @@ test('protected operator journal, denial attribution, filters, export and diagno
   await applyFilter.click();
   await expect(page.locator('.diagnostics-tags tbody tr')).toContainText('TankLevel');
   await expect(page.getByRole('link', { name: 'Export diagnostics JSON', exact: true }))
-    .toHaveAttribute('href', '/api/diagnostics.json?search=TankLevel&quality=good&connection=%3Alocal');
+    .toHaveAttribute('href', '/api/diagnostics.json?search=TankLevel&quality=good&connection=%3Alocal&project_instance=' + (await (await page.request.get('/api/project')).json()).project_instance);
   expect(errors).toEqual([]);
   if ((await (await page.request.get('/api/tags')).json()).values.MotorRunning !== originalMotor) {
     expect((await page.request.post('/api/controls/toggle/activate', { data: {} })).ok()).toBe(true);

@@ -1,4 +1,5 @@
 import { projectRequestHeaders } from './api.mjs';
+import { projectDownloadPath } from './project-download.mjs';
 
 const instanceId = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const changedProject = () => {
@@ -11,16 +12,11 @@ const changedProject = () => {
 // the URL. Never replace an existing, conflicting source with the current pin.
 export function projectCsvPath(path, projectInstance = projectRequestHeaders()['X-OpenHMI-Project']) {
   if (!instanceId(projectInstance)) throw changedProject();
-  const [route, query = ''] = path.split('?');
+  const [route] = path.split('?');
   if (!/^\/api\/(?:history(?:\/full)?\.csv|trend-captures\/[1-9]\d*\/csv)$/.test(route)) {
     throw new Error('Unsupported history CSV export path');
   }
-  const params = new URLSearchParams(query);
-  if (params.has('project_instance') && params.getAll('project_instance').some(value => value !== projectInstance)) {
-    throw changedProject();
-  }
-  params.set('project_instance', projectInstance);
-  return route + '?' + params;
+  return projectDownloadPath(path, projectInstance);
 }
 
 export function historyExportPath({ tags, seconds = 3600, start = null, end = null, complete = false, projectInstance }) {

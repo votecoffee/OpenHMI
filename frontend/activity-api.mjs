@@ -1,3 +1,4 @@
+import { projectDownloadPath } from './project-download.mjs';
 import { readRuntimeSnapshot } from './api.mjs';
 
 function activityParams(filters, before) {
@@ -14,7 +15,7 @@ export function activityHistoryPath(filters = {}, before = null, { limit = null 
   return '/api/activity?' + params;
 }
 
-export const activityCsvPath = (filters = {}) => '/api/activity.csv?' + activityParams(filters);
+export const activityCsvPath = (filters = {}) => projectDownloadPath('/api/activity.csv?' + activityParams(filters));
 export const readActivity = (filters, before, options) => readRuntimeSnapshot(activityHistoryPath(filters, before, options));
 
 export const activityOutcomes = ['pending', 'succeeded', 'denied', 'rejected', 'uncertain', 'interrupted'];

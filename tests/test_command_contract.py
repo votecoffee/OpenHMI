@@ -22,6 +22,7 @@ class CommandQueryContractTests(unittest.TestCase):
         )
         security = SimpleNamespace(require=Mock())
         app = FastAPI()
+        app.state.project_instance = 'a' * 32
         add_command_routes(app, service, security)
         return TestClient(app), service, security
 

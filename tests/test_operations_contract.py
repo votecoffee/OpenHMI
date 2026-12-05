@@ -50,8 +50,8 @@ class OperationsQueryContractTests(unittest.TestCase):
         payload = frontend('operations_queries', activity=activity, diagnostics=diagnostics)
         self.assertEqual(set(payload['outcomes']), STATUSES)
         self.assertEqual(payload['requests'][0]['path'], '/api/activity?')
-        self.assertEqual(payload['csv'][0], '/api/activity.csv?')
-        self.assertEqual(payload['exports'][0], '/api/diagnostics.json?')
+        self.assertEqual(payload['csv'][0], '/api/activity.csv?project_instance=' + 'a' * 32)
+        self.assertEqual(payload['exports'][0], '/api/diagnostics.json?project_instance=' + 'a' * 32)
         self.assertIn('start=2026-01-01T00%3A00%3A00.000Z', payload['requests'][1]['path'])
         client, journal, security, driver, workers = self.router()
         with client:

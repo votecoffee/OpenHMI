@@ -431,3 +431,11 @@ metadata. Source/shape failures retain confirmed listings and local form drafts;
 library operations and inventory pagination wait for explicit matching refresh.
 Access denial clears the relevant displayed snapshot. These checks do not replay
 create/open/import operations or change project-switch ownership.
+
+Activity/alarm CSV, diagnostics JSON and command/recipe-transfer JSON download
+links include the originating project ID. A stale link returns a conflict before
+reading the export data or looking up a record with the same ID in another project.
+Existing protected-export permission checks run first; public alarm review and
+unscoped API calls retain their current behavior. Filters and attachment formats
+are unchanged. Canvas WebP and recipe PNG resources use content-hash IDs and keep
+their current cache/access policy.

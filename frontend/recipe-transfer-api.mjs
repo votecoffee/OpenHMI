@@ -1,3 +1,4 @@
+import { projectDownloadPath } from './project-download.mjs';
 import { api, json, readRuntimeSnapshot } from './api.mjs';
 
 export const readRecipeTransferStatus = path => readRuntimeSnapshot(path);
@@ -13,7 +14,8 @@ export function recipeTransferPaths(filters = {}, before = null, verifiedProfile
 }
 
 export function recipeTransferPath(identifier, { download = false } = {}) {
-  return '/api/recipe-transfers/' + encodeURIComponent(identifier) + (download ? '?download=true' : '');
+  const path = '/api/recipe-transfers/' + encodeURIComponent(identifier);
+  return download ? projectDownloadPath(path + '?download=true') : path;
 }
 
 export function dispatchRecipeTransfer(profileId, revisionId, expectedRevisionVersion, expectedProjectRevision, reason) {

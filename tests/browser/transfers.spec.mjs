@@ -1,3 +1,4 @@
+import { expectProjectDownload } from './download-source.mjs';
 import { test, expect } from '@playwright/test';
 import { fulfillProjectRead } from './project-reply.mjs';
 import { fileURLToPath } from 'node:url';
@@ -246,6 +247,7 @@ test('recipe transfer designer mapping, approved/test PLC copies, image and hist
   await expect(viewer.locator('tbody tr')).toContainText('Test / not production approved');
   await viewer.locator('tbody tr').first().getByText('Transfer details', { exact: true }).click();
   await expect(viewer.locator('tbody tr').first()).toContainText('production BOOL verified');
+  await expectProjectDownload(page, viewer.getByRole('link', { name: 'Download recipe transfer JSON', exact: true }));
   const [download] = await Promise.all([page.waitForEvent('download'),
     viewer.getByRole('link', { name: 'Download recipe transfer JSON', exact: true }).click()]);
   const evidence = JSON.parse(await readFile(await download.path(), 'utf8'));

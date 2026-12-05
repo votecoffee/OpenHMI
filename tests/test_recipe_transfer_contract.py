@@ -112,7 +112,7 @@ class RecipeTransferContractTests(unittest.TestCase):
     def test_encoded_target_precise_ids_and_errors_do_not_replay(self):
         payload = dict(profile='设备 +%/?', revision=2147483647, version=1, project=9007199254740991, reason=' Reason Δ ')
         result = self.browser(dispatches=[payload], details=[dict(id='9223372036854775807', options={'download': True})])
-        self.assertEqual(result['requests'][0]['path'], '/api/recipe-transfers/9223372036854775807?download=true')
+        self.assertEqual(result['requests'][0]['path'], '/api/recipe-transfers/9223372036854775807?download=true&project_instance=' + 'a' * 32)
         self.assertEqual(result['requests'][1]['path'], '/api/recipe-transfers/%E8%AE%BE%E5%A4%87%20%2B%25%2F%3F/dispatch')
         RecipeTransfer.model_validate(result['requests'][1]['body'])
         for status in (401, 403, 409, 422, 503):

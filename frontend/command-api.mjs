@@ -1,3 +1,4 @@
+import { projectDownloadPath } from './project-download.mjs';
 import { readRuntimeSnapshot } from './api.mjs';
 
 export function readLatestCommand(command) {
@@ -13,5 +14,6 @@ export function commandHistoryPath({ limit = 50, command = '', state = '', befor
 }
 
 export function commandTransactionPath(identifier, download = false) {
-  return `/api/commands/${identifier}` + (download ? '?download=true' : '');
+  const path = `/api/commands/${identifier}`;
+  return download ? projectDownloadPath(path + '?download=true') : path;
 }

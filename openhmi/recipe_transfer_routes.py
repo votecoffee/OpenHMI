@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 from fastapi import HTTPException, Request, Query, Path
+from .http_context import require_download_project
 from fastapi.responses import JSONResponse
 from .alarms import utc_now
 from .recipe_auth_routes import COOKIE
@@ -21,10 +22,12 @@ def add_recipe_transfer_routes(app, transfers, store, auth, security, activity, 
         return transfers.recent(limit, before_id, profile_id, production_approved, verified_profile)
 
     @app.get('/api/recipe-transfers/{identifier}')
-    def transfer_record(request: Request, identifier: int = Path(ge=1, le=9223372036854775807), download: bool = False):
+    def transfer_record(request: Request, identifier: int = Path(ge=1, le=9223372036854775807), download: bool = False,
+                    project_instance: str | None = Query(default=None, max_length=32)):
         current = user(request)
         if not current.roles:
             raise HTTPException(403, 'Recipe permission is required')
+        require_download_project(request, project_instance)
         record = transfers.get(identifier)
         if not download:
             return record

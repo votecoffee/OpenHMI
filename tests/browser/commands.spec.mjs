@@ -1,3 +1,4 @@
+import { expectProjectDownload } from './download-source.mjs';
 import { test, expect } from '@playwright/test';
 import { fulfillProjectRead } from './project-reply.mjs';
 import { readFile } from 'node:fs/promises';
@@ -111,6 +112,7 @@ test('no-code command contract, accepted/completed feedback, history and timeout
   const row = page.locator('.activity-table tbody tr').first();
   await expect(row).toContainText('completed');
   await expect(row.getByText(/PLC accepted this sequence/)).toBeVisible();
+  await expectProjectDownload(page, page.getByRole('link', { name: 'Download transaction JSON', exact: true }));
   const [download] = await Promise.all([page.waitForEvent('download'),
     page.getByRole('link', { name: 'Download transaction JSON', exact: true }).click()]);
   const evidence = JSON.parse(await readFile(await download.path(), 'utf8'));

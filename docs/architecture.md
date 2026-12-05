@@ -912,10 +912,12 @@ direct reads have distinct purposes:
 | `security-session.mjs` `readSecuritySession` | Legacy compatibility export used by contract tests only; production `app.jsx` uses the guarded reader plus the same shape validator. |
 | `workspace-backup.mjs` | Separate bounded ZIP download checks source identity, headers, length and archive structure before saving. |
 | `csv-export-api.mjs`, history/trend/capture CSV links | Source-pinned URLs cover navigation; fetched CSVs check source and attachment headers before transferring body ownership to the caller. `history-api.mjs` retains compatibility exports. |
+| `project-download.mjs`, operator CSV/JSON links | Shared source-pinned navigation URLs; routes reject stale IDs before reading export records, retaining existing permission checks. |
+| Canvas/recipe image URLs | SHA-256 IDs identify encoded WebP/PNG content. Canvas retains its private one-day cache; recipe images retain their public immutable cache. |
 | Other direct `api` calls | Explicit POST/PUT operations, retaining receipts and non-replay behavior. |
 
 This closes the current JSON read source pass. Full response-schema coverage and
-other export/media qualification remain separate work. New production JSON read helpers
+qualification of new exports/media remain separate work. New production JSON read helpers
 must opt into the source guard and retain their domain shape validators.
 
 Preserve model/import
@@ -933,3 +935,12 @@ cancel the rejected response body; accepted bodies remain caller-owned. Complete
 export staging, download semaphore/file cleanup, capture streaming and controller
 transport are unchanged. The two added query parameters are covered by the
 OpenAPI delta and HTTP-to-JavaScript contracts.
+
+Operator navigation downloads use the same project pin through
+`project-download.mjs`. Activity/alarm CSV, diagnostics JSON and command/transfer
+JSON expose optional source queries; the shared `require_download_project` check
+rejects a stale source before domain data access. Existing protected-export
+permission checks run first. Public alarm reads and legacy unscoped API calls
+remain supported. The URL helper rejects missing/conflicting pins and external
+paths, preserves filters and sends no requests. Image content IDs and their
+existing cache/access policy are separate from record-ID export fencing.

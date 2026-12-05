@@ -7,6 +7,7 @@ import json
 import time
 from typing import Literal
 from fastapi import HTTPException, Query, Request
+from .http_context import require_download_project
 from fastapi.responses import Response
 from .activity import STATUSES
 from .diagnostics import runtime_diagnostics
@@ -28,8 +29,9 @@ def csv_text(value):
 
 
 def add_operations_routes(app, journal, security, driver, workers):
-    def activity_result(request, limit, before_id, actor, status, search, start, end):
+    def activity_result(request, limit, before_id, actor, status, search, start, end, project_instance=None):
         can_view(security, request, 'activity.view')
+        require_download_project(request, project_instance)
         if status and status not in STATUSES:
             raise HTTPException(422, 'Unknown activity outcome')
         try:
@@ -45,8 +47,9 @@ def add_operations_routes(app, journal, security, driver, workers):
 
     @app.get('/api/activity.csv')
     def activity_csv(request: Request, actor: str = Query(default='', max_length=200), status: str = Query(default='', max_length=30),
-                     search: str = Query(default='', max_length=100), start: str | None = Query(default=None, max_length=50), end: str | None = Query(default=None, max_length=50)):
-        data = activity_result(request, 20000, None, actor, status, search, start, end)
+                     search: str = Query(default='', max_length=100), start: str | None = Query(default=None, max_length=50), end: str | None = Query(default=None, max_length=50),
+                     project_instance: str | None = Query(default=None, max_length=32)):
+        data = activity_result(request, 20000, None, actor, status, search, start, end, project_instance)
         output = StringIO()
         writer = csv.writer(output)
         writer.writerow(['operation_id', 'started_at', 'finished_at', 'actor', 'provider', 'groups', 'operation', 'entity', 'phase', 'status', 'context', 'outcome', 'error'])
@@ -55,8 +58,9 @@ def add_operations_routes(app, journal, security, driver, workers):
                              ['operation_id', 'started_at', 'finished_at', 'actor', 'provider', 'groups', 'operation', 'entity', 'phase', 'status', 'context', 'outcome', 'error']])
         return Response(output.getvalue(), media_type='text/csv', headers={'Content-Disposition': 'attachment; filename="operator-activity.csv"', 'X-OpenHMI-Truncated': str(data['has_more']).lower()})
 
-    def diagnostic_data(request, search, quality, connection_filter, offset, limit):
+    def diagnostic_data(request, search, quality, connection_filter, offset, limit, project_instance=None):
         can_view(security, request, 'diagnostics.view')
+        require_download_project(request, project_instance)
         return runtime_diagnostics(driver, workers, search, quality, connection_filter, offset, limit)
 
     @app.get('/api/diagnostics')
@@ -67,10 +71,11 @@ def add_operations_routes(app, journal, security, driver, workers):
 
     @app.get('/api/diagnostics.json')
     def export_diagnostics(request: Request, search: str = Query(default='', max_length=100),
-                           quality: DiagnosticQuality = 'all', connection: str = Query(default='', max_length=60)):
+                           quality: DiagnosticQuality = 'all', connection: str = Query(default='', max_length=60),
+                           project_instance: str | None = Query(default=None, max_length=32)):
         capture = {'project_instance': app.state.project_instance, 'monotonic_seconds': time.monotonic(),
                    'utc': datetime.now(timezone.utc).isoformat()}
-        data = diagnostic_data(request, search, quality, connection, 0, 5000)
+        data = diagnostic_data(request, search, quality, connection, 0, 5000, project_instance)
         data['capture'] = capture
         return Response(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), media_type='application/json',
                         headers={'Content-Disposition': 'attachment; filename="runtime-diagnostics.json"'})

@@ -1,6 +1,7 @@
 """HTTP registration for command history and transaction export."""
 
 from fastapi import Path, Query, Request
+from .http_context import require_download_project
 from fastapi.responses import JSONResponse
 from .alarms import utc_now
 from .command_contracts import CommandHistoryState
@@ -15,8 +16,10 @@ def add_command_routes(app, service, security):
         return service.recent(limit, before_id, command_id, state)
 
     @app.get('/api/commands/{identifier}')
-    def transaction(request: Request, identifier: int = Path(ge=1, le=9223372036854775807), download: bool = False):
+    def transaction(request: Request, identifier: int = Path(ge=1, le=9223372036854775807), download: bool = False,
+                    project_instance: str | None = Query(default=None, max_length=32)):
         security.require(request, 'runtime.operate')
+        require_download_project(request, project_instance)
         record = service.get(identifier)
         if not download:
             return record

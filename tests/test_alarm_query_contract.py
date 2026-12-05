@@ -40,6 +40,7 @@ def alarm_query_fixture(test_case):
     driver.sample_snapshot.return_value = {'ProcessAlarm': {'quality': 'good', 'timestamp': None,
                                                             'value': 'must not be exposed'}}
     app = FastAPI()
+    app.state.project_instance = 'a' * 32
     add_alarm_routes(app, monitor, Mock(), Mock(), driver, store)
     queries = app.state.alarm_queries
     for name in ('occurrences', 'history', 'detail', 'notes'):

@@ -801,17 +801,28 @@ not close hardware or operator acceptance gates.
     only add two optional source query parameters; unscoped API calls remain
     compatible. Checkpoints 61–72 are preserved in the repository history.
 
+74. Added shared source-pinned navigation download URLs for activity/alarm CSV,
+    diagnostics JSON and command/recipe-transfer JSON. Five routes accept an
+    optional project ID and reject a stale source before journal/history/cache
+    reads or record lookup. Existing protected-export permissions precede source
+    checks; alarm review keeps its existing public-read behavior. Legacy unscoped
+    API calls, filters, attachment formats and read-only transport behavior remain
+    compatible. SQL/HTTP/JavaScript and browser checks cover colliding command and
+    transfer IDs, missing/conflicting client pins, encoded filters, denial and
+    successful same-source downloads. History CSV reuses the common URL helper.
+    Media review identifies content-hash canvas/recipe images separately and
+    preserves their existing cache/access policy.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, the active JSON read source pass and history CSV source
 checks are delivered. Return to the offline pilot candidate/rehearsal in step 1
 above: record a fixed package/source/project-backup identity and exercise the
 existing no-code alarm/trend/protected-edit workflow on a disposable project copy.
 Use failed rehearsal checks and concrete ownership/contract gaps to choose further
-implementation. Other navigation exports/media are outside the JSON/history CSV
-source pass. Candidate review must first classify activity/alarm CSV,
-command/transfer/diagnostics JSON downloads and project media. Preserve resource
-and transport ownership. Controller, operator-station and endurance acceptance
-stay deferred; do not substitute an offline rehearsal for those gates.
+implementation. The navigation export/media classification is delivered for the
+current clients: record downloads carry source IDs, image resources use content
+hashes, and existing cache/access policies remain. Preserve resource and transport
+ownership. Controller, operator-station and endurance acceptance stay deferred; do not substitute an offline rehearsal for those gates.
 
 Each increment must pass relevant regression tests and contract checks before
 publication. See [module boundaries](architecture.md#module-boundaries-and-compatibility-checks).

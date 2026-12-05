@@ -1,3 +1,4 @@
+import { projectDownloadPath } from '../frontend/project-download.mjs';
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
 import { isWorkspaceLibrary, isWorkspaceResult, readWorkspaceLibrary, createWorkspaceProject, openWorkspaceProject, importWorkspaceProject } from '../frontend/workspace-api.mjs';
 import { workspaceArtifactPath, isWorkspaceArtifactPage, readWorkspaceArtifacts } from '../frontend/workspace-api.mjs';
@@ -91,6 +92,22 @@ export async function contract(request) {
   if (request.operation === 'workspace_artifacts') {
     return { paths: (request.queries ?? []).map(workspaceArtifactPath),
       valid: (request.pages ?? []).map(item => isWorkspaceArtifactPage(item.data, item.after ?? '')) };
+  }
+  if (request.operation === 'operator_download_paths') {
+    const calls = [], paths = [], errors = [];
+    globalThis.fetch = async (path, options) => {
+      calls.push({ path, method: options.method ?? 'GET' });
+      return new Response(request.initial.body, { status: request.initial.status, headers: request.initial.headers });
+    };
+    if (request.initialize !== false) await api('/api/project');
+    const builders = [() => activityCsvPath(request.filters ?? {}), () => alarmEventsCsvPath({ priority: '0', search: '', ...request.filters }, request.event ?? ''),
+      () => diagnosticsExportPath(request.criteria ?? {}), () => commandTransactionPath(request.id ?? 1, true),
+      () => recipeTransferPath(request.id ?? 1, { download: true }), ...(request.direct ?? []).map(path => () => projectDownloadPath(path))];
+    for (const build of builders) {
+      try { paths.push(build()); errors.push(null); }
+      catch (error) { paths.push(null); errors.push({ message: error.message, project_context: !!error.project_context }); }
+    }
+    return { calls, paths, errors };
   }
   if (request.operation === 'csv_exports') {
     const calls = [], results = [], cancelled = [];
@@ -211,14 +228,18 @@ export async function contract(request) {
     return result;
   }
 
-  if (request.operation === 'alarm_queries') return {
+  if (request.operation === 'alarm_queries') {
+    globalThis.fetch = async () => new Response(JSON.stringify({ project_instance: request.projectInstance ?? 'a'.repeat(32) }));
+    await api('/api/project');
+    return {
     states: alarmStates, shelving: alarmShelvingFilters, events: alarmEvents,
     occurrences: request.occurrences.map(item => alarmOccurrencesPath(item.filters, item.before, item.options)),
     history: request.history.map(item => alarmEventsPath(item.filters, item.before, item.event, item.options)),
     csv: request.history.map(item => alarmEventsCsvPath(item.filters, item.event)),
     details: request.details.map(alarmDetailPath),
     notes: request.notes.map(item => alarmNotesPath(item.identifier, item.before, item.options)),
-  };
+    };
+  }
 
   if (request.operation === 'tag_snapshots') {
     const before = JSON.stringify(request.snapshots);

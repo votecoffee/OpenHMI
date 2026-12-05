@@ -3,6 +3,7 @@
 import csv
 from io import StringIO
 from fastapi import HTTPException, Path, Query, Request, Response
+from .http_context import require_download_project
 from pydantic import Field
 from .project_models import StrictModel
 from .alarm_queries import AlarmQueries
@@ -83,9 +84,11 @@ def add_alarm_routes(app, monitor, security, activity, driver, store):
         return invoke(lambda: queries.history(limit, before_id, priority, search, state, start, end, event, occurrence_id))
 
     @app.get('/api/alarms/events.csv')
-    def export_events(priority: int = Query(default=0, ge=0, le=4), search: str = Query(default='', max_length=200), state: str = Query(default='all', max_length=30),
+    def export_events(request: Request, priority: int = Query(default=0, ge=0, le=4), search: str = Query(default='', max_length=200), state: str = Query(default='all', max_length=30),
                       start: str | None = Query(default=None, max_length=50), end: str | None = Query(default=None, max_length=50), event: str = Query(default='', max_length=30),
-                      occurrence_id: int | None = Query(default=None, ge=1, le=9223372036854775807)):
+                      occurrence_id: int | None = Query(default=None, ge=1, le=9223372036854775807),
+                      project_instance: str | None = Query(default=None, max_length=32)):
+        require_download_project(request, project_instance)
         result = invoke(lambda: queries.history(20000, None, priority, search, state, start, end, event, occurrence_id))
         output = StringIO(); writer = csv.writer(output)
         writer.writerow(['event_id', 'occurrence_id', 'alarm_id', 'event', 'timestamp', 'priority', 'message', 'actor', 'provider', 'operation_id', 'comment'])

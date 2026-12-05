@@ -11,6 +11,12 @@ def require_project_instance(request, instance):
         raise HTTPException(409, 'A different project was opened. Reload before making changes.')
 
 
+def require_download_project(request, expected):
+    """Fence source-pinned GET downloads before accessing another project's data."""
+    if expected is not None and expected != request.app.state.project_instance:
+        raise HTTPException(409, 'A different project was opened. Reload before downloading project data.')
+
+
 def set_response_context(request, response, instance):
     """Describe the request's project and any durable operation, without replay."""
     response.headers['X-OpenHMI-Project'] = instance
