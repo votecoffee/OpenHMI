@@ -896,9 +896,11 @@ audit actors remain readable. Invalid/foreign reads cannot replace confirmed
 configuration; the page preserves typed drafts and blocks saves until matching
 refresh. Access denial clears its displayed snapshot, and initial/denied failures
 offer explicit retry. Mutations retain the existing PUT/receipt path without
-automatic replay. Remaining active unguarded helper reads are publication status
-and workspace library/artifact listings; the legacy session helper needs a
-consumer audit before changing compatibility behavior.
+automatic replay. Publication-status GETs also reject foreign/missing source
+identity; recovery preserves the uncertain-renewal pause and requires explicit
+operator action to resume. Lease mutations are unchanged. Remaining active
+unguarded helper reads are workspace library/artifact listings; the legacy
+session helper needs a consumer audit before changing compatibility behavior.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply

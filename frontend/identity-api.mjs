@@ -1,7 +1,7 @@
-import { api, json } from './api.mjs';
+import { api, json, readRuntimeSnapshot } from './api.mjs';
 
 export function publicationStatus() {
-  return api('/api/security/publication');
+  return readRuntimeSnapshot('/api/security/publication');
 }
 
 export function claimPublicationStation(client, renew = false) {

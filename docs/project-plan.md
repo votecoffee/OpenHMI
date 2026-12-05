@@ -770,11 +770,17 @@ not close hardware or operator acceptance gates.
     Permission gates, Windows authentication, PUT receipts and server OpenAPI are
     unchanged.
 
+71. Guarded identity-publication status GETs with project-source validation before
+    adopting station ownership or identity feedback. Offline HTTP/JavaScript tests
+    reject foreign/missing identity and recover on matching reads without requests
+    to claim, renew or release. The browser verifies those failures after uncertain
+    renewal retain last confirmed feedback and disable actions; matching recovery
+    leaves automatic renewal paused until an explicit operator action. Lease POSTs,
+    PLC transport and server contracts are unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit first to identity-publication status, preserving lease ownership and
-uncertain-renewal handling with offline fixtures and no PLC publication. Then cover
-workspace library/artifact source identity and classify remaining direct/legacy
+audit to workspace library/artifact source identity and classify remaining direct/legacy
 read callers before closing this audit. Reassess broader refactoring against
 concrete ownership or contract gaps. Keep exports separate
 from JSON contracts. Preserve scan/resource draining

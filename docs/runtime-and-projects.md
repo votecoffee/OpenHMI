@@ -413,3 +413,8 @@ M3 [recipe transfers](recipe-transfers.md) add complete staging/readback, commit
 dispatch, revision/hash/production association and acknowledged PLC-copy
 verification. Transfer snapshots, recipe audits and images are included in backups;
 startup/restore never replay staging or commit writes. HMI selection stays separate.
+
+Publication-status reads reject missing or foreign project identity. During an
+uncertain renewal, the station retains last confirmed identity feedback and
+blocks publication actions until matching status returns. Recovery keeps renewal
+paused until the operator explicitly resumes; claim/release behavior is unchanged.

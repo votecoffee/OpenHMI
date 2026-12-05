@@ -116,6 +116,7 @@ export async function contract(request) {
           : item.projectHistory ? readProjectHistorySnapshot(item.projectHistory)
           : item.connections ? readConnectionDiagnostics()
           : item.browseConnection ? browseConnectionTags(item.browseConnection)
+          : item.publication ? publicationStatus()
           : item.securityAdmin ? readSecurityAdminSnapshot()
           : item.runtime ? readRuntimeSnapshot(item.path) : api(item.path, item.options)) }); }
       catch (error) { results.push({ error: error.message, status: error.status,
@@ -316,7 +317,7 @@ export async function contract(request) {
         : JSON.stringify(status >= 400 ? { detail: 'Synthetic denial' } : { ok: true, project_instance: request.projectInstance ?? 'a'.repeat(32) });
       return new Response(body, {
         status, headers: { 'Content-Type': 'application/json',
-          ...(['command_queries', 'operations_queries', 'recipe_sessions', 'recipe_transfers', 'image_queries', 'history_queries'].includes(request.operation) ? { 'X-OpenHMI-Project': request.projectInstance ?? 'a'.repeat(32) } : {}), ...(mutation ? {
+          ...(['service_requests', 'command_queries', 'operations_queries', 'recipe_sessions', 'recipe_transfers', 'image_queries', 'history_queries'].includes(request.operation) ? { 'X-OpenHMI-Project': request.projectInstance ?? 'a'.repeat(32) } : {}), ...(mutation ? {
           'X-OpenHMI-Operation-ID': 'b'.repeat(32), 'X-OpenHMI-Audit-Status': status >= 400 ? 'denied' : 'pending' } : {}) },
       });
     };

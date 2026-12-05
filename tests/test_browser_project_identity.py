@@ -572,3 +572,28 @@ class BrowserProjectIdentityTests(unittest.TestCase):
         result = frontend('security_admin_snapshots', snapshots=[actual, legacy, *invalid])
         self.assertEqual(result[:2], [dict(valid=True, same=True)] * 2)
         self.assertTrue(all(not row['valid'] and row['error'] == 'Invalid security administration response' for row in result[2:]))
+
+    def test_publication_status_rejects_foreign_or_missing_source_without_lease_requests(self):
+        original, client = self.fixture()
+        replacement, other = self.fixture()
+        import time
+        for app, username in ((original, 'Original station'), (replacement, 'Foreign station')):
+            app.state.identity_publisher.owner = (b'offline-fixture', 'same-station')
+            app.state.identity_publisher.deadline = time.monotonic() + 60
+            app.state.identity_publisher.state = dict(status='published', error=None, username=username, privileges=9)
+        same = self.wire(client.get('/api/security/publication'))
+        foreign = self.wire(other.get('/api/security/publication'))
+        missing = {**same, 'headers': {key: value for key, value in same['headers'].items()
+                                      if key != 'x-openhmi-project'}}
+        self.assertEqual((same['status'], foreign['status']), (200, 200))
+        result = frontend('http_context', requests=[dict(path='/api/project')]
+                          + [dict(publication=True)] * 4,
+                          replies=[self.wire(client.get('/api/project')), same, foreign, missing, same])
+        for index in (1, 4): self.assertEqual(result['results'][index]['data'], json.loads(same['body']))
+        self.assertTrue(all(row.get('project_context') and 'data' not in row for row in result['results'][2:4]))
+        self.assertEqual([row['project_changed'] for row in result['results'][2:4]], [True, False])
+        self.assertEqual(len(result['calls']), 5)
+        self.assertTrue(all(call['method'] == 'GET' for call in result['calls']))
+        self.assertTrue(all(call['headers']['X-OpenHMI-Project'] == original.state.project_instance
+                            for call in result['calls'][1:]))
+        original.state.driver.factory.assert_not_called(); replacement.state.driver.factory.assert_not_called()

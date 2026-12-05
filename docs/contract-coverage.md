@@ -523,13 +523,17 @@ foreign initial load, independent source/shape failures, retained account/group/
 reason drafts, disabled saves, denial clearing and explicit retry with zero PUTs.
 Existing group enforcement, login and session-recovery workflows remain.
 
+Publication-status GETs also use the guarded reader. Real offline HTTP replies
+exercise matching, foreign and missing identity with no lease mutation requests.
+The browser injects source failures after an uncertain renewal, verifies retained
+identity feedback and disabled actions, then confirms matching recovery does not
+restart renewal. Existing explicit claim/release behavior remains covered.
+
 ## Next bounded work
 
-1. Guard identity-publication status reads while preserving lease ownership and
-   uncertain-renewal handling. Use offline fixtures; do not publish to a PLC.
-2. Audit workspace library/artifact read source identity, then classify remaining
+1. Audit workspace library/artifact read source identity, then classify remaining
    direct or legacy read callers before closing the protected-read audit.
-3. Continue response parity across other operator pages as concrete gaps arise.
+2. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 
 Recipe authentication, images, transfers and library HTTP separation is delivered.

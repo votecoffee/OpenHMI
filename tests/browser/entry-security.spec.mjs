@@ -538,6 +538,22 @@ test('touch entry, colored lock legend, login popup and explicit PLC identity st
     await expect(stopPublishing).toBeDisabled();
     await expect(publish).toBeDisabled();
     await page.unroute(status);
+    for (const headers of [{ 'X-OpenHMI-Project': 'f'.repeat(32) }, {}]) {
+      let reads = 0;
+      await page.route(status, route => {
+        reads += 1;
+        return route.fulfill({ headers, json: { configured: true, owner: null,
+          status: 'published', error: null, username: 'Foreign station', privileges: 777 } });
+      });
+      await expect.poll(() => reads).toBeGreaterThan(0);
+      await expect(panel).toContainText('PLC identity status unavailable');
+      await expect(panel).toContainText('Last received PLC identity');
+      await expect(panel).not.toContainText('Foreign station');
+      await expect(stopPublishing).toBeDisabled();
+      await expect(publish).toBeDisabled();
+      expect(renewals).toBe(1);
+      await page.unroute(status);
+    }
     await expect(panel).toContainText('Automatic renewal paused');
     await expect(stopPublishing).toBeEnabled();
     await page.waitForResponse(status);

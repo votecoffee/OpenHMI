@@ -566,6 +566,11 @@ settings optionally publish a claimed station's user and mapped DINT privilege b
 See [touch entry and PLC identity](docs/touch-entry-and-identity.md) and
 [security setup, permissions and Windows behavior](docs/security.md).
 
+Publication-status reads reject missing or foreign project identity. During an
+uncertain renewal, the station retains last confirmed identity feedback and
+blocks publication actions until matching status returns. Recovery keeps renewal
+paused until the operator explicitly resumes; claim/release behavior is unchanged.
+
 ### Recipes
 
 Use **Security** to assign recipe permissions to HMI groups and their users.
