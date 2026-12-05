@@ -127,7 +127,7 @@ def main():
                 {'tag': 'TankLevel', 'sample_ms': 100},
                 {'tag': 'PackageMaximum', 'sample_ms': 100, 'mode': 'change'},
             ]
-            state['draft']['controls'] += [{'id': 'package_number', 'kind': 'input', 'label': 'Packaged number', 'tag': 'TankLevel', 'minimum': 10.0, 'maximum_tag': 'PackageMaximum', 'security_groups': ['Administrators']}, {'id': 'package_text', 'kind': 'text_input', 'label': 'Packaged text', 'tag': 'OperatorText', 'max_length': 4}]
+            state['draft']['controls'] += [{'id': 'package_number', 'kind': 'input', 'label': 'Packaged number', 'tag': 'TankLevel', 'minimum': 10.0, 'maximum_tag': 'PackageMaximum'}, {'id': 'package_text', 'kind': 'text_input', 'label': 'Packaged text', 'tag': 'OperatorText', 'max_length': 4}]
             state['draft']['controls'].append({
                 'id': 'package_trend', 'kind': 'trend', 'label': 'Packaged trend',
                 'tags': ['TankLevel', 'MotorRunning'], 'seconds': 10,
@@ -225,6 +225,14 @@ def main():
         report['synthetic_account_fixture'] = 'Source API seed while packaged process is stopped; executable login verified below'
         child = start(log)
         try:
+            request('/api/security/login', {'name': 'package_operator', 'password': 'PackageSmokeOnly-2026!'}, 'POST')
+            secured = json.loads(request('/api/project'))
+            control = next(item for item in secured['draft']['controls'] if item['id'] == 'package_number')
+            control['security_groups'] = ['Administrators']
+            saved = json.loads(request('/api/project/draft', {'expected_revision': secured['draft_revision'],
+                'project': secured['draft']}, 'PUT'))
+            request('/api/project/apply', {'expected_revision': saved['draft_revision']}, 'POST')
+            request('/api/security/logout', {}, 'POST')
             protected_before = json.loads(request('/api/tags'))['values']['TankLevel']
             for name, expected in ((None, 401), ('package_viewer', 403)):
                 if name:
