@@ -181,3 +181,32 @@ The older release is used only for binary selection/self-check, not database
 downgrade. Physical-console operation, Windows/domain, clean-machine, controller
 and operator-display acceptance remain separate. See the
 [managed candidate record](pilot-acceptance.md#managed-candidate-record).
+
+## Fixed-candidate watchdog drill
+
+`scripts/verify-watchdog-runtime.py` uses the same disposable two-version
+installation as the managed stop drill:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify-watchdog-runtime.py --manager <fixed OpenHMI.exe> --applications <drill applications folder> --release <candidate SHA-256> --other <prior SHA-256> --work <new owned drill folder>
+```
+
+The reviewed fixture contains a local-only command UDT and no PLC connections.
+It dispatches one request, changes active package selection and ends only the
+verified original runtime using its process handle. It confirms exit before
+observing the single retry, following the
+[Windows process contract](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess).
+Recovery must use the original installed executable, hold acquisition, omit the
+startup handler and retain hold across project switches.
+
+The pending command must remain uncertain. The drill explicitly releases hold
+only on the PLC-free fixture and checks fresh local protocol state: request
+sequence zero, one transaction/requested event and conflict on another request.
+This observes local behavior; it is not a physical PLC write trace. The recovered
+runtime stops normally and its owned job must be empty. Loopback requests and
+console/job ownership are shared with the managed stop drill. No browser,
+desktop input, screenshots or soak are used.
+
+The [watchdog record](pilot-acceptance.md#watchdog-candidate-record) covers this
+bounded success path. Retry-budget exhaustion and integrity-failure refusal
+remain separate negative cases.

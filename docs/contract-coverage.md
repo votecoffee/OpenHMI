@@ -581,11 +581,18 @@ integrity. Fifteen package-manager unit tests remain green. This is build-PC
 signal/deadline qualification; older binaries were self-checked without opening
 newer project data. See the [managed record](pilot-acceptance.md#managed-candidate-record).
 
+The fixed candidate watchdog-success drill observes an actual unexpected exit,
+pinned-release recovery despite a selection change, acquisition hold across
+project switches, omitted handlers and retained uncertain-command ownership.
+Fresh local protocol state after explicit hold release shows no repeated request;
+a subsequent request is rejected. Seventeen selected tests and three native stop
+regressions pass with the shared console/HTTP helpers. Hardware writes remain
+outside this PLC-free check. See the [watchdog record](pilot-acceptance.md#watchdog-candidate-record).
+
 ## Next bounded work
 
-1. Qualify a bounded unexpected-exit watchdog retry on the fixed candidate,
-   checking release identity, recovery acquisition hold, omitted startup handlers
-   and no operation replay. Operator stops must continue ending supervision.
+1. Qualify bounded retry-budget exhaustion and installed-file integrity refusal
+   before recovery. Preserve failure evidence and verify empty owned jobs.
 2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
    review nullable/history data before adding stricter response filtering.
 

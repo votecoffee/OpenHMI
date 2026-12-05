@@ -845,7 +845,9 @@ workflows on the frozen executable. It uses new PLC-free fixture libraries;
 controller, target-station and endurance acceptance remain separate. The initial
 [build-PC candidate record](docs/pilot-acceptance.md#fixed-offline-candidate-record)
 and [managed launch/stop record](docs/pilot-acceptance.md#managed-candidate-record)
-are available. Unexpected-exit watchdog qualification is next.
+are available. The [bounded watchdog recovery record](docs/pilot-acceptance.md#watchdog-candidate-record)
+adds held-acquisition and uncertain-command checks. Budget/integrity failure
+cases remain open.
 
 ## License
 

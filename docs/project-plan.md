@@ -836,15 +836,24 @@ not close hardware or operator acceptance gates.
     process tree. No application changes, controller access or soak were needed.
     See the [managed record](pilot-acceptance.md#managed-candidate-record).
 
+77. Qualified one frozen unexpected-exit retry on the fixed candidate. Recovery
+    stays pinned despite another active selection, holds acquisition across
+    project switches and omits startup handlers. A pending local command remains
+    uncertain; explicit local-only hold release does not reissue its request, and
+    another request is rejected. Normal recovery stop, empty owned job and
+    database integrity pass. Seventeen selected tests and three native stop
+    regressions pass. Shared console/HTTP helpers avoid duplicated orchestration.
+    No application changes, controller access or soak were needed. See the
+    [watchdog record](pilot-acceptance.md#watchdog-candidate-record).
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
-Recipe HTTP separation, current JSON/download source checks, fixed offline
-candidate/process/browser rehearsal and managed install/stop qualification are
-delivered. Next qualify one bounded unexpected-exit watchdog recovery on the same
-candidate: reverify the pinned release, hold acquisition, omit startup handlers
-and avoid operation replay. Keep operator-requested stops distinct from crash
-recovery. Preserve the artifact identities and resource/transport ownership.
-Controller, target-account/station, physical-display and endurance acceptance
-remain deferred.
+Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
+process/browser, managed-stop and watchdog-success qualifications are delivered.
+Next verify bounded retry-budget exhaustion and installed-payload integrity
+rejection before another runtime launches. Preserve fixed archive identities,
+uncertain-operation evidence and resource/transport ownership. Controller,
+target-account/station, physical console/display and endurance acceptance remain
+deferred.
 
 Each increment must pass relevant regression tests and contract checks before
 publication. See [module boundaries](architecture.md#module-boundaries-and-compatibility-checks).

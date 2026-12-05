@@ -126,3 +126,34 @@ qualify a database downgrade or physical keyboard/console operation on the targe
 station. Next is a bounded unexpected-exit watchdog recovery check against the
 same candidate. Clean-machine, account/domain, controller, physical-display and
 endurance acceptance remain deferred.
+
+## Watchdog candidate record
+
+On 2026-12-05 the same fixed `bd5324b` candidate passed one unexpected-exit
+watchdog retry in a fresh two-version installation. Archive identity is unchanged
+from the record above. The fixture has zero PLC connections.
+
+- One local command awaited acknowledgement. The original verified runtime was
+  ended with exit code 73 while the manager stayed running.
+- One recovery took about 4.41 seconds, including the two-second backoff and
+  frozen startup. Its image stayed pinned to the original candidate despite
+  changing active selection to the older release.
+- Acquisition was held and the startup handler/probe did not run again. Opening
+  another project and returning to the original retained hold.
+- The pending command remained uncertain. After an explicit local-only apply,
+  fresh request sequence stayed zero, there was still one transaction/requested
+  event and another request returned HTTP 409.
+- Normal stop returned 0. The owned job was empty, SQLite integrity passed and
+  the active selection was restored.
+
+Seventeen selected manager/command tests passed. Three native managed-stop
+regressions also passed after extracting the shared console controller and HTTP
+helpers. Reports and fixtures are retained in ignored
+`.local/evidence/watchdog-candidate-20261205`; reproduction uses durable archives
+and fresh scratch paths. Candidate, runtime/frontend source and build lock are
+unchanged. No PLC access, browser/desktop interaction, screenshots or soak was
+used. This local retry is not a communication benchmark or controller acceptance.
+
+Next are bounded retry-budget exhaustion and rejection of altered installed
+payloads before recovery. Clean-machine, Windows/domain, controller, physical
+console/display and endurance acceptance remain deferred.

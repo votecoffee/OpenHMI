@@ -33,6 +33,7 @@ def api():
         'GenerateConsoleCtrlEvent': ([W.DWORD, W.DWORD], W.BOOL),
         'OpenProcess': ([W.DWORD, W.BOOL, W.DWORD], W.HANDLE),
         'WaitForSingleObject': ([W.HANDLE, W.DWORD], W.DWORD),
+        'TerminateProcess': ([W.HANDLE, W.UINT], W.BOOL),
         'QueryFullProcessImageNameW': ([W.HANDLE, W.DWORD, W.LPWSTR, C.POINTER(W.DWORD)], W.BOOL),
     }
     for name, (arguments, result) in signatures.items():
@@ -73,8 +74,8 @@ def console_processes(kernel):
     return set(buffer[:count])
 
 
-def runtime_handle(kernel, pid, executable):
-    handle = check(kernel.OpenProcess(0x100000 | 0x1000, False, pid))  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+def runtime_handle(kernel, pid, executable, terminate=False):
+    handle = check(kernel.OpenProcess(0x100000 | 0x1000 | (1 if terminate else 0), False, pid))  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
     try:
         path = C.create_unicode_buffer(32768); size = W.DWORD(len(path))
         check(kernel.QueryFullProcessImageNameW(handle, 0, path, C.byref(size)))
@@ -83,3 +84,37 @@ def runtime_handle(kernel, pid, executable):
         return handle
     except BaseException:
         kernel.CloseHandle(handle); raise
+
+
+def run_controller(script, work, config, timeout=90):
+    """Gate a hidden controller on owned-job assignment and retain its outcome."""
+    import json
+    import os
+    from pathlib import Path
+    import subprocess
+    import time
+    work = Path(work)
+    job_file = work / 'job.json'; job_file.write_text(json.dumps(config), encoding='utf-8')
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith('OPENHMI')}
+    env['PATH'] = str(Path(os.environ['SystemRoot']) / 'System32')
+    env.pop('PYTHONHOME', None); env.pop('PYTHONPATH', None)
+    startup = subprocess.STARTUPINFO(); startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW; startup.wShowWindow = 0
+    scope = OwnedJob(); child = None
+    try:
+        with (work / 'controller.log').open('wb') as log:
+            child = subprocess.Popen([getattr(sys, '_base_executable', sys.executable), str(Path(script).resolve()), '--worker', str(job_file)],
+                cwd=work, env=env, stdout=log, stderr=log, creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=startup)
+            scope.assign(child); (work / 'job-assigned').touch()
+            code = child.wait(timeout=timeout)
+        report = json.loads((work / 'worker-report.json').read_text(encoding='utf-8'))
+        deadline = time.monotonic() + 3
+        while scope.active() and time.monotonic() < deadline: time.sleep(.05)
+        report['owned_job_active_after_exit'] = scope.active()
+        (work / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        assert code == 0 and report['owned_job_active_after_exit'] == 0, report
+        return report
+    finally:
+        scope.close()
+        if child is not None:
+            if child.poll() is None: child.kill()
+            child.wait(timeout=15)

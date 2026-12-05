@@ -7,17 +7,9 @@ import socket
 import subprocess
 import sys
 import time
-import urllib.request
 
-from windows_console_drill import OwnedJob, api, check, console_processes, runtime_handle
-
-
-def request(port, path, data=None, method=None):
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    body = json.dumps(data).encode() if data is not None else None
-    with opener.open(urllib.request.Request(f'http://127.0.0.1:{port}' + path, body,
-                     {'Content-Type': 'application/json'}, method=method), timeout=3) as response:
-        return json.load(response)
+from runtime_drill_http import request
+from windows_console_drill import api, check, console_processes, runtime_handle, run_controller
 
 
 def worker(path):
@@ -112,30 +104,7 @@ def run_case(manager, applications, runtime, project, work, name, forced=False, 
               'project': str(project), 'port': port, 'handler': str(handler), 'marker': str(marker),
               'stalled': str(stalled), 'timeout': 2 if forced else 5, 'expected_exit': 124 if forced else 0,
               'case': name, 'rollback': rollback, 'expected_state': expected_state}
-    job_file = work / 'job.json'; job_file.write_text(json.dumps(config), encoding='utf-8')
-    env = {key: value for key, value in os.environ.items() if not key.upper().startswith('OPENHMI')}
-    env['PATH'] = str(Path(os.environ['SystemRoot']) / 'System32')
-    env.pop('PYTHONHOME', None); env.pop('PYTHONPATH', None)
-    startup = subprocess.STARTUPINFO(); startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW; startup.wShowWindow = 0
-    scope = OwnedJob(); child = None
-    try:
-        with (work / 'controller.log').open('wb') as log:
-            child = subprocess.Popen([getattr(sys, '_base_executable', sys.executable), str(Path(__file__).resolve()), '--worker', str(job_file)],
-                cwd=work, env=env, stdout=log, stderr=log, creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=startup)
-            scope.assign(child); (work / 'job-assigned').touch()
-            code = child.wait(timeout=90)
-        report = json.loads((work / 'worker-report.json').read_text(encoding='utf-8'))
-        deadline = time.monotonic() + 3
-        while scope.active() and time.monotonic() < deadline: time.sleep(.05)
-        report['owned_job_active_after_exit'] = scope.active()
-        (work / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-        assert code == 0 and report['owned_job_active_after_exit'] == 0, report
-        return report
-    finally:
-        scope.close()  # Failure cleanup is confined to this assigned process tree.
-        if child is not None:
-            if child.poll() is None: child.kill()
-            child.wait(timeout=15)
+    return run_controller(Path(__file__), work, config)
 
 
 def main():
