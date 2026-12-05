@@ -529,10 +529,23 @@ The browser injects source failures after an uncertain renewal, verifies retaine
 identity feedback and disabled actions, then confirms matching recovery does not
 restart renewal. Existing explicit claim/release behavior remains covered.
 
+Workspace library and artifact reads now check project identity before existing
+shape/pagination validators. Real offline workspaces with overlapping current and
+artifact names exercise foreign/missing headers, matching recovery, malformed
+shapes, denial and stale-create rejection before dispatch. Browser checks retain
+typed IDs/titles and selected ZIP files, block operations/pagination after source
+failure, and recover explicitly without mutation replay. Initial failures never
+install foreign metadata. Existing create/open/import/export workflows remain.
+
+The current production JSON read source pass is complete. Startup bootstrap,
+the test-only legacy session reader and separate ZIP/CSV downloads are classified
+in [architecture](architecture.md#module-boundaries-and-compatibility-checks).
+
 ## Next bounded work
 
-1. Audit workspace library/artifact read source identity, then classify remaining
-   direct or legacy read callers before closing the protected-read audit.
+1. Audit history CSV source identity for both fetched exports and download links.
+   Preserve stream/download ownership, HTTP errors and explicit retry behavior;
+   do not apply JSON validators to binary downloads.
 2. Continue response parity across other operator pages as concrete gaps arise.
    Review older nullable/history data before adding strict response filtering.
 

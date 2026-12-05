@@ -898,9 +898,25 @@ refresh. Access denial clears its displayed snapshot, and initial/denied failure
 offer explicit retry. Mutations retain the existing PUT/receipt path without
 automatic replay. Publication-status GETs also reject foreign/missing source
 identity; recovery preserves the uncertain-renewal pause and requires explicit
-operator action to resume. Lease mutations are unchanged. Remaining active
-unguarded helper reads are workspace library/artifact listings; the legacy
-session helper needs a consumer audit before changing compatibility behavior.
+operator action to resume. Lease mutations are unchanged. Workspace library and
+artifact GETs also use the shared source guard before their existing validators;
+errors preserve confirmed metadata and drafts while blocking library operations
+or artifact pagination until explicit matching refresh.
+
+The active JSON read source audit covers current production callers. Remaining
+direct reads have distinct purposes:
+
+| Caller | Source/contract ownership |
+| --- | --- |
+| `app.jsx` initial `/api/project` | Bootstraps the project pin before the guarded catalog read and application mount. |
+| `security-session.mjs` `readSecuritySession` | Legacy compatibility export used by contract tests only; production `app.jsx` uses the guarded reader plus the same shape validator. |
+| `workspace-backup.mjs` | Separate bounded ZIP download checks source identity, headers, length and archive structure before saving. |
+| `history-api.mjs` `fetchHistoryCsv`, trend/capture CSV links | Binary downloads; next source-identity audit must cover both fetch and navigation paths without applying JSON validators. |
+| Other direct `api` calls | Explicit POST/PUT operations, retaining receipts and non-replay behavior. |
+
+This closes the current JSON read source pass. Full response-schema coverage and
+binary export qualification remain separate work. New production JSON read helpers
+must opt into the source guard and retain their domain shape validators.
 
 Preserve model/import
 compatibility, project-instance identity, write non-replay behavior, apply

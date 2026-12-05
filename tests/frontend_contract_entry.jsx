@@ -1,5 +1,5 @@
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
-import { isWorkspaceLibrary, isWorkspaceResult, createWorkspaceProject, openWorkspaceProject, importWorkspaceProject } from '../frontend/workspace-api.mjs';
+import { isWorkspaceLibrary, isWorkspaceResult, readWorkspaceLibrary, createWorkspaceProject, openWorkspaceProject, importWorkspaceProject } from '../frontend/workspace-api.mjs';
 import { workspaceArtifactPath, isWorkspaceArtifactPage, readWorkspaceArtifacts } from '../frontend/workspace-api.mjs';
 import { isOccurrencePage, isEventPage, isNotePage, isAlarmDetail, isShelfPage } from '../frontend/alarm-responses.mjs';
 import { isRecipeSelection, recipeSelectionPath } from '../frontend/recipe-selection.mjs';
@@ -116,6 +116,8 @@ export async function contract(request) {
           : item.projectHistory ? readProjectHistorySnapshot(item.projectHistory)
           : item.connections ? readConnectionDiagnostics()
           : item.browseConnection ? browseConnectionTags(item.browseConnection)
+          : item.workspaceLibrary ? readWorkspaceLibrary()
+          : item.workspaceArtifacts ? readWorkspaceArtifacts(item.workspaceArtifacts)
           : item.publication ? publicationStatus()
           : item.securityAdmin ? readSecurityAdminSnapshot()
           : item.runtime ? readRuntimeSnapshot(item.path) : api(item.path, item.options)) }); }

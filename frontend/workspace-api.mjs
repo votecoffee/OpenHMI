@@ -1,4 +1,4 @@
-import { api, json } from './api.mjs';
+import { api, json, readRuntimeSnapshot } from './api.mjs';
 
 const rules = [
   ['.openhmi.hold', 'connection_hold'], ['.openhmi.handlers.py', 'python_review'],
@@ -43,7 +43,7 @@ export function isWorkspaceArtifactPage(page, after = '') {
 }
 
 export async function readWorkspaceArtifacts(options = {}) {
-  const page = await api(workspaceArtifactPath(options));
+  const page = await readRuntimeSnapshot(workspaceArtifactPath(options));
   if (!isWorkspaceArtifactPage(page, options.after ?? '')) throw new Error('Project file inventory response is invalid');
   return page;
 }
@@ -70,7 +70,7 @@ export function isWorkspaceResult(data, kind, expectedFile) {
 }
 
 export async function readWorkspaceLibrary() {
-  const data = await api('/api/workspace');
+  const data = await readRuntimeSnapshot('/api/workspace');
   if (!isWorkspaceLibrary(data)) throw new Error('Project library response is invalid');
   return data;
 }

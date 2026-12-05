@@ -778,14 +778,26 @@ not close hardware or operator acceptance gates.
     leaves automatic renewal paused until an explicit operator action. Lease POSTs,
     PLC transport and server contracts are unchanged.
 
+72. Guarded workspace library and artifact GETs before their existing shape and
+    pagination validators. Foreign/missing source identity retains confirmed
+    listings, draft IDs/titles and selected backups; library operations and
+    artifact pagination stay blocked until explicit matching refresh. Offline
+    HTTP/JavaScript and browser cases cover overlapping names, initial failure,
+    recovery, malformed payloads, access denial and stale-create non-dispatch.
+    Classified remaining direct reads: startup bootstrap establishes the pin,
+    the legacy session helper has no production caller, and binary exports use
+    separate contracts. Project switching, filesystem/transport ownership and
+    mutation acknowledgement handling are unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
-Recipe HTTP separation is complete for this scope. Next extend the source-identity
-audit to workspace library/artifact source identity and classify remaining direct/legacy
-read callers before closing this audit. Reassess broader refactoring against
-concrete ownership or contract gaps. Keep exports separate
-from JSON contracts. Preserve scan/resource draining
-and transport ownership. Prioritize observable failure behavior and contract
-coverage over further file splitting. Controller, operator-station and endurance
+Recipe HTTP separation and the active JSON read source audit are complete for
+current production callers. Next audit history CSV export source identity, covering
+both explicit fetch and download links while preserving streaming/download
+ownership and avoiding automatic retries. Keep binary contracts separate from
+JSON snapshot validators. Reassess broader refactoring against concrete ownership
+or contract gaps. Preserve scan/resource draining and transport ownership.
+Prioritize observable failure behavior and contract coverage over further file
+splitting. Controller, operator-station and endurance
 acceptance stay deferred.
 
 Each increment must pass relevant regression tests and contract checks before

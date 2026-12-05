@@ -370,6 +370,10 @@ before relying on it.
 Once the archive is prepared, a slow backup download no longer holds the workspace
 lock: HMI reads, project switching and runtime shutdown can proceed. Preparation
 still protects its source runtime, and the download retains that source snapshot.
+Project library and file inventory reads verify project identity before accepting
+metadata. Missing or foreign identity preserves confirmed listings and draft
+fields while disabling dependent operations until an explicit matching refresh.
+
 Backup uploads also receive outside the workspace lock, with one import in progress
 per workspace, a 256 MiB limit and a 30-second receive deadline. Permission and
 project identity are checked again before import. A switch, sign-out or shutdown

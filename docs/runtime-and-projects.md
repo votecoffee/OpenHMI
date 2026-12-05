@@ -418,3 +418,9 @@ Publication-status reads reject missing or foreign project identity. During an
 uncertain renewal, the station retains last confirmed identity feedback and
 blocks publication actions until matching status returns. Recovery keeps renewal
 paused until the operator explicitly resumes; claim/release behavior is unchanged.
+
+Project library and file inventory GETs also verify source identity before adopting
+metadata. Source/shape failures retain confirmed listings and local form drafts;
+library operations and inventory pagination wait for explicit matching refresh.
+Access denial clears the relevant displayed snapshot. These checks do not replay
+create/open/import operations or change project-switch ownership.

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { fulfillProjectRead } from './project-reply.mjs';
 
 test.use({ baseURL: 'http://127.0.0.1:8766' });
 test('project library creates, opens, exports and imports a complete backup', async ({ page }, info) => {
@@ -53,11 +54,11 @@ test('file inventory retains confirmed metadata on malformed replies, clears den
   expect(signedIn.ok()).toBe(true);
   const first = { items: [{ file: 'Retained.openhmi.hold', project_file: 'Retained.openhmi.sqlite3', kind: 'connection_hold',
     entry_type: 'file', project_entry_type: 'missing', size_bytes: 24 }], next_after: 'Retained.openhmi.hold', scan_limited: false };
-  let reply = { json: first };
+  let reply = { json: first }, rawSource = false;
   const requests = [];
   await page.route('**/api/workspace/artifacts*', route => {
     requests.push({ method: route.request().method(), url: route.request().url() });
-    return route.fulfill(reply);
+    return rawSource ? route.fulfill(reply) : fulfillProjectRead(route, reply);
   });
   await page.goto('/projects');
   const panel = page.getByRole('region', { name: 'Project file inventory', exact: true });
@@ -65,6 +66,20 @@ test('file inventory retains confirmed metadata on malformed replies, clears den
   await expect(rows).toContainText('Retained.openhmi.hold');
   await expect(rows).toContainText('No database present');
   await page.getByLabel('New project ID', { exact: true }).fill('KeepMyDraft');
+  for (const headers of [{ 'X-OpenHMI-Project': 'f'.repeat(32) }, {}]) {
+    rawSource = true;
+    reply = { headers, json: { items: [{ ...first.items[0], file: 'Foreign.openhmi.hold',
+      project_file: 'Foreign.openhmi.sqlite3', size_bytes: 777 }], next_after: null, scan_limited: false } };
+    await panel.getByRole('button', { name: 'Refresh file inventory', exact: true }).click();
+    await expect(panel.getByRole('alert')).toContainText('last confirmed file inventory');
+    await expect(rows).toContainText('Retained.openhmi.hold');
+    await expect(rows).not.toContainText('Foreign.openhmi.hold');
+    await expect(panel.getByRole('button', { name: 'Next files', exact: true })).toBeDisabled();
+    rawSource = false; reply = { json: first };
+    await panel.getByRole('button', { name: 'Refresh file inventory', exact: true }).click();
+    await expect(panel.getByRole('alert')).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'Next files', exact: true })).toBeEnabled();
+  }
   reply = { json: { items: [null], next_after: null, scan_limited: false } };
   await panel.getByRole('button', { name: 'Next files', exact: true }).click();
   await expect(panel.getByRole('alert')).toContainText('Showing the last confirmed file inventory');
@@ -96,13 +111,51 @@ async function signedInLibrary(page) {
   return { ...current, projects: [{ file: current.current, current: true }, { file: 'ReviewTarget.openhmi.sqlite3', current: false }] };
 }
 
+test('workspace initial source failures recover only through explicit matching reads', async ({ page }) => {
+  const snapshot = await signedInLibrary(page);
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  const calls = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/api/workspace')) calls.push(request.method());
+  });
+  let libraryReady = false, inventoryReady = false;
+  await page.route('**/api/workspace', route => libraryReady
+    ? fulfillProjectRead(route, { json: snapshot })
+    : route.fulfill({ json: snapshot })); // Deliberately missing identity.
+  const pageData = { items: [], next_after: null, scan_limited: false };
+  await page.route('**/api/workspace/artifacts*', route => inventoryReady
+    ? fulfillProjectRead(route, { json: pageData })
+    : route.fulfill({ headers: { 'X-OpenHMI-Project': 'f'.repeat(32) }, json: pageData }));
+  await page.goto('/projects');
+  const library = page.getByRole('region', { name: 'Project library', exact: true });
+  await expect(library.getByRole('alert', { name: 'Project library availability' })).toContainText('Project library unavailable');
+  await expect(page.getByLabel('New project ID', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Project file inventory', exact: true })).toHaveCount(0);
+  expect(calls).toEqual(['GET']);
+  libraryReady = true;
+  await library.getByRole('button', { name: 'Refresh projects', exact: true }).click();
+  const name = page.getByLabel('New project ID', { exact: true });
+  await name.fill('KeepInitialDraft');
+  const inventory = page.getByRole('region', { name: 'Project file inventory', exact: true });
+  await expect(inventory.getByRole('alert')).toContainText('File inventory unavailable');
+  await expect(inventory.locator('tbody')).toHaveCount(0);
+  expect(calls).toEqual(['GET', 'GET', 'GET']);
+  inventoryReady = true;
+  await inventory.getByRole('button', { name: 'Refresh file inventory', exact: true }).click();
+  await expect(inventory.getByRole('alert')).toHaveCount(0);
+  await expect(inventory).toContainText('No matching files in this page');
+  await expect(name).toHaveValue('KeepInitialDraft');
+  expect(calls).toEqual(['GET', 'GET', 'GET', 'GET']);
+  expect(errors).toEqual([]);
+});
+
 test('project listing faults retain draft fields, block operations, clear denial and recover', async ({ page }) => {
   test.setTimeout(60000);
   const snapshot = await signedInLibrary(page);
   const errors = []; page.on('pageerror', error => errors.push(error.message));
-  let reply = { json: snapshot };
+  let reply = { json: snapshot }, rawSource = false;
   let mutations = 0;
-  await page.route('**/api/workspace', route => route.fulfill(reply));
+  await page.route('**/api/workspace', route => rawSource ? route.fulfill(reply) : fulfillProjectRead(route, reply));
   await page.route('**/api/workspace/create', route => { mutations++; return route.fulfill({ status: 500 }); });
   await page.route('**/api/workspace/import?*', route => { mutations++; return route.fulfill({ status: 500 }); });
   await page.goto('/projects');
@@ -113,6 +166,24 @@ test('project listing faults retain draft fields, block operations, clear denial
   await name.fill('KeepDraft'); await title.fill('Keep this title'); await imported.fill('KeepImport');
   await page.getByLabel('OpenHMI backup ZIP', { exact: true }).setInputFiles({ name: 'kept.zip', mimeType: 'application/zip', buffer: Buffer.from('synthetic selected backup') });
   expect(mutations).toBe(0);
+  for (const headers of [{ 'X-OpenHMI-Project': 'f'.repeat(32) }, {}]) {
+    rawSource = true;
+    reply = { headers, json: { ...snapshot, current: 'Foreign.openhmi.sqlite3',
+      projects: [{ file: 'Foreign.openhmi.sqlite3', current: true }] } };
+    await library.getByRole('button', { name: 'Refresh projects', exact: true }).click();
+    await expect(page.getByRole('alert', { name: 'Project library availability', exact: true })).toContainText('last confirmed project library');
+    await expect(library).not.toContainText('Foreign.openhmi.sqlite3');
+    await expect(name).toHaveValue('KeepDraft'); await expect(title).toHaveValue('Keep this title');
+    await expect(imported).toHaveValue('KeepImport');
+    await expect(page.getByText('Selected backup: kept.zip', { exact: true })).toBeVisible();
+    for (const label of ['Create project', 'Import complete backup', 'Open ReviewTarget.openhmi.sqlite3', 'Export complete backup']) {
+      await expect(library.getByRole('button', { name: label, exact: true })).toBeDisabled();
+    }
+    rawSource = false; reply = { json: snapshot };
+    await library.getByRole('button', { name: 'Refresh projects', exact: true }).click();
+    await expect(library.getByRole('button', { name: 'Create project', exact: true })).toBeEnabled();
+    expect(mutations).toBe(0);
+  }
   reply = { json: { ...snapshot, projects: [null] } };
   await library.getByRole('button', { name: 'Refresh projects', exact: true }).click();
   await expect(page.getByRole('alert', { name: 'Project library availability', exact: true })).toContainText('last confirmed project library');
@@ -139,7 +210,7 @@ test('project listing faults retain draft fields, block operations, clear denial
 test('ambiguous create and open acknowledgements preserve drafts and never replay or redirect', async ({ page }) => {
   test.setTimeout(60000);
   const snapshot = await signedInLibrary(page);
-  await page.route('**/api/workspace', route => route.fulfill({ json: snapshot }));
+  await page.route('**/api/workspace', route => fulfillProjectRead(route, { json: snapshot }));
   let created = 0, opened = 0;
   let receipt = { file: 'Wrong.openhmi.sqlite3' };
   await page.route('**/api/workspace/create', route => { created++; return route.fulfill({ json: receipt }); });
@@ -171,7 +242,7 @@ test('ambiguous create and open acknowledgements preserve drafts and never repla
 test('import selection waits for explicit action and survives an ambiguous acknowledgement', async ({ page }) => {
   test.setTimeout(60000);
   const snapshot = await signedInLibrary(page);
-  await page.route('**/api/workspace', route => route.fulfill({ json: snapshot }));
+  await page.route('**/api/workspace', route => fulfillProjectRead(route, { json: snapshot }));
   const payload = Buffer.from('synthetic retained backup');
   const uploads = [];
   let held = false;
