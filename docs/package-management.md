@@ -148,3 +148,36 @@ Local fixtures cover tampering, path/case collisions, invalid metadata, interrup
 activation, retained previous versions, launch argument boundaries and unchanged
 synthetic project bytes. These are software checks; perform the clean-machine,
 service, identity, controller and operator-display acceptance gates separately.
+
+## Fixed-candidate managed runtime drill
+
+After `scripts/verify-package-manager.py` installs two reviewed archives into a
+new drill root, exercise actual managed runtimes with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify-managed-runtime.py --manager <fixed OpenHMI.exe> --applications <drill applications folder> --release <candidate SHA-256> --rollback <prior SHA-256> --work <new owned drill folder>
+```
+
+This Windows-only contributor drill creates PLC-free project copies outside the
+application root. It checks a selection change while the original runtime remains
+running, the retained older binary's self-check, normal managed shutdown, a
+reviewed shutdown-stall fixture and reopening its exact applied title/revision.
+Watchdog recovery is enabled with one retry; an operator-requested normal or forced
+stop must end the session without retrying. Each report records exit codes,
+shutdown time, project state and zero remaining processes in its owned job.
+
+Each controller gets a new hidden console and waits for assignment to an owned
+kill-on-close job before launching the manager. The drill verifies the console's
+client PID set and the runtime image handle before sending a console stop signal.
+[Windows Ctrl+C rules](https://learn.microsoft.com/en-us/windows/console/generateconsolectrlevent)
+make console isolation essential because Ctrl+C cannot be limited to one process
+group. The [owned job](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)
+contains failure cleanup. It does not send desktop keyboard input or signal an
+existing console. No screenshot, browser launch, controller access or soak is used.
+
+For the fixed `bd5324b` candidate, the build-PC record verifies normal exit 0,
+forced deadline exit 124, empty jobs and database integrity after reopening.
+The older release is used only for binary selection/self-check, not database
+downgrade. Physical-console operation, Windows/domain, clean-machine, controller
+and operator-display acceptance remain separate. See the
+[managed candidate record](pilot-acceptance.md#managed-candidate-record).

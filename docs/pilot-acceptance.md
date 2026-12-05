@@ -91,3 +91,38 @@ This records the initial offline candidate/process/browser rehearsal. Managed
 launch/selection/rollback and bounded graceful shutdown on this candidate are next.
 The forced-stop drills do not establish graceful console shutdown. Clean-machine,
 Windows/domain, controller, physical-display and endurance acceptance remain open.
+
+## Managed candidate record
+
+The same fixed `bd5324b` candidate/archive identified above passed a bounded
+build-PC managed launch/selection/shutdown drill on 2026-12-05. The retained prior
+archive uses source `e091918d4da7451b9227fcd9f83e81f1998298f6` and SHA-256
+`bce97a3c68985e5334408b0143d11b6a043087bc999578e4037797bc28da3caf`.
+Both archives were installed and self-checked by the frozen manager in a new
+application root. Install did not activate the update automatically; preflight and
+selection rollback preserved fixture database/external-handler hashes.
+
+The real-runtime drill then observed:
+
+| Case | Result |
+| --- | --- |
+| Graceful managed console signal | Exit 0 in about 0.40 seconds; application shutdown completed. |
+| Selection rollback while running | Original process/image and project instance stayed live; the next self-check used the older selection. |
+| Deliberately stalled shutdown | Exit 124 in about 2.14 seconds with a two-second grace period; the original runtime handle confirmed exit. |
+| Reopen after forced stop | Applied title and revision 2 were preserved before editing; normal stop returned 0 in about 0.45 seconds. |
+| Cleanup and integrity | All three owned jobs were empty; fixture SQLite integrity checks passed. |
+
+One watchdog retry was enabled, and none of the operator-requested stops triggered
+recovery. Fifteen existing package-manager unit tests passed. The final real-runtime
+recheck added the explicit pre-edit recovery-state assertion. Necessary reports,
+logs and generated-job evidence are retained in ignored
+`.local/evidence/managed-candidate-20261205`; installed scratch copies can be
+recreated from the durable archives. Generated job paths are evidence, not reusable
+launch configuration. No runtime/frontend/build-lock source or candidate bytes
+changed for this qualification.
+
+This qualifies the managed signal/deadline behavior on the build PC. It does not
+qualify a database downgrade or physical keyboard/console operation on the target
+station. Next is a bounded unexpected-exit watchdog recovery check against the
+same candidate. Clean-machine, account/domain, controller, physical-display and
+endurance acceptance remain deferred.

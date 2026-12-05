@@ -193,7 +193,9 @@ needed evidence to ignored durable storage before cleaning owned scratch.
 
 The reference and browser backups are synthetic test fixtures, not customer
 projects. The build-PC process/browser checks do not establish clean-machine,
-operator-display, Windows/domain, controller or graceful console-stop acceptance.
+operator-display, Windows/domain or controller acceptance. A separate
+[managed runtime drill](package-management.md#fixed-candidate-managed-runtime-drill)
+qualifies console-signal/deadline behavior on the build PC.
 No soak or endurance run is part of either command.
 
 Use `--grep <reviewed-case fragment> --expected-tests <count>` only for a focused

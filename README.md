@@ -844,7 +844,8 @@ checks a source-bound Windows package, reference backup and selected headless
 workflows on the frozen executable. It uses new PLC-free fixture libraries;
 controller, target-station and endurance acceptance remain separate. The initial
 [build-PC candidate record](docs/pilot-acceptance.md#fixed-offline-candidate-record)
-is available; managed shutdown qualification remains open.
+and [managed launch/stop record](docs/pilot-acceptance.md#managed-candidate-record)
+are available. Unexpected-exit watchdog qualification is next.
 
 ## License
 

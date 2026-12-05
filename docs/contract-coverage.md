@@ -573,10 +573,19 @@ editing are exercised on PLC-free copies. Focused selection is limited to review
 cases before package/library access. See the [candidate record](pilot-acceptance.md#fixed-offline-candidate-record)
 for evidence scope and remaining acceptance gates.
 
+The fixed candidate now also passes the managed install/selection/rollback and
+three real console-stop/reopen cases. Original process handles, verified console
+membership and owned-job accounting constrain signals/cleanup. The forced-stop
+reopen checks the exact applied title/revision before another edit, plus SQLite
+integrity. Fifteen package-manager unit tests remain green. This is build-PC
+signal/deadline qualification; older binaries were self-checked without opening
+newer project data. See the [managed record](pilot-acceptance.md#managed-candidate-record).
+
 ## Next bounded work
 
-1. Qualify managed package launch/selection/rollback and bounded shutdown against
-   the retained fixed candidate; keep forced stops distinct from graceful shutdown.
+1. Qualify a bounded unexpected-exit watchdog retry on the fixed candidate,
+   checking release identity, recovery acquisition hold, omitted startup handlers
+   and no operation replay. Operator stops must continue ending supervision.
 2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
    review nullable/history data before adding stricter response filtering.
 

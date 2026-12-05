@@ -825,14 +825,26 @@ not close hardware or operator acceptance gates.
     no application/driver changes or PLC connections were needed. See the
     [candidate record](pilot-acceptance.md#fixed-offline-candidate-record).
 
+76. Qualified managed install/selection/rollback and real console-signal shutdown
+    on the fixed candidate. Two verified archives install side by side without
+    changing fixture database/external-handler bytes. Selection rollback leaves
+    the running instance pinned. Normal stops return 0; a deliberately stalled
+    shutdown returns 124 at its two-second deadline. The same project reopens with
+    its applied title/revision intact; SQLite integrity and empty owned jobs are
+    verified. Fifteen package-manager unit tests pass. Hidden isolated consoles
+    and gated job ownership keep signals and failure cleanup within the drill's
+    process tree. No application changes, controller access or soak were needed.
+    See the [managed record](pilot-acceptance.md#managed-candidate-record).
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
-Recipe HTTP separation, current JSON/download source checks and the initial fixed
-offline candidate/process/browser rehearsal are delivered. Next qualify managed
-launch, package selection/rollback and bounded shutdown against this same candidate.
-The current drills stop only owned process handles and do not prove graceful
-console shutdown. Prioritize demonstrated failures and concrete contract gaps.
-Preserve resource/transport ownership and the fixed artifact identities. Controller,
-target-account/station, physical-display and endurance acceptance remain deferred.
+Recipe HTTP separation, current JSON/download source checks, fixed offline
+candidate/process/browser rehearsal and managed install/stop qualification are
+delivered. Next qualify one bounded unexpected-exit watchdog recovery on the same
+candidate: reverify the pinned release, hold acquisition, omit startup handlers
+and avoid operation replay. Keep operator-requested stops distinct from crash
+recovery. Preserve the artifact identities and resource/transport ownership.
+Controller, target-account/station, physical-display and endurance acceptance
+remain deferred.
 
 Each increment must pass relevant regression tests and contract checks before
 publication. See [module boundaries](architecture.md#module-boundaries-and-compatibility-checks).
