@@ -2,7 +2,7 @@ import React from 'react';
 import { useValue, Quality } from './live-quality.jsx';
 import { useLocalization } from './localization.jsx';
 import { TagReference, formatNumeric } from './control-common.jsx';
-import { GaugeGraphic, TankGraphic } from './charts.jsx';
+import { GaugeGraphic, TankGraphic } from './process-graphics.jsx';
 
 export function SetpointComparison({ id, label, tag, setpoint_tag, tolerance, tolerance_tag, unit, decimals }) {
   const process = useValue(tag, 'number');

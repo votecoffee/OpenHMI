@@ -802,6 +802,9 @@ ownership and public cache/security headers are preserved.
 Chart series editors now live in `chart-fields.jsx`, independently of live chart
 rendering and localization. Existing chart imports remain compatible; contract
 checks exercise actual field edits through the Python models and serializers.
+Tank/gauge graphics and styles also have a focused module, so process indicators
+do not import the chart runtime. Quality and range decisions remain in the
+process control, with rendering checks for stale/bad data and clamped geometry.
 Earlier verification notes are retained in the [checkpoint history](docs/maintainability-checkpoints.md).
 Activity/diagnostics query contracts send actual browser-generated URLs through
 the registrar, covering filters, UTC dates, paging, export permissions and headers.

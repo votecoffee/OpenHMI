@@ -31,6 +31,9 @@ editors/defaults belong in `chart-fields.jsx`; import it directly from palette
 code instead of pulling fields from the runtime chart module. Preserve the
 legacy `charts.jsx` exports for existing callers. `test_chart_fields_contract.py`
 exercises the actual Puck callbacks through saved-control models and serializers.
+Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
+controls own sample quality and scale validation; graphics receive the resulting
+position/validity rather than reading live tags or importing palette code.
 
 Register the component in `palette-components.jsx`'s explicit order and in the
 appropriate designer category in `controls.jsx`. Composition must still reject

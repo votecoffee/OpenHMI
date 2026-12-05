@@ -870,6 +870,15 @@ not close hardware or operator acceptance gates.
     Eighteen contract/regression tests, the asset build and the headless chart
     workflow pass. Saved schemas and component bodies are unchanged.
 
+81. Separated tank/gauge graphics and styles into `process-graphics.jsx` and its
+    stylesheet. Process indicators no longer import chart runtime/editor code;
+    legacy chart exports and stylesheet entry remain compatible. Real-context
+    render checks cover stale/bad/missing/disconnected values, clamped geometry,
+    actual out-of-scale readouts and accessible labels. Saved schemas, graphic
+    bodies and CSS declarations are unchanged. Twenty-one contract/regression
+    tests, the asset build and the headless chart workflow pass, including
+    computed-style checks for the extracted stylesheet.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

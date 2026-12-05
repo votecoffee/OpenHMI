@@ -93,6 +93,8 @@ test('drag live tank, gauge, bar, radar, pie and XY controls onto a screen and h
     const tank = viewer.locator('[data-control="tank"]');
     const gauge = viewer.locator('[data-control="gauge"]');
     const needle = gauge.locator('[data-gauge-needle] line');
+    await expect(tank.locator('.tank-vessel')).toHaveCSS('border-top-width', '2px');
+    await expect(gauge.locator('.gauge-band')).toHaveCSS('stroke-width', '6px');
     await expect(gauge).toContainText('50.0 psi');
     await expect(gauge).toContainText('Normal 20–80 psi');
     await expect(needle).toHaveAttribute('y2', '30');

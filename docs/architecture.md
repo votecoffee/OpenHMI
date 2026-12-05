@@ -157,6 +157,12 @@ paths, authorization, revision guards and lock ownership.
   import it directly; `charts.jsx` retains compatibility re-exports while owning
   the runtime charts. Contract tests drive actual field callbacks into Pydantic
   and editor/project round trips, and check the editor's bundle dependencies.
+  `process-graphics.jsx` and its stylesheet own tank/gauge geometry and appearance;
+  `process-controls.jsx` imports them directly and retains quality, range and
+  localization decisions. `charts.jsx` re-exports the same graphic functions for
+  compatibility, and `charts.css` imports their stylesheet for existing CSS
+  consumers. Bundle checks prevent a process-control dependency on chart runtime
+  or editor code. Render tests exercise saved controls with real quality contexts.
   `control-common.jsx` supplies shared display helpers. Components do
   not import the palette back into their implementation. `palette-fields.jsx`
   builds fresh shared fields, tag filters, defaults and security-group editors
