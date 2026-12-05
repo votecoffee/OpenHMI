@@ -854,11 +854,18 @@ not close hardware or operator acceptance gates.
     Seventeen selected tests pass. The canonical archive and application source
     are unchanged. See the [failure record](pilot-acceptance.md#watchdog-failure-record).
 
+79. Consolidated the [offline candidate handoff](offline-handoff.md): fixed ZIP
+    and reference-backup identities, one isolated held launch/import/reopen
+    procedure, a qualification matrix and deferred station/controller gates.
+    Manual password/browser/operator observations are explicitly separate from
+    recorded headless/API results. Earlier records now point to subsequent
+    qualifications instead of presenting completed drills as future work.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
-Next consolidate the offline candidate acceptance handoff: one launch/import
-procedure, a concise qualification matrix and explicit deferred acceptance gates.
+The offline candidate acceptance handoff is delivered. The pilot remains offline;
+next address a reproducible rehearsal failure or a named product/contract gap.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,
 uncertain-operation evidence and resource/transport ownership. Controller,

@@ -598,9 +598,11 @@ than an assumed runtime count. See the [failure record](pilot-acceptance.md#watc
 
 ## Next bounded work
 
-1. Consolidate the offline candidate acceptance handoff with one launch/import
-   procedure, a concise qualification matrix and explicit deferred gates.
-2. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
+The [offline handoff](offline-handoff.md) now consolidates launch/import steps,
+qualified behavior and deferred gates. Manual target-station observations remain
+distinct from the recorded headless/API evidence.
+
+1. Prioritize reproducible rehearsal failures and concrete schema/ownership gaps;
    review nullable/history data before adding stricter response filtering.
 
 Recipe authentication, images, transfers and library HTTP separation is delivered.

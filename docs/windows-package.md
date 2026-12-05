@@ -163,6 +163,11 @@ reviewed, clean-source build. Build tooling follows the
 
 ## Fixed offline candidate rehearsal
 
+For the supplied fixed candidate, use the [offline handoff](offline-handoff.md)
+for one launch/import procedure, artifact identities and the qualification matrix.
+The contributor commands below reproduce specific checks rather than the manual
+operator review.
+
 For a fixed candidate, commit source first and pass `--work` to the builder to
 keep transient build files in a uniquely owned scratch directory. The output
 folder and build-work folder must be separate and new. Omitting `--work` keeps

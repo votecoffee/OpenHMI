@@ -1,5 +1,10 @@
 # M6 Windows pilot acceptance
 
+The current pilot remains offline. Use the [fixed candidate handoff](offline-handoff.md)
+for the supplied package/reference backup, launch/import steps and a consolidated
+qualification matrix. The station/controller rows below remain future acceptance
+work; they are not instructions to connect the offline review to a PLC.
+
 Use a designated non-production Windows station and an approved project copy.
 Record the runtime and operator accounts separately. Before connecting a PLC,
 complete the relevant [M2 bench checks](plc-bench-acceptance.md) and agree the
@@ -87,8 +92,8 @@ payload/inventory tampering, dirty source/extraction and rejection of unreviewed
 or miscounted focused-case selections. The reviewed selector discovers exactly
 six cases. No screenshots, trace/video capture, controller access or soak was used.
 
-This records the initial offline candidate/process/browser rehearsal. Managed
-launch/selection/rollback and bounded graceful shutdown on this candidate are next.
+This records the initial offline candidate/process/browser rehearsal. Subsequent
+managed launch/selection/rollback and bounded shutdown results follow below.
 The forced-stop drills do not establish graceful console shutdown. Clean-machine,
 Windows/domain, controller, physical-display and endurance acceptance remain open.
 
@@ -123,8 +128,8 @@ changed for this qualification.
 
 This qualifies the managed signal/deadline behavior on the build PC. It does not
 qualify a database downgrade or physical keyboard/console operation on the target
-station. Next is a bounded unexpected-exit watchdog recovery check against the
-same candidate. Clean-machine, account/domain, controller, physical-display and
+station. The bounded unexpected-exit watchdog recovery record follows below.
+Clean-machine, account/domain, controller, physical-display and
 endurance acceptance remain deferred.
 
 ## Watchdog candidate record
@@ -183,6 +188,7 @@ paths document this run; reproduce with durable archives and new work/applicatio
 roots. Neither archive nor the canonical extracted candidate was modified. There
 were zero PLC connections, no desktop/browser interaction and no soak.
 
-Next consolidate the offline candidate acceptance handoff and deferred gates.
+The [offline handoff](offline-handoff.md) consolidates this evidence, manual
+launch/import steps and deferred gates.
 These build-PC checks do not qualify a target station, account/domain integration,
 controller writes/recovery, physical console/display or endurance.

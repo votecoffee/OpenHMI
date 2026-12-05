@@ -839,7 +839,9 @@ using synthetic accounts for recipe and HMI security validation.
 No automatic GitHub Actions workflows are configured. Keep machine/customer data
 and credentials outside tracked source; `.local/` is ignored for local artifacts.
 
-The [fixed offline candidate rehearsal](docs/windows-package.md#fixed-offline-candidate-rehearsal)
+Start with the [offline candidate handoff](docs/offline-handoff.md) for verified
+artifact identities, a launch/import procedure and the qualification/deferred-gate
+matrix. The [fixed offline candidate rehearsal](docs/windows-package.md#fixed-offline-candidate-rehearsal)
 checks a source-bound Windows package, reference backup and selected headless
 workflows on the frozen executable. It uses new PLC-free fixture libraries;
 controller, target-station and endurance acceptance remain separate. The initial
