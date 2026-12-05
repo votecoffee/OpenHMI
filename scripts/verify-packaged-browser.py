@@ -21,6 +21,8 @@ def main():
     parser.add_argument('--package', type=Path, required=True)
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--work', type=Path, required=True, help='New owned offline drill folder')
+    parser.add_argument('--grep', help='Focused maintained-case recheck; defaults to the six-case rehearsal')
+    parser.add_argument('--expected-tests', type=int, default=6)
     args = parser.parse_args()
     package, work = args.package.resolve(), args.work.resolve()
     identity = verify_candidate(package, args.archive, require_clean=True)
@@ -83,14 +85,15 @@ def main():
         config_path = work / 'playwright.config.mjs'
         config_path.write_text('export default ' + json.dumps(config) + ';\n', encoding='utf-8')
         tests = ['canvas.spec.mjs', 'designer.spec.mjs', 'entry-security.spec.mjs', 'alarm-workflows.spec.mjs', 'trend.spec.mjs']
-        pattern = 'no-code live editing, autosave|compact annotations, LED|input palette drag|touch entry, colored lock|filtered acknowledgement|configure independent'
+        pattern = args.grep or 'no-code live editing, autosave|compact annotations, LED|input palette drag|touch entry, colored lock|filtered acknowledgement|configure independent'
+        report['selection'] = {'grep': pattern, 'expected_tests': args.expected_tests}
         with (work / 'browser-report.json').open('wb') as output, (work / 'browser-stderr.log').open('wb') as error:
             result = subprocess.run([node, str(ROOT / 'node_modules/@playwright/test/cli.js'), 'test',
                 '--config', str(config_path), *tests, '--grep', pattern, '--reporter=json',
                 '--output', str(work / 'browser-output')], cwd=ROOT, env=env, stdout=output, stderr=error, timeout=900)
         browser = json.loads((work / 'browser-report.json').read_text(encoding='utf-8'))
         report['browser_stats'] = browser['stats']
-        assert result.returncode == 0 and browser['stats']['expected'] == 6 and browser['stats']['unexpected'] == 0
+        assert result.returncode == 0 and browser['stats']['expected'] == args.expected_tests and browser['stats']['unexpected'] == 0
         for project, port in zip(projects, (8765, 8766)):
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
             if port == 8766:

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fulfillProjectRead } from './project-reply.mjs';
 
 test.use({ baseURL: 'http://127.0.0.1:8766', hasTouch: true, timezoneId: 'America/New_York' });
 
@@ -163,7 +164,7 @@ test('input palette drag and drop and secured live entry', async ({ page }) => {
     data.samples.Scan = { quality: 'stale', age_seconds: 4 };
     data.samples.MaintenanceTime = { quality: 'stale', age_seconds: 4 };
     data.values.Elapsed = -1;
-    await page.route('**/api/tags', route => route.fulfill({ json: data }));
+    await page.route('**/api/tags', route => fulfillProjectRead(route, { json: data }));
     await expect(page.locator('[data-control="checkbox"]')).toContainText('STALE DATA');
     await expect(checkbox).toBeHidden();
     await expect(toggle).toBeEnabled();
