@@ -1,5 +1,8 @@
 # Extending OpenHMI controls
 
+Use the [focused contributor workflow](contributor-workflow.md) for scoped briefs
+and reviews; this guide owns the technical control-extension steps.
+
 This guide is for repository contributors. HMI authors should configure controls
 and bindings in the designer without needing these implementation details.
 See [architecture](architecture.md#module-boundaries-and-compatibility-checks)

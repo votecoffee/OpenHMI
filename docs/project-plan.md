@@ -36,15 +36,15 @@ Milestone numbers are sequence labels, not promised release dates.
 
 ## Planned extensions from the OpenWebHMI review
 
-These are planned additions, not delivered features or new acceptance conditions
-for the published alpha. GitHub issues hold the detailed scope and exit criteria.
-Start with the contributor/review workflow, then Python worker isolation, then
+The contributor/review workflow is delivered; the remaining items are planned,
+not new acceptance conditions for the published alpha. GitHub issues hold the
+detailed scope and exit criteria. Next deliver Python worker isolation, then
 portable controls and faceplates. Complete the shared contracts before the later
 extensions; deliver new controls individually rather than as one palette rewrite.
 
 | Order | Planned increment | Exit gate | Tracking |
 | --- | --- | --- | --- |
-| 1 | Focused contributor skills and acceptance-based review | OpenHMI-specific authoring, review and release playbooks cover contracts, evidence and compatibility; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
+| 1 (delivered) | Focused contributor skills and acceptance-based review | [Workflow and repository skills](contributor-workflow.md) cover authoring contracts, evidence, compatibility and both Windows release formats; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
 | 2 | Supervised Python customization workers | Bounded, versioned RPC and deterministic crash/hang recovery retain security, audit, tag ownership and uncertain-write handling. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
 | 3 | Portable control/group/UDT faceplate packages | Validated draft-only import remaps instance references and dependencies; rejected imports change nothing. No credentials, execution, Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
@@ -934,12 +934,20 @@ not close hardware or operator acceptance gates.
     includes workload/capacity profiles. This checkpoint delivers planning and
     acknowledgment only; no runtime functionality or new acceptance result.
 
+84. Delivered three repository-scoped skills for control authoring, change review
+    and Windows release verification, with a shared scoped brief/review record.
+    Guides reuse maintained model/router/driver contracts, separate mocked and
+    hardware evidence, and cover ZIP/standalone identity, notices and public
+    download verification. Added implementation-specific OpenWebHMI credit.
+    This is contributor tooling/documentation; application behavior is unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
 The offline candidate acceptance handoff is delivered. The pilot remains offline.
-Next deliver the focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16),
-then Python worker isolation (#17), then portable controls/faceplates (#18).
+The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
+Next deliver Python worker isolation [#17](https://github.com/votecoffee/OpenHMI/issues/17),
+then portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18).
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

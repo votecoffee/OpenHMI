@@ -722,6 +722,13 @@ implementation and validation are tracked separately. As each item is implemente
 we will add feature-specific credit here and in its documentation, identifying
 the exact reference and any adapted material with the required license notices.
 
+The [focused contributor/review workflow](docs/contributor-workflow.md) and its
+three repository skills now apply those review ideas to OpenHMI control authoring,
+change review and Windows release verification. This is independently written
+guidance inspired by his [review skill](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/.agents/skills/openwebhmi-merge/SKILL.md)
+and [review template](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/agents/review-template.md);
+no external code or template text was copied.
+
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent
 of editor controls and preserve active tag state during screen updates.

@@ -136,6 +136,9 @@ authenticity; code signing remains future acceptance work. Public alpha download
 and their checksums are available on the linked GitHub release.
 Python, font, flag, browser and Python dependency notices accompany the package.
 
+Use the [release-verification checklist](release-verification.md) when preparing
+or reviewing distributables in both Windows formats.
+
 ## Contributor build
 
 Use standard CPython 3.14 x64 on Windows and a dedicated environment. Build assets
