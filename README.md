@@ -1,6 +1,18 @@
 # OpenHMI
 
+<img src="docs/media/logo.svg" alt="OpenHMI logo" width="72" align="right" />
+
 Build and change an HMI live, without web development skills. Customize it with Python.
+
+**[Download for Windows x64](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip)** · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1)
+
+<img src="docs/media/application.png" alt="OpenHMI running a local mixing-cell screen with a tank, gauge, live trend, bounded input and alarm controls" width="1440" />
+
+Local showcase: enter a value → update the bound tank → record SQL history →
+plot the trend. The 20-second capture below also raises the test alarm using the
+real application. It uses local tags with no PLC connection.
+
+![Working OpenHMI showcase](docs/media/showcase.gif)
 
 ## Table of Contents
 
@@ -58,7 +70,7 @@ The default screen uses a gray header/body/sidebar/footer layout, compact Noto S
 labels, subdued blue live values, flat navy commands and neutral normal states.
 Alarm symbols combine priority number, shape and the ME template palette.
 
-Current limits: configurable grids rather than free placement, best-effort polling,
+Current limits: best-effort polling,
 no integrated Python editor/hot reload. Project revisions and recovery have
 offline software checks; deployment and operator acceptance remain separate.
 The ControlLogix adapter has offline protocol and browser checks; live PLC
@@ -72,12 +84,15 @@ logic, memory-copy behavior and hardware acceptance remain open.
 ### Portable Windows preview
 
 The portable Windows x64 package includes Python, dependencies and browser assets.
-Extract the complete package into a new folder, then run:
+[Download the portable app](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip),
+extract the complete ZIP, open its `OpenHMI` folder, then run:
 
 ```powershell
 .\OpenHMI.exe --self-check
 .\OpenHMI.exe --open-browser
 ```
+
+Or double-click `Start-OpenHMI.cmd` to launch the app and open the browser.
 
 Projects default to `%LOCALAPPDATA%\OpenHMI\projects`, separately from application
 files. Stop with Ctrl+C. Use `--create-admin admin` while stopped to create a local
@@ -91,7 +106,11 @@ under the intended Windows account to check package, folder access and the local
 port before starting. Use `--check-windows-mappings` to compare saved Windows
 account and group SIDs with the target host. Use `--check-windows-login
 <account>` to rehearse credential login and review the mapped HMI permissions.
-No public release installer is published yet.
+The public download is a self-contained portable application; keep the executable
+and `_internal` folder together. It does not install a Windows service.
+The optional [local showcase backup](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-Showcase-backup.zip)
+can be imported from **Projects → Import complete backup**. See the
+[showcase guide](docs/showcase.md).
 
 The bundled `package` commands provide verified side-by-side installation, version
 selection and rollback while retaining project data. To stop a managed launch,

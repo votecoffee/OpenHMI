@@ -1,5 +1,10 @@
 # OpenHMI portable Windows preview
 
+Download the self-contained [Windows x64 alpha](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1).
+Extract the complete ZIP and double-click `OpenHMI/Start-OpenHMI.cmd`, or use
+the commands below. The [local showcase](showcase.md) is a separate optional
+backup download and contains no PLC connection.
+
 This package is an unsigned development preview. It contains the Python runtime,
 Python dependencies, browser designer/runtime, Noto font and configured flag
 assets. The HMI developer needs Windows x64 and a browser; no Python, Node, npm
@@ -121,7 +126,8 @@ No installer/uninstaller changes the registry, services or startup configuration
 
 `manifest.json` records build/source identity, dependency versions and SHA-256
 file hashes. The ZIP has a `.sha256` sidecar. Hashes check integrity, not publisher
-authenticity; code signing and release distribution remain future acceptance work.
+authenticity; code signing remains future acceptance work. Public alpha downloads
+and their checksums are available on the linked GitHub release.
 Python, font, flag, browser and Python dependency notices accompany the package.
 
 ## Contributor build

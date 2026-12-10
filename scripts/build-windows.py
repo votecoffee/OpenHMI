@@ -55,12 +55,14 @@ def main():
         work.mkdir(parents=True, exist_ok=False)
     run(sys.executable, '-m', 'pip', 'install', '--no-deps', '--no-build-isolation', ROOT)
     run(sys.executable, '-m', 'PyInstaller', '--onedir', '--console', '--name', 'OpenHMI',
+        '--icon', ROOT / 'docs/media/openhmi.ico',
         '--distpath', output, '--workpath', work / 'work', '--specpath', work,
         '--paths', ROOT, '--collect-data', 'openhmi', '--recursive-copy-metadata', 'openhmi',
         '--collect-submodules', 'pycomm3', '--hidden-import', 'uvicorn.loops.asyncio',
         '--hidden-import', 'uvicorn.protocols.http.h11_impl', '--hidden-import', 'uvicorn.lifespan.on',
         ROOT / 'scripts/windows-entry.py')
     bundle = output / 'OpenHMI'
+    (bundle / 'Start-OpenHMI.cmd').write_bytes(b'@echo off\r\n"%~dp0OpenHMI.exe" --open-browser %*\r\n')
     shutil.copyfile(ROOT / 'LICENSE', bundle / 'LICENSE.txt')
     shutil.copyfile(ROOT / 'docs/windows-package.md', bundle / 'READ-ME.md')
     shutil.copyfile(ROOT / 'docs/package-management.md', bundle / 'package-management.md')
