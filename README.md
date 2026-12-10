@@ -657,6 +657,11 @@ currently require restarting the server. An integrated Python editor and deliber
 module reload are planned. Screen-only changes already apply without a restart.
 If a saved screen uses a custom action, start with that handler module again.
 
+The [supervised computation-worker foundation](docs/python-workers.md) is now
+available to source contributors for named JSON functions, with deadlines,
+cancellation, bounded restarts and fault reporting. It is not yet wired into
+designer actions or `--handlers`; existing startup callbacks remain in-process.
+
 The server binds to loopback. Without configured HMI security accounts it provides
 unsecured simulation actions; after bootstrap, mutations require HMI permissions.
 Real equipment access and commissioning remain separate work.
@@ -728,6 +733,12 @@ change review and Windows release verification. This is independently written
 guidance inspired by his [review skill](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/.agents/skills/openwebhmi-merge/SKILL.md)
 and [review template](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/agents/review-template.md);
 no external code or template text was copied.
+
+The [Python worker foundation](docs/python-workers.md#design-credit) also uses
+design inspiration from Sergio's supervised scripting
+[host](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/host.rs)
+and [worker](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs).
+It is independently implemented in Python; no external code was copied.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

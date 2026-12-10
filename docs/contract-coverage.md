@@ -57,6 +57,21 @@ the [project plan](project-plan.md). No PLC access or soak is required here.
 | Recipe image registrar | `test_recipe_image_routes.py`: standalone read/upload HTTP adapter, public headers, byte/reason/identity forwarding, role/MIME/query guards, exact/overflow bounds and early stream termination; focused import isolation | Service normalization/storage/policy/audit ownership is unchanged; existing SQL/browser tests exercise actual PNG/JPEG handling; complete OpenAPI output is preserved |
 | Runtime faults and status | Domain tests and selected browser fault-injection workflows for stale/bad data, malformed responses and recovery | Response DTO parity is not yet a complete cross-language schema contract |
 
+## Python computation-worker boundary
+
+`test_script_protocol.py` checks strict version/kind/identity/context validation,
+JSON type/structure/UTF-8 byte limits, duplicate-key rejection, framing, partial
+reads, backpressure deadlines and pre-dispatch cancellation. `test_script_host.py`
+uses real spawned processes for result correlation, registration/handler faults,
+invalid results, crashes, hung startup/actions, overload, cancellation, shutdown,
+restart budget/backoff and no replay. A controlled spawn-failure test verifies
+unstarted resource cleanup; an independent local ASGI app remains usable after
+a computation worker exits. Worker imports exclude driver/security/server modules.
+
+This is source-level worker evidence, not integrated HMI-action, frontend/backend
+schema, frozen-process, OS sandbox or hardware acceptance. Existing `--handlers`
+still execute in-process. See [scope and remaining integration](python-workers.md).
+
 ## Delivered query contracts
 
 Command buttons and the transaction console now use `command-api.mjs`. Existing
