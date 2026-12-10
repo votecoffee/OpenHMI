@@ -5,6 +5,12 @@ Extract the complete ZIP and double-click `OpenHMI/Start-OpenHMI.cmd`, or use
 the commands below. The [local showcase](showcase.md) is a separate optional
 backup download and contains no PLC connection.
 
+The same release also includes `OpenHMI-0.1.0a1-windows-x64.exe`, a single-file
+application. Run it with `--open-browser`; no `_internal` folder or extraction is
+needed. Both formats keep projects in the normal external project library. The
+single-file app extracts its bundled runtime to a temporary directory at startup;
+keep the ZIP format for side-by-side managed package installation.
+
 This package is an unsigned development preview. It contains the Python runtime,
 Python dependencies, browser designer/runtime, Noto font and configured flag
 assets. The HMI developer needs Windows x64 and a browser; no Python, Node, npm
@@ -163,6 +169,14 @@ in a console, along with the target identity/controller/operator environment.
 
 The lock pins the tested build/runtime versions, not a cross-platform or
 byte-identical reproducible-build guarantee. Review/update the lock deliberately.
+The release's single-file variant uses the same generated PyInstaller `Analysis`
+and `PYZ`. Its `EXE` receives `a.binaries` and `a.datas` directly with
+`exclude_binaries=False`, adds the bundle's license/help files under `notices/`,
+and omits `COLLECT`. Keep the existing icon/console options and use a new output
+folder. Sharing the original build's work cache avoids repeating dependency
+analysis. Verify the resulting EXE with self-check/preflight and a disposable
+local-only runtime before distributing it. The ZIP's manifest and managed
+installation checks apply to the ZIP format, not to the single-file container.
 The build records whether source differs from its commit; distribute only a
 reviewed, clean-source build. Build tooling follows the
 [PyInstaller one-folder workflow](https://pyinstaller.org/en/stable/usage.html).

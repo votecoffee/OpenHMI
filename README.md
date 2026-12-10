@@ -4,7 +4,7 @@
 
 Build and change an HMI live, without web development skills. Customize it with Python.
 
-**[Download for Windows x64](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip)** · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1)
+**[Download Windows EXE](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.exe)** · [Portable ZIP](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip) · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1)
 
 <img src="docs/media/application.png" alt="OpenHMI running a local mixing-cell screen with a tank, gauge, live trend, bounded input and alarm controls" width="1440" />
 
@@ -84,6 +84,14 @@ logic, memory-copy behavior and hardware acceptance remain open.
 ### Portable Windows preview
 
 The portable Windows x64 package includes Python, dependencies and browser assets.
+For the [single-file executable](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.exe),
+no extraction or installation is needed:
+
+```powershell
+.\OpenHMI-0.1.0a1-windows-x64.exe --open-browser
+```
+
+Or use the ZIP bundle:
 [Download the portable app](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip),
 extract the complete ZIP, open its `OpenHMI` folder, then run:
 

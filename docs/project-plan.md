@@ -330,6 +330,8 @@ not close hardware or operator acceptance gates.
     quality, stale evaluation, retirement/reopen and malformed consumed fields.
     Snapshot reads do not acquire source data. Detailed history and controller
     acceptance remain separate.
+    A single-file EXE is also published and passes self-check/preflight, HTTP
+    write/alarm and clean console-signal shutdown with an empty owned job.
 
 24. Delivered shared applied-project validation and polling URL in the project
     API module, preserving guard rules and canonical control-kind ownership.

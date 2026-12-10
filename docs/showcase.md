@@ -1,13 +1,14 @@
 # Local OpenHMI showcase
 
 The [Windows alpha release](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1)
-includes a portable Windows x64 application and a separate
+includes single-file EXE and portable ZIP Windows x64 downloads, plus a separate
 `OpenHMI-Showcase-backup.zip`. This public example contains only local tags. It
 does not replace the private live-PLC demo or require a controller.
 
 1. Download and extract the application ZIP. Keep `OpenHMI.exe` and `_internal`
    together inside the extracted `OpenHMI` folder.
 2. Double-click `Start-OpenHMI.cmd`, or run `OpenHMI.exe --open-browser`.
+   Alternatively, run the single-file download with `--open-browser` directly.
 3. Open **Projects**, enter a new imported project ID such as `Showcase`, select
    the showcase backup and choose **Import complete backup**. Open the imported
    project from the library list.
