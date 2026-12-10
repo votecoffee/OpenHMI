@@ -879,12 +879,16 @@ not close hardware or operator acceptance gates.
     tests, the asset build and the headless chart workflow pass, including
     computed-style checks for the extracted stylesheet.
 
-82. Prepared the first public Windows alpha download with an application icon,
+82. Published the first public Windows alpha download with an application icon,
     double-click launcher and optional local-only showcase backup. Added a large
     README screenshot, a 19.8-second actual-app GIF, editable logo/social artwork
     and reproducible capture tools. The showcase exercises bounded writes, tank
     binding, SQL history/trends and an alarm without a PLC connection. Repository
     topics and description now reflect the Python/web designer direction.
+    The clean-source bundle verifies 482 files; 31 package/launcher tests and the
+    packaged-process write/alarm/history/recovery checks pass. See the
+    [alpha release record](releases/v0.1.0-alpha.1.md). Production and target-station
+    acceptance remain separate.
 
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
