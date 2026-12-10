@@ -717,7 +717,10 @@ Thank you to [Sergio Gallegos](https://github.com/sergiogallegos) and
 [OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI) for architectural and
 engineering-workflow references, particularly portable widget exchange, isolated
 Python scripting, and evidence-based change review. These ideas inform OpenHMI's
-roadmap; implementation and validation are tracked separately.
+[roadmap](docs/project-plan.md#planned-extensions-from-the-openwebhmi-review);
+implementation and validation are tracked separately. As each item is implemented,
+we will add feature-specific credit here and in its documentation, identifying
+the exact reference and any adapted material with the required license notices.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

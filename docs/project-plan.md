@@ -34,6 +34,41 @@ M0 is a source/test checkpoint, not a production release. GitHub issues are the
 task/status record; this document defines scope, sequencing and acceptance gates.
 Milestone numbers are sequence labels, not promised release dates.
 
+## Planned extensions from the OpenWebHMI review
+
+These are planned additions, not delivered features or new acceptance conditions
+for the published alpha. GitHub issues hold the detailed scope and exit criteria.
+Start with the contributor/review workflow, then Python worker isolation, then
+portable controls and faceplates. Complete the shared contracts before the later
+extensions; deliver new controls individually rather than as one palette rewrite.
+
+| Order | Planned increment | Exit gate | Tracking |
+| --- | --- | --- | --- |
+| 1 | Focused contributor skills and acceptance-based review | OpenHMI-specific authoring, review and release playbooks cover contracts, evidence and compatibility; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
+| 2 | Supervised Python customization workers | Bounded, versioned RPC and deterministic crash/hang recovery retain security, audit, tag ownership and uncertain-write handling. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
+| 3 | Portable control/group/UDT faceplate packages | Validated draft-only import remaps instance references and dependencies; rejected imports change nothing. No credentials, execution, Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
+| 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
+| 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
+| 6 | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
+| 7 | Data grid, tab containers and guided workflows | Bounded typed data, stable panel/step identity, hidden-panel demand and protected actions pass shared contracts. Choose the dataset contract first. | [#22](https://github.com/votecoffee/OpenHMI/issues/22), M5 |
+| Alongside driver work | Explicit workload/capacity profiles | Short offline profiles separate configured/scanned tags, value changes, viewer overlap, deliveries and history; report latency, quality and resource budgets without claiming PLC throughput. | [#12](https://github.com/votecoffee/OpenHMI/issues/12), M2 |
+
+The pilot remains offline. No soak is scheduled. Hardware/station acceptance
+remains separate, and M7's integrated IDE/hot reload stays deferred. Keep Python,
+pycomm3, the visual no-code workflow, current schema compatibility tests and the
+PLC's ownership of machine decisions. These additions do not require a runtime
+rewrite or adoption of another repository's agent instructions.
+
+Design reference and credit: [Sergio Gallegos / OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI),
+reviewed at revision [c6176c0](https://github.com/sergiogallegos/OpenWebHMI/tree/c6176c071ab0f769c5b9a446e861786363c6425e).
+The issue records link the specific reviewed documents or source. As each item is
+implemented, add feature-specific credit in the README Contributing section and
+its implementation documentation, identifying the source/revision and whether
+it supplied a design idea or adapted material. Review the applicable license
+before reusing code or text, preserve required notices, and distinguish that
+reuse from independently written OpenHMI implementation. Planning credit does
+not imply that external code has been incorporated.
+
 ## M0 baseline already available
 
 * Shared designer/runtime controls, autosaved drafts, explicit live apply and
@@ -892,11 +927,20 @@ not close hardware or operator acceptance gates.
     [alpha release record](releases/v0.1.0-alpha.1.md). Production and target-station
     acceptance remain separate.
 
+83. Recorded the OpenWebHMI-inspired roadmap and source-specific attribution
+    policy. Seven planned issues cover focused contributor/review workflows,
+    Python worker isolation, portable packages, extension contracts, text-based
+    authoring, themes and additional controls; existing driver tracking now
+    includes workload/capacity profiles. This checkpoint delivers planning and
+    acknowledgment only; no runtime functionality or new acceptance result.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
-The offline candidate acceptance handoff is delivered. The pilot remains offline;
-next address a reproducible rehearsal failure or a named product/contract gap.
+The offline candidate acceptance handoff is delivered. The pilot remains offline.
+Next deliver the focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16),
+then Python worker isolation (#17), then portable controls/faceplates (#18).
+Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,
 uncertain-operation evidence and resource/transport ownership. Controller,
