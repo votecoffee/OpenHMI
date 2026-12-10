@@ -713,6 +713,12 @@ The integrated Python IDE remains deferred.
 
 ## Contributing
 
+Thank you to [Sergio Gallegos](https://github.com/sergiogallegos) and
+[OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI) for architectural and
+engineering-workflow references, particularly portable widget exchange, isolated
+Python scripting, and evidence-based change review. These ideas inform OpenHMI's
+roadmap; implementation and validation are tracked separately.
+
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent
 of editor controls and preserve active tag state during screen updates.
