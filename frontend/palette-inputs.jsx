@@ -1,4 +1,5 @@
 import React from 'react';
+import { createNumericStepper } from './extensions/numeric-stepper.jsx';
 import { DateTimeLimit, EditControl, MAX_UTC_EPOCH, NumericInput, TextInput, TextArea, DateTimeInput, BarcodeInput } from './edit-control.jsx';
 
 export function createInputsPalette(catalog, fields) {
@@ -11,12 +12,7 @@ export function createInputsPalette(catalog, fields) {
   return {
     NumericInput: { label: 'Numeric input', fields: numericEditFields,
       defaultProps: { ...numericDefaults, label: 'Tank setpoint', minimum: 0, maximum: 100, security_groups: [] }, render: NumericInput },
-    NumericStepper: { label: 'Numeric stepper', fields: { ...numericEditFields,
-      tag: browserTag('Tag', 'Choose a writable numeric tag', sliderTag),
-      step: { type: 'number', label: 'Increment', min: 0.00000001, max: 1e12 } },
-      defaultProps: { ...numericDefaults, label: 'Setpoint', unit: '', tag: catalog.tags.find(sliderTag)?.name || '',
-        minimum: 0, maximum: 100, step: 1, security_groups: [] },
-      render: props => <EditControl {...props} stepper /> },
+    NumericStepper: createNumericStepper(catalog, fields),
     Slider: { label: 'Slider', fields: { ...numericEditFields, tag: browserTag('Tag', 'Choose a writable numeric tag', sliderTag) },
       defaultProps: { ...numericDefaults, label: 'Setpoint slider', unit: '', tag: catalog.tags.find(sliderTag)?.name || '',
         minimum: 0, maximum: 100, security_groups: [] },

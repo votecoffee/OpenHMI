@@ -773,6 +773,15 @@ also draws on Sergio's [widget export/import guide](https://github.com/sergiogal
 human-readable versioned fragments and fresh imported identities. Its validation,
 mapping and atomic draft/asset integration are independently implemented for OpenHMI.
 
+The initial reviewed
+[control-extension contract](docs/control-extension-contract.md) also credits
+Sergio's [component types](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/types.ts)
+and [registry](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/registry.ts)
+for combining defaults, property definitions, bindings and rendering in explicit
+registrations. Numeric Stepper is the first reference; this implementation is
+independently written, with no external code copied. Saved version migrations
+and general plugin support remain planned.
+
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent
 of editor controls and preserve active tag state during screen updates.

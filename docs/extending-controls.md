@@ -1,5 +1,10 @@
 # Extending OpenHMI controls
 
+For the initial reviewed registration boundary and Numeric Stepper reference,
+see the [versioned control-extension contract](control-extension-contract.md).
+It complements the canonical registration steps below; general custom plugins
+and persisted extension migrations remain work in progress.
+
 Use the [focused contributor workflow](contributor-workflow.md) for scoped briefs
 and reviews; this guide owns the technical control-extension steps.
 

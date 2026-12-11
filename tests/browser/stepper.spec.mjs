@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fulfillProjectRead } from './project-reply.mjs';
 
 test.use({ baseURL: 'http://127.0.0.1:8766', hasTouch: true });
 
@@ -59,7 +60,7 @@ test('numeric stepper previews bounded decimal edits and blocks stale entry', as
     await expect(control.locator('output')).toHaveText('Proposed value: 0.3');
     const data = await (await page.request.get('/api/tags')).json();
     data.samples.DoseHigh = { quality: 'stale', age_seconds: 4 };
-    await page.route('**/api/tags', route => route.fulfill({ json: data }));
+    await page.route('**/api/tags', route => fulfillProjectRead(route, { json: data }));
     await expect(control).toContainText('STALE DATA');
     await expect(write).toBeDisabled();
     await expect(control.getByRole('button', { name: 'Increase Dose updated', exact: true })).toBeDisabled();

@@ -1039,6 +1039,15 @@ not close hardware or operator acceptance gates.
     package baseline pass. #18's software gate is delivered; public Alpha 1,
     target-station/controller/endurance acceptance remain separate.
 
+95. Started the reviewed control-extension contract with Numeric Stepper as the
+    first registration. Its factory imports a public authoring boundary;
+    metadata declares contract/revision, saved kind, component, bindings, write
+    target and host services. Canonical Python schema/defaults and browser
+    metadata are checked together, including nondefault SQL reopen, UDT binding
+    expansion and runtime rendering. Existing protected editing services remain
+    host-owned. #19 remains open for persisted version requirements, explicit
+    migrations, missing saved-component handling and a second registration.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1046,8 +1055,10 @@ The offline candidate acceptance handoff is delivered. The pilot remains offline
 The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
 The scoped Python worker increment [#17](https://github.com/votecoffee/OpenHMI/issues/17) is delivered.
 Portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18) are delivered.
-Next define the versioned control-extension contract and conformance fixture
-under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
+The initial reviewed control-extension registration and conformance fixture are
+delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
+Next define persisted extension-version requirements and explicit migrations,
+then prove missing/incompatible saved components and a second registration.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

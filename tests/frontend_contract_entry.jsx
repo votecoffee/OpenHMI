@@ -1,4 +1,5 @@
 import { projectDownloadPath } from '../frontend/project-download.mjs';
+import { controlExtensionContract } from './control_extension_contract.jsx';
 import { packageExportRequest, packageImportRequest, isPackagePreview } from '../frontend/control-package-api.mjs';
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
 import { isWorkspaceLibrary, isWorkspaceResult, readWorkspaceLibrary, createWorkspaceProject, openWorkspaceProject, importWorkspaceProject } from '../frontend/workspace-api.mjs';
@@ -42,6 +43,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'control_extension') return controlExtensionContract(request);
   if (request.operation === 'control_packages') return {
     export:packageExportRequest(request.snapshot,'overview',['level']),
     import:packageImportRequest(request.snapshot,request.package,'overview'),
