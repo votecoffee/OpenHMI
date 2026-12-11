@@ -192,6 +192,11 @@ open in another tab while editing.
 5. In the runtime tab, **Toggle simulated motor** invokes a built-in Python action.
    The indicator changes in both tabs. Editor preview buttons do not execute actions.
 
+Use **Theme** for saved Standard, Dense or Touch presentation, text scale and a
+station brand. **Apply live** publishes it across project screens. Alarm, quality
+and security colors remain fixed; freeform positions and sizes stay unchanged.
+See [project presentation profiles](docs/project-themes.md).
+
 For an analog range, select scale endpoints and a normal band. The band supplies
 context and does not generate alarms. Alarm indicators require an explicit
 Boolean alarm tag and a priority. These legacy graphics remain indicators.
@@ -808,6 +813,13 @@ Optional `--handlers`/`--worker-handlers` include authored Python without execut
 or reformatting it; `extract-python` copies declared files into a new review folder
 with SHA-256 receipts. Installing/loading reviewed code stays an explicit local
 deployment step. Continuous live preview and an integrated Python IDE remain deferred.
+
+The initial [project presentation profiles](docs/project-themes.md) draw on Sergio's
+[project theme editor](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/theme-editor.md),
+reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: project-owned settings shared
+by designer/runtime with CSS-variable fallbacks. This implementation is independent;
+no external code/text copied. Editable status colors and browser-local mode are
+not adopted; OpenHMI retains its HPHMI status semantics.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

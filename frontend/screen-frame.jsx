@@ -2,11 +2,14 @@ import React, { createContext, useContext } from 'react';
 import { Live, Quality, ConnectionStatus, alarmMonitorProblem, alarmEvaluationPending, unavailableAlarmTriggers } from './live-quality.jsx';
 import { useLocalization, LanguageSelector, alarmMessage } from './localization.jsx';
 import { PrioritySymbol } from './alarm-controls.jsx';
+import { projectTheme } from './theme.mjs';
+import './theme.css';
 
 export const ScreenControls = createContext([]);
 
 export function ScreenFrame({ children, canvas, title, columns, puck, screen_id = 'overview' }) {
   const live = useContext(Live);
+  const theme = projectTheme(live.project?.theme);
   const { text, ui, language } = useLocalization();
   const plcConfigured = live.project?.connections?.some(connection => connection.enabled);
   const monitor = live.alarms;
@@ -22,9 +25,9 @@ export function ScreenFrame({ children, canvas, title, columns, puck, screen_id 
     : <a className="hmi-quality" href="/alarms">
       <span aria-hidden="true">×</span> {ui('alarmUnavailableTriggersCount', { count: unavailableCount })}
     </a>);
-  return <section className="hmi-screen">
+  return <section className="hmi-screen" data-hmi-density={theme.density} style={{ '--hmi-font-scale': theme.text_scale }}>
     <header className="station-header">
-      <div className="station-identity"><strong>OpenHMI</strong><span>{ui('localStation')}</span></div>
+      <div className="station-identity"><strong>{theme.station_name}</strong><span>{ui('localStation')}</span></div>
       <div className="station-title"><div className={`screen-alarm-banner ${headline ? 'has-alarm' : ''}`} aria-label="Screen alarm status">
         {headline ? <><PrioritySymbol priority={headline.priority} />
           <strong>{!puck?.isEditing && headline.occurrence_id

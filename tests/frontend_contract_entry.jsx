@@ -1,5 +1,6 @@
 import { projectDownloadPath } from '../frontend/project-download.mjs';
 import { sourcePreviewContract } from './source_preview_contract.jsx';
+import { themeContract } from './theme_contract.jsx';
 import { controlExtensionContract } from './control_extension_contract.jsx';
 import { packageExportRequest, packageImportRequest, isPackagePreview } from '../frontend/control-package-api.mjs';
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
@@ -45,6 +46,7 @@ import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
   if (request.operation === 'source_preview') return sourcePreviewContract(request);
+  if (request.operation === 'theme') return themeContract(request);
   if (request.operation === 'control_extension') return controlExtensionContract(request);
   if (request.operation === 'control_packages') return {
     export:packageExportRequest(request.snapshot,'overview',['level']),

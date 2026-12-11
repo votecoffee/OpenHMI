@@ -1,6 +1,6 @@
 .canvas-editor { padding: 8px; background: #ddd; color: #333; }
 .canvas-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 8px; }
-.canvas-toolbar label, .canvas-tools label { display: flex; gap: 3px; flex-direction: column; font-size: 12px; }
+.canvas-toolbar label, .canvas-tools label { display: flex; gap: 3px; flex-direction: column; font-size: calc(12px * var(--hmi-font-scale, 1)); }
 .canvas-toolbar label:has([type="checkbox"]) { flex-direction: row; align-items: center; }
 .canvas-toolbar input[type="number"] { width: 7ch; }
 .canvas-toolbar :is(input, select, button), .canvas-tools :is(input, select, button) {
@@ -29,7 +29,7 @@
 .canvas-object-body .hmi-image-control > .motion-travel,
 .canvas-object-body .hmi-image-control > .static-image-frame { flex: 1 1 auto; max-height: none; }
 .canvas-object .hmi-control { min-height: 0; padding: 4px; gap: 3px; border-bottom: 0; }
-.canvas-object .hmi-value { font-size: 19px; }
+.canvas-object .hmi-value { font-size: calc(19px * var(--hmi-font-scale, 1)); }
 .canvas-object .hmi-action { min-height: 32px; padding: 5px 8px; }
 .canvas-container { display: grid; gap: 4px; align-content: start; min-height: 100%; padding: 4px; background: #ddd; border: 1px solid #888; }
 .canvas-container-grid { grid-template-columns: repeat(var(--container-columns), minmax(0, 1fr)); }

@@ -1,0 +1,6 @@
+/* Presentation only: never override alarm/quality/security semantic colors. */
+.hmi-screen[data-hmi-density="dense"] .station-workspace .hmi-grid { gap: 6px; padding: 8px 6px; }
+.hmi-screen[data-hmi-density="dense"] .station-workspace .hmi-control { min-height: 64px; padding: 4px; gap: 4px; }
+.hmi-screen[data-hmi-density="touch"] .station-workspace .hmi-grid { gap: 16px; padding: 16px; }
+.hmi-screen[data-hmi-density="touch"] .station-workspace .hmi-control { min-height: 100px; padding: 12px; gap: 10px; }
+.hmi-screen[data-hmi-density="touch"] .station-workspace .hmi-action { min-height: 56px; }

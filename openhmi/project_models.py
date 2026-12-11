@@ -4,7 +4,8 @@ Control families share strict bases. Legacy imports from openhmi.projects and
 this module resolve to the same model objects.
 """
 from typing import Annotated, Literal
-from pydantic import Field, model_validator
+from pydantic import Field, model_validator, model_serializer
+from .theme_models import ThemeProfile
 from .runtime_models import MAX_PLC_CONNECTIONS, Connection, TagDefinition, HistorianSettings
 from .runtime_models import CommandDefinition, RecipeTransferDefinition
 from .identity_models import IdentityPublication
@@ -100,6 +101,7 @@ class FaceplateDefinition(StrictModel):
 
 
 class Project(StrictModel):
+    theme: ThemeProfile = Field(default_factory=ThemeProfile)
     identity_publication: IdentityPublication = Field(default_factory=IdentityPublication)
     schema_version: Literal[1] = 1
     title: str = Field(min_length=1, max_length=120)
@@ -118,6 +120,13 @@ class Project(StrictModel):
     default_language: str = "en"
     alarms: list[AlarmDefinition] = Field(default_factory=list, max_length=1000)
     alarm_history_limit: int = Field(default=1000, ge=50, le=10000)
+
+    @model_serializer(mode='wrap')
+    def serialize(self, handler):
+        data = handler(self)
+        if self.theme == ThemeProfile():
+            data.pop('theme', None)  # Preserve legacy source hashes/default wire shape.
+        return data
 
     @model_validator(mode="after")
     def unique_ids(self):

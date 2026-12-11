@@ -33,6 +33,7 @@ import { isAlarmSnapshot, alarmSnapshotPath } from './alarm-api.mjs';
 import { Localization, useUi } from './localization.jsx';
 import { IdentitySettings } from './identity-settings.jsx';
 import { ProjectSettings, getSettings } from './project-settings.jsx';
+import { ThemeSettings } from './theme-settings.jsx';
 import { AlarmConsole } from './alarm-console.jsx';
 import { RecipeWorkspace } from './recipes.jsx';
 import { SecurityContext, SecurityBar, SecurityAdmin, allowed, canInspect } from './security.jsx';
@@ -222,10 +223,11 @@ function Builder({ initial, catalog }) {
     <p role="status" aria-label="Draft status" className="save-status">{message}</p>
     <div className="operations-actions"><button disabled={!canEdit} onClick={() => { clearTimeout(timer.current); blocked.current = true; cache(); setRecovery(recoveryCandidate()); }}>Review local recovery / merge</button><button onClick={() => exportCandidate(recoveryCandidate())}>Export local recovery JSON</button></div>
     {template && <label className="builder-guide">Faceplate preview UDT<select value={previewRoot} onChange={event => setPreviewRoot(event.target.value)}><option value="">Choose live UDT instance</option>{settings.tags.filter(tag => tag.type === 'struct' && (!template.udt_type || template.udt_type === tag.udt_type)).map(tag => <option key={tag.name}>{tag.name}</option>)}</select></label>}
-    <nav className="project-tabs" aria-label="Project tools">{[['screen', 'Screen'], ['screens', 'Screens'], ['connections', 'Connections'], ['tags', 'Tags'], ['faceplates', 'Faceplates'], ['history', 'History'], ['commands', 'Commands'], ['recipe_transfers', 'PLC recipes'], ['languages', 'Languages'], ['alarms', 'Alarm setup'], ['identity', 'PLC login']].map(([key, label]) =>
+    <nav className="project-tabs" aria-label="Project tools">{[['screen', 'Screen'], ['screens', 'Screens'], ['connections', 'Connections'], ['tags', 'Tags'], ['faceplates', 'Faceplates'], ['history', 'History'], ['commands', 'Commands'], ['recipe_transfers', 'PLC recipes'], ['languages', 'Languages'], ['theme', 'Theme'], ['alarms', 'Alarm setup'], ['identity', 'PLC login']].map(([key, label]) =>
       <button key={key} aria-pressed={tab === key} onClick={() => { clearTimeout(timer.current); save(latest.current); setSettings(metadata.current); setTab(key); }}>{label}</button>)}<a href="/recipe-editor">Recipes</a></nav>
     {tab === 'identity' && <IdentitySettings settings={settings} onChange={settingsChanged} catalog={dynamicCatalog} />}
     {['languages', 'alarms'].includes(tab) && <ProjectSettings tab={tab} settings={settings} controls={previewControls} title={previewProject.title} catalog={dynamicCatalog} onChange={settingsChanged} />}
+    {tab === 'theme' && <ThemeSettings settings={settings} onChange={settingsChanged} />}
     {tab === 'recipe_transfers' && <RecipeTransferSettings settings={settings} onChange={settingsChanged} />}
     {['screens', 'connections', 'tags', 'faceplates', 'history', 'commands'].includes(tab) && <EngineeringSettings key={tab} tab={tab} settings={settings} onChange={settingsChanged} editScope={editScope} catalog={dynamicCatalog} projectInstance={initial.project_instance} />}
     <div hidden={tab !== 'screen'}>
