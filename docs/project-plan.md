@@ -1065,6 +1065,14 @@ not close hardware or operator acceptance gates.
     The #19 reviewed-registry foundation is delivered; installation/discovery and
     future numbered-revision migrations remain separate.
 
+98. Started #20 with deterministic read-only draft export and offline source
+    validation. Versioned JSON preserves canonical IDs/configuration and base
+    identity/revision; referenced images retain names, hashes and relative paths.
+    Shared binding rules run against declared group/action names without runtime
+    startup, script execution or network access. Repeated export is byte-stable;
+    existing outputs/Python are not overwritten. Source staging, conflict/preview
+    handling, secret references and Git fixtures remain open.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1075,6 +1083,9 @@ Portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/
 The reviewed control-extension registry, two references and conformance fixture
 are delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
 Future registrations must use these contracts and retain strict saved schemas.
+The initial [configuration source CLI](project-source.md) is delivered under
+[#20](https://github.com/votecoffee/OpenHMI/issues/20); next define revision-checked
+draft reconciliation and keep Apply/authorization/audit ownership unchanged.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

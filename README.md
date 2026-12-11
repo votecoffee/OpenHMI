@@ -786,6 +786,13 @@ changing configured values. Unsupported requirements fail save/import, and the
 runtime shows a local unavailable warning if incompatible data reaches it.
 General plugin support remains planned.
 
+The initial
+[offline source export/validation CLI](docs/project-source.md) draws on Sergio's
+[open-project authoring plan](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/planning/agent-authoring.md):
+stable IDs, deterministic text and relative assets, with runtime/history authority
+kept in SQLite. This Python implementation is independent; no external code or
+text was copied. Source reconciliation and Git conflict workflows remain planned.
+
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent
 of editor controls and preserve active tag state during screen updates.
