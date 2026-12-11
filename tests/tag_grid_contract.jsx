@@ -1,14 +1,18 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { TagGrid, TagGridFields } from '../frontend/tag-grid.jsx';
+import { TagGrid, TagGridFields, GridSearchField } from '../frontend/tag-grid.jsx';
 import { Live } from '../frontend/live-quality.jsx';
 import { Localization } from '../frontend/localization.jsx';
 import { toEditor, toProject } from '../frontend/model.mjs';
 import { resolveFaceplateControl } from '../frontend/faceplate-model.mjs';
 import { GridColumnFields } from '../frontend/grid-column-fields.jsx';
 import { gridColumns } from '../frontend/grid-columns.mjs';
+import { filterGridRows } from '../frontend/grid-search.mjs';
 
 export function tagGridContract(request) {
+  let searchEdited;
+  const field = GridSearchField({ value: false, onChange: next => { searchEdited = next; } });
+  field.props.children.find(child => child?.type === 'input').props.onChange({ target: { checked: true } });
   let rows = request.control.rows, edited = false;
   function walk(node) {
     if (!node || typeof node !== 'object') return;
@@ -28,7 +32,9 @@ export function tagGridContract(request) {
   if (request.editColumns) for (const action of ['show', 'move']) columnWalk(GridColumnFields({ value: columns, onChange: next => { columns = next; } }), action);
   const render = (control, live) => renderToStaticMarkup(<Localization project={request.project}>
     <Live.Provider value={live}><TagGrid {...control} /></Live.Provider></Localization>);
-  return { edited: rows, columns, normalizedColumns: (request.columnCases ?? []).map(gridColumns), project: toProject(toEditor(request.project)),
+  return { edited: rows, columns, searchEdited, filtered: (request.searches ?? []).map(query => filterGridRows(request.control.rows, query,
+    row => request.labels?.[row.id] ?? row.label).map(row => row.id)),
+    normalizedColumns: (request.columnCases ?? []).map(gridColumns), project: toProject(toEditor(request.project)),
     resolved: resolveFaceplateControl({ ...request.control, rows: [{ ...request.control.rows[0], tag: '$.Value' }] }, { id: 'instance', root_tag: 'Machine' }),
     html: request.lives.map(live => render(request.control, live)),
     paged: render({ ...request.control, page_size: 1 }, request.lives[0]) };

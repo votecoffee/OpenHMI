@@ -1319,6 +1319,17 @@ not close hardware or operator acceptance gates.
      108-entry evidence archive/specs/inputs; README links updated. Next offline
      target-station review when available; #15 stays open, no PLC or soak acceptance.
 
+127. Added #23's optional local grid search over configured/translated row names
+     and logical tags, with match counts, no-match feedback and first-page reset.
+     All tags retain screen demand; values/quality never change match membership.
+     False/default settings preserve legacy hashes; true survives actual palette,
+     SQL/source and UDT contracts. Browser checks cover stale quality, Unicode,
+     paging/tab return and live row/enable changes without writes or draft saves.
+     Corrected baseline model compatibility gaps: ThemeProfile legacy export and
+     missing grid/workflow family test coverage. 36 focused tests, two browser
+     workflows plus the extended grid case and asset/repo checks pass. Source
+     feature only; Alpha 2 assets unchanged. Pilot stays offline, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

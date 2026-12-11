@@ -14,7 +14,7 @@ test('canvas tabs preserve identity, use manual keyboard activation and unmount 
   try {
     await save({ title: 'Tab fixture', tags: [{ name: 'Dose', type: 'number', initial: 12.5, writable: true }, { name: 'Code', type: 'string', initial: '0012' }],
       controls: [{ kind: 'stepper', id: 'dose', label: 'Dose', tag: 'Dose', step: 0.1 },
-        { kind: 'tag_grid', id: 'grid', label: 'Tag table', page_size: 1, rows: [{ id: 'code', label: 'Code', tag: 'Code', value_type: 'string' }, { id: 'dose', label: 'Dose', tag: 'Dose', value_type: 'number' }] },
+        { kind: 'tag_grid', id: 'grid', label: 'Tag table', page_size: 1, search_enabled: true, rows: [{ id: 'code', label: 'Code', tag: 'Code', value_type: 'string' }, { id: 'dose', label: 'Dose', tag: 'Dose', value_type: 'number' }] },
         { kind: 'trend', id: 'trend', label: 'History', tags: ['Dose'] }],
       layout: { width: 1024, height: 640, boxes: { dose: { x: 10, y: 10, width: 250, height: 200 }, grid: { x: 280, y: 10, width: 260, height: 220 }, trend: { x: 10, y: 250, width: 480, height: 300 } },
         containers: { tabs: { x: 10, y: 10, width: 650, height: 600, mode: 'tabs', members: ['dose', 'grid', 'trend'], panels: [
@@ -74,6 +74,12 @@ test('canvas tabs preserve identity, use manual keyboard activation and unmount 
     await expect(page.getByRole('button', { name: 'Write value', exact: true })).toBeDisabled();
     await history.tap();
     await expect(page.locator('.tag-grid-value')).toHaveText('12.5');
+    await page.getByRole('searchbox', { name: 'Search rows', exact: true }).fill('Code');
+    await expect(page.locator('.tag-grid-value')).toHaveText('0012');
+    await edit.tap();
+    await history.tap();
+    await expect(page.getByRole('searchbox', { name: 'Search rows', exact: true })).toHaveValue('');
+    await expect(page.locator('.tag-grid-value')).toHaveText('0012');
     const changed = (await (await page.request.get('/api/project')).json()).draft;
     changed.controls.find(control => control.id === 'grid').page_size = 2;
     await save(changed);

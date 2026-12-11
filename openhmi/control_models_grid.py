@@ -26,11 +26,14 @@ class TagGridControl(ControlBase):
     kind: Literal['tag_grid']
     page_size: int = Field(default=10, ge=1, le=50)
     rows: list[TagGridRow] = Field(min_length=1, max_length=200)
+    search_enabled: bool = False
     columns: list[TagGridColumn] = Field(default_factory=default_columns, min_length=3, max_length=5)
 
     @model_serializer(mode='wrap')
     def serialize(self, handler):
         data = handler(self)
+        if not self.search_enabled:
+            data.pop('search_enabled', None)  # Preserve pre-search project/source hashes.
         if self.columns == default_columns():
             data.pop('columns', None)  # Preserve existing grid source hashes.
         return data

@@ -222,6 +222,9 @@ current highlight. It issues no commands and does not infer completion. See
 and Tag columns, per-row formatting and mandatory quality. A bad tag leaves
 healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
+Current source also offers **Allow row search** for local name/tag filtering,
+with match counts and unchanged acquisition/quality. Search is off by default;
+the published Alpha 2 binaries predate this addition.
 
 In freeform layout, **Pack into tabs** groups selected controls into named panels.
 Hidden widgets unmount; unsent edits reset, while a grid's page survives panel

@@ -32,10 +32,24 @@ buttons remain inert. Review dense canvas fit and display dimensions normally.
 Row labels/units use localization keys `control.<id>.row.<row-id>.label` and `.unit`.
 Headers use `control.<id>.column.<column-key>`, listed in the Languages tool.
 Configuration/source serialization and faceplate expansion preserve row IDs/types.
+In current source, enable **Allow row search** to show an operator search box.
+It matches configured or translated row names and logical tag names, ignoring case
+and normalizing full-width characters. Live values and quality do not affect which
+rows match. A query starts on the first matching page; **Clear search** returns to
+the first unfiltered page. A match count and **No matching rows** distinguish a
+filter from missing data. Quality badges remain attached to each displayed row.
+All configured tags still acquire, including filtered-out rows; search adds no
+backend query or subscription. Search is presentation-only and resets when the
+grid unmounts, its row identities/order change or search is disabled. An empty
+search retains the existing tab page behavior. The static source preview remains
+inert. Search is off by default and is not included in the Alpha 2 binaries.
+
 Default columns are omitted from canonical data to preserve existing grid source
 hashes. Nondefault columns require a current runtime; older strict readers reject
 the new field rather than dropping it. Unknown, duplicate, missing-core or invalid
 saved columns reject; malformed renderer input falls back to the three core columns.
+Likewise, default/false `search_enabled` is omitted for legacy hashes; true requires
+a current runtime and survives designer, SQL/source and faceplate round trips.
 
 General JSON/SQL datasets, arbitrary column types, sorting, exports and editable
 tables remain separate features. This control does not expose HMI internal tables

@@ -1,24 +1,36 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Live, Quality, tagValue } from './live-quality.jsx';
 import { useLocalization } from './localization.jsx';
 import { formatNumeric } from './control-common.jsx';
 import { useGridPage } from './grid-page-state.jsx';
 import { gridColumns, gridColumnNames } from './grid-columns.mjs';
+import { filterGridRows } from './grid-search.mjs';
 import './tag-grid.css';
 
-export function TagGrid({ id, label, rows = [], page_size = 10, columns: configuredColumns }) {
+export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled = false, columns: configuredColumns }) {
   const live = useContext(Live), { text, ui, language } = useLocalization();
   const size = Number.isInteger(page_size) && page_size >= 1 && page_size <= 50 ? page_size : 10;
-  const [selected, setPage] = useGridPage(id, JSON.stringify([size, rows.map(row => row.id)]));
-  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const membership = JSON.stringify([id, search_enabled, rows.map(row => row.id)]);
+  const [search, setSearch] = useState({ membership, query: '' });
+  useEffect(() => setSearch(previous => previous.membership === membership ? previous : { membership, query: '' }), [membership]);
+  const query = search_enabled && search.membership === membership ? search.query : '';
+  const matches = filterGridRows(rows, query, row => text(`control.${id}.row.${row.id}.label`, row.label));
+  const [selected, setPage] = useGridPage(id, JSON.stringify(query ? [size, rows.map(row => row.id), query] : [size, rows.map(row => row.id)]));
+  const pages = Math.max(1, Math.ceil(matches.length / size));
   const page = Math.min(selected, pages - 1);
   const columns = gridColumns(configuredColumns), unitColumn = columns.some(column => column.key === 'unit');
   const heading = column => text(`control.${id}.column.${column.key}`, column.label === gridColumnNames[column.key]
     ? ui({ name: 'gridName', value: 'gridValue', quality: 'gridQuality', unit: 'gridUnits', tag: 'gridTag' }[column.key]) : column.label);
   return <article className="hmi-control hmi-tag-grid" data-control="tag_grid">
+    {search_enabled && <div className="tag-grid-search">
+      <label>{ui('gridSearch')}<input type="search" value={query} maxLength={200}
+        onChange={event => { setPage(0); setSearch({ membership, query: event.target.value }); }} /></label>
+      <button type="button" disabled={!query} onClick={() => { setPage(0); setSearch({ membership, query: '' }); }}>{ui('gridClearSearch')}</button>
+      <span role="status">{ui('gridMatches', { count: matches.length, total: rows.length })}</span>
+    </div>}
     <div className="tag-grid-scroll"><table><caption className="hmi-label">{text(`control.${id}.label`, label)}</caption>
       <thead><tr>{columns.map(column => <th key={column.key} scope="col">{heading(column)}</th>)}</tr></thead>
-      <tbody>{rows.slice(page * size, (page + 1) * size).map(row => {
+      <tbody>{matches.length === 0 && <tr><td colSpan={columns.length}>{ui('gridNoMatches')}</td></tr>}{matches.slice(page * size, (page + 1) * size).map(row => {
         const sample = tagValue(live, row.tag, row.value_type);
         const clipped = sample.valid && row.value_type === 'string' && sample.value.length > 2000;
         const value = !sample.valid ? '—' : row.value_type === 'number' ? formatNumeric(sample.value, row.decimals, language.code)
@@ -50,4 +62,8 @@ export function TagGridFields({ value = [], onChange, catalog }) {
     { id: 'row_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join(''), label: 'New row', tag: tags[0].name, value_type: tags[0].type, decimals: 1, unit: '' }])}>Add row</button>
     <p>Read-only tag values. All configured rows share the screen subscription, including rows on other pages.</p>
   </fieldset>;
+}
+
+export function GridSearchField({ value = false, onChange }) {
+  return <label><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} />Allow row search</label>;
 }

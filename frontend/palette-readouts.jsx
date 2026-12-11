@@ -1,5 +1,5 @@
 import React from 'react';
-import { TagGrid, TagGridFields } from './tag-grid.jsx';
+import { TagGrid, TagGridFields, GridSearchField } from './tag-grid.jsx';
 import { GridColumnFields } from './grid-column-fields.jsx';
 import { createLedDisplay } from './extensions/led-display.jsx';
 import { PlcConnectionStatus } from './live-quality.jsx';
@@ -14,9 +14,10 @@ export function createReadoutsPalette(catalog, fields) {
   } = fields;
   return {
     TagGrid: { label: 'Tag data grid', fields: { label: labelField, page_size: { type: 'number', label: 'Rows per page', min: 1, max: 50 },
+      search_enabled: { type: 'custom', render: ({ value, onChange }) => <GridSearchField value={value} onChange={onChange} /> },
       columns: { type: 'custom', render: ({ value, onChange }) => <GridColumnFields value={value} onChange={onChange} /> },
       rows: { type: 'custom', render: ({ value, onChange }) => <TagGridFields value={value} onChange={onChange} catalog={catalog} /> },
-    }, defaultProps: { label: 'Tag data', page_size: 10, rows: [{ id: 'value', label: 'Value', tag: catalog.tags.find(tag => tag.type === 'number')?.name || 'TankLevel', value_type: 'number', decimals: 1, unit: '' }] }, render: TagGrid },
+    }, defaultProps: { label: 'Tag data', page_size: 10, search_enabled: false, rows: [{ id: 'value', label: 'Value', tag: catalog.tags.find(tag => tag.type === 'number')?.name || 'TankLevel', value_type: 'number', decimals: 1, unit: '' }] }, render: TagGrid },
     StaticLabel: { label: 'Static label', fields: {
       label: labelField, font_size: { type: 'number', label: 'Font size (px)', min: 8, max: 72 },
       alignment: { type: 'select', label: 'Text alignment', options: [

@@ -24,6 +24,26 @@ TAGS = [dict(name='Value', type='number', initial=12.5), dict(name='Ready', type
 class TagGridTests(unittest.TestCase):
     fixture = fixtures.SourceReconciliationTests.fixture
 
+    def test_search_contract_unicode_and_legacy_hash(self):
+        legacy = TagGridControl.model_validate(CONTROL)
+        self.assertNotIn('search_enabled', legacy.model_dump())
+        self.assertEqual(legacy.model_dump(), TagGridControl.model_validate({**CONTROL, 'search_enabled': False}).model_dump())
+        configured = TagGridControl.model_validate({**CONTROL, 'search_enabled': True})
+        project = Project(title='Search', controls=[configured], tags=TAGS)
+        result = frontend('tag_grid', control=configured.model_dump(), project=project.model_dump(),
+            lives=[dict(connected=True, values={'Value': 12.5, 'Ready': False, 'Code': '0012'})],
+            catalog=dict(tags=[dict(name=item['name'], type=item['type']) for item in TAGS]),
+            searches=['pressure', '压力', 'ＶＡＬＵＥ', '  rEaDy  ', '12.5', 'missing', '   '], labels={'value': '压力'})
+        self.assertEqual(result['filtered'], [['value'], ['value'], ['value'], ['ready'], [], [], ['value', 'ready', 'code']])
+        self.assertIs(result['searchEdited'], True)
+        self.assertEqual(Project.model_validate(result['project']).controls[0], configured)
+        self.assertIn('Search rows', result['html'][0])
+        self.assertTrue(result['resolved']['search_enabled'])
+        self.assertEqual(referenced_tags(configured.model_dump()), referenced_tags(legacy.model_dump()))
+        for bad in ('true', 1, None):
+            with self.subTest(value=bad), self.assertRaises(ValidationError):
+                TagGridControl.model_validate({**CONTROL, 'search_enabled': bad})
+
     def test_column_contract_callbacks_fallback_and_legacy_hash(self):
         control = TagGridControl.model_validate(CONTROL)
         self.assertNotIn('columns', control.model_dump())
@@ -74,7 +94,7 @@ class TagGridTests(unittest.TestCase):
     def test_sql_http_binding_source_and_readonly_boundary(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         app, client, _, _, _, _ = self.fixture(root)
-        configured = {**CONTROL, 'columns': [dict(key=key, label=label) for key, label in
+        configured = {**CONTROL, 'search_enabled': True, 'columns': [dict(key=key, label=label) for key, label in
             [('value', 'Reading'), ('name', 'Name'), ('quality', '状态'), ('unit', 'Units'), ('tag', 'Tag')]]}
         project = dict(title='Grid', controls=[configured], tags=TAGS)
         before = app.state.store.snapshot()
