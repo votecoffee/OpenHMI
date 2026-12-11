@@ -681,6 +681,17 @@ do not establish frozen/hardware acceptance for this extension.
 
 ### Packaged computation-worker boundary
 
+The combined snapshot/command candidate from `9c21dc4` additionally passes four
+actual frozen cases: folder/standalone execution and each format as a managed
+launcher. Each passes self-check/preflight, typed cached UDT/unknown-tag input,
+inert JSON, parent command submission, callback crash and explicit recovery.
+Both managed retries preserve the original command as uncertain without another
+sequence/write, hold acquisition and suppress Python initialization. Workers exit
+after parent loss; all jobs end empty. ZIP/file identity, standalone notices and
+the existing package baseline pass. See the
+[combined record](python-workers.md#combined-snapshots-and-commands); this is
+build-PC offline software evidence, distinct from the earlier candidate below.
+
 The [recorded worker candidate](python-workers.md#windows-candidate-qualification)
 passes actual frozen ZIP/standalone crash, explicit recovery, authenticated context,
 no replay and empty-job shutdown checks. Managed installation additionally proves

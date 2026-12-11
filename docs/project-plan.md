@@ -38,14 +38,14 @@ Milestone numbers are sequence labels, not promised release dates.
 
 The contributor/review workflow is delivered; the remaining items are planned,
 not new acceptance conditions for the published alpha. GitHub issues hold the
-detailed scope and exit criteria. Next deliver Python worker isolation, then
+detailed scope and exit criteria. Python worker isolation is delivered; next are
 portable controls and faceplates. Complete the shared contracts before the later
 extensions; deliver new controls individually rather than as one palette rewrite.
 
 | Order | Planned increment | Exit gate | Tracking |
 | --- | --- | --- | --- |
 | 1 (delivered) | Focused contributor skills and acceptance-based review | [Workflow and repository skills](contributor-workflow.md) cover authoring contracts, evidence, compatibility and both Windows release formats; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
-| 2 (source command bridge delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore, Diagnostics recovery, declared cached tag inputs and explicit command proposals through the existing parent command service. The combined snapshot/command extension still needs frozen qualification. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
+| 2 (delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore, Diagnostics recovery, declared cached tag inputs and parent-owned command proposals. The recorded Windows ZIP/standalone and both managed-launch cases pass combined qualification. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
 | 3 | Portable control/group/UDT faceplate packages | Validated draft-only import remaps instance references and dependencies; rejected imports change nothing. No credentials, execution, Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
@@ -1008,14 +1008,23 @@ not close hardware or operator acceptance gates.
     write replay across restart. Raw tag writes are not introduced. Combined
     frozen snapshot/command qualification remains in #17; no PLC access or soak.
 
+92. Qualified combined worker snapshots and command proposals on one clean-source
+    Windows candidate: folder/standalone launch and both managed-launch formats.
+    Typed local UDT inputs, unknown quality, inert JSON, one parent-owned command,
+    callback crash/recovery and no replay pass with unchanged startup deadlines.
+    Managed retries preserve the command as uncertain, hold acquisition and omit
+    Python; workers exit after parent loss. Every owned job empties. Checks are
+    bound to exact source/ZIP/EXE identities, with independent standalone notices.
+    #17's scoped software gate is delivered. Public Alpha 1, target-station/domain,
+    controller and endurance acceptance remain separate; no PLC access or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
 The offline candidate acceptance handoff is delivered. The pilot remains offline.
 The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
-Next qualify the combined snapshot/command extension in Windows packages under
-[#17](https://github.com/votecoffee/OpenHMI/issues/17),
-then portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18).
+The scoped Python worker increment [#17](https://github.com/votecoffee/OpenHMI/issues/17) is delivered.
+Next implement portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18).
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

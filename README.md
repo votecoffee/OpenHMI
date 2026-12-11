@@ -658,8 +658,8 @@ module reload are planned. Screen-only changes already apply without a restart.
 If a saved screen uses a custom action, start with that handler module again.
 
 The [supervised computation-worker foundation](docs/python-workers.md) is now
-available to source contributors for named JSON functions, with deadlines,
-cancellation, bounded restarts and fault reporting. The source launcher accepts
+available for explicitly selected trusted JSON functions, with deadlines,
+cancellation, bounded restarts and fault reporting. Current-source and qualified Windows launchers accept
 `--worker-handlers PATH --worker-timeout 5`, and source code can opt in through
 `create_app(worker_handlers=...)`, to expose worker actions in the designer,
 with parent-side permissions/audit and stale-result checks. Existing `--handlers`
@@ -676,6 +676,7 @@ Worker backups use format version 2 and restore Python for review without
 executing it. Project switches retire the worker; recovery launches suppress
 startup Python. Windows ZIP/standalone worker qualification now passes on the
 [recorded offline candidate](docs/python-workers.md#windows-candidate-qualification).
+That record now includes snapshots, command proposals and both managed-launch formats.
 The downloadable Alpha 1 predates workers; use a current source build for this feature.
 Diagnostics now shows worker status and offers an audited restart to project
 editors. Recovery checks source identity, budget and project context; it never

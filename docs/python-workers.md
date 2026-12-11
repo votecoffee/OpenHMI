@@ -4,9 +4,8 @@ The first increments of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
 provide a source-level process host for trusted named JSON functions and opt-in
 HMI action/lifecycle integration, source-launcher configuration and versioned
 project-library backups, protected Diagnostics recovery and declared read-only tag
-snapshots and explicit command proposals. Packaged computation qualification
-passes on the recorded earlier candidate; the snapshot/command extensions have
-source-level proof and still need their own frozen qualification.
+snapshots and explicit command proposals. Windows ZIP/standalone and managed
+watchdog qualification now pass together on the recorded extended candidate.
 Existing `--handlers` modules still use `register(app)` inside the HMI process;
 they are not automatically isolated by this change.
 
@@ -76,8 +75,8 @@ After the documented source installation, from the repository root:
 The [example](../examples/worker_calculations.py) calculates a value from supplied
 JSON. It creates no HMI project or PLC connection. Put host startup behind
 `if __name__ == '__main__':` in standalone programs, as the example does, because
-Windows uses spawn rather than fork. Frozen computation qualification is recorded
-below; that candidate predates the new tag-snapshot extension.
+Windows uses spawn rather than fork. See the build-specific Windows qualification
+records below for the frozen computation and extended snapshot/command boundaries.
 
 This is failure containment for trusted Python, not an OS security sandbox or a
 CPU/memory quota. Code still runs with the user's OS permissions, may import
@@ -131,8 +130,8 @@ changing declarations requires reviewed runtime relaunch.
 Source HTTP/SQL/spawn tests cover cached local scalar/UDT inputs, injected quality
 faults, permission denial, oversized input, concurrent Apply and changed-catalog
 recovery. Actual browser validators accept valid descriptors and reject malformed
-declarations. No new frozen build, controller or target-station proof is implied
-by these snapshot tests; the recorded Windows candidate below is unchanged.
+declarations. Those tests alone do not establish native or controller acceptance;
+frozen results are recorded separately below.
 
 ## Explicit command proposals
 
@@ -188,7 +187,8 @@ Current source tests use real spawned workers, SQL, HTTP and local command UDTs,
 with injected write/quality failures. They cover unchanged plain-JSON behavior,
 declaration checks, permissions, permit/freshness, Apply/logout/enabled-state
 changes, journal failure and uncertain restart behavior. These are offline
-software checks, not controller, frozen-command or target-station acceptance.
+software checks, not controller or target-station acceptance. Frozen command
+checks are recorded separately below.
 There is no raw tag-write interface, interactive worker RPC, batch of commands,
 replacement PLC client or transfer of HMI service objects to the child.
 New builds advertise `python-worker-snapshots-v1` and `python-worker-commands-v1`
@@ -338,6 +338,55 @@ to work around missing Python action bindings.
 
 ## Windows candidate qualification
 
+### Combined snapshots and commands
+
+On 2026-12-10 the clean-source Windows x64 / CPython 3.14.3 candidate from
+`9c21dc4e3a8841a04754ab44d7a980c3f180eb54` passed all four bounded native cases:
+
+| Launch | Full HTTP readiness | Owned processes after exit |
+| --- | --- | --- |
+| Folder EXE | 2.142 s | 0 |
+| Standalone EXE | 3.652 s | 0 |
+| Folder manager + installed runtime | 3.635 s | 0 |
+| Standalone manager + installed runtime | 4.251 s | 0 |
+
+These are single build-PC observations, including HMI startup, not worker-only
+timings or target-station performance guarantees. The worker's unchanged
+five-second startup deadline passed in every case. Self-check/preflight also
+passed before each case without changing the prepared fixture database.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| ZIP | `2e4490b9bef9765349ec78be3a29a2c3858f1c8be066e0c51c59a60470c9d4bd` |
+| Standalone EXE | `95e360b3f4cbb4d0d24701a8cd2b4c8b7646876f282c8e78c9dea28ed416351f` |
+
+The manifest/archive agree on all 482 payload files. The standalone container
+independently matches nine embedded notice/help files. Each actual frozen worker
+returns authenticated, declared cached scalar/UDT inputs with zero, false and
+multilingual text intact, and unknown-tag bad quality/null value. Write-shaped
+ordinary JSON remains inert. One explicit proposal goes through the parent
+command service and produces one durable transaction, operation ID and request
+sequence. A callback crash leaves the HMI usable; explicit worker recovery
+preserves that command without replaying the callback or request.
+
+Both managed cases additionally end only the image-verified owned runtime and
+observe the worker exiting on parent-socket loss. One watchdog retry holds
+acquisition, omits both Python startup modules, retains the original command as
+uncertain and does not resend it. SQL identity/sequence stay unchanged; the local
+request tag resets to its initial value rather than being rewritten. All cases
+stop normally with exit zero and empty Windows jobs. These fixtures have no PLC
+connections; local command writes are not vendor-controller proof.
+The existing folder-package security/persistence/backup/restore baseline also
+passes on this same candidate.
+
+Use the build/reproduction commands below, adding `--extensions` to each verifier
+invocation. Repeat both executable formats with `--managed`, using new work
+folders each time. The published Alpha 1 is unchanged; this candidate is a
+software qualification record, not a replacement public release or clean-station,
+domain-account, controller or endurance acceptance.
+
+### Earlier computation-only candidate
+
 On 2026-12-10, the clean Windows x64 / CPython 3.14.3 candidate from
 `d404f22ac855d1d8b8c003d8c6008bb0252d4aa1` passed bounded local checks:
 
@@ -382,9 +431,11 @@ clean-station, Windows/domain, controller or endurance acceptance.
 
 ## Remaining integration
 
-Keep #17 open for frozen qualification of declared snapshots and explicit command
-proposals together. Workers cannot request live reads or raw HMI tag writes.
-Frozen computation qualification above applies only to its recorded earlier build.
+The scoped worker-host and snapshot/command qualification in #17 is delivered.
+Next is portable control/group/faceplate packaging under #18. Workers still cannot
+request live reads or raw HMI tag writes; any future capability needs its own
+authorization contract and qualification. Frozen results apply only to their
+recorded builds.
 The compatibility policy remains explicit opt-in: `register(app)` is in-process;
 `register_worker(registry)` receives only JSON/context in the child. There is no
 automatic migration or hot reload. Any further tag/command API must keep writes
