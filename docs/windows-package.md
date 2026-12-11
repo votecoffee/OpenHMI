@@ -154,6 +154,12 @@ npm.cmd run build
 
 The output directory must not already exist; the builder never replaces an old
 package. Build work remains in a unique `.local/windows-build-*` directory.
+Use `--work <new-folder>` to retain build files elsewhere and `--standalone` to
+also produce the single-file EXE and its SHA-256 receipt. Both formats use the
+same analysis and dependency set; the standalone EXE embeds the package notices.
+Worker-capable candidate builds advertise `python-workers-v1` in their manifest.
+Run `scripts/verify-packaged-worker.py --help` for the bounded offline worker
+qualification drill; enabling a build capability alone is not runtime evidence.
 Run the packaged-process drill against the extracted folder:
 
 ```powershell

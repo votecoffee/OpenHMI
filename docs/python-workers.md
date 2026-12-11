@@ -100,9 +100,9 @@ applies only to the startup project. Switching retires its process and clears th
 selection; returning to the original project does not reload Python. A failed
 switch preserves the original worker. `--hold-connections` recovery suppresses
 both legacy and worker modules for the whole recovery session, including later
-project switches. Apply does not start a suppressed worker. Frozen launchers
-currently reject worker opt-in before opening project data; packaged worker
-support is not qualified yet.
+project switches. Apply does not start a suppressed worker. Candidate frozen
+launchers now accept worker opt-in for packaged qualification. The published
+alpha predates this capability; packaged worker support is not qualified yet.
 
 An imported project's `.hold` file is different from recovery mode: it holds
 PLC acquisition until Apply. After reviewing the saved Python, an explicit

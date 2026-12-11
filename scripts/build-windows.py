@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='New output directory; existing paths are never replaced')
     parser.add_argument('--work', type=Path, help='New build-work folder; use owned scratch storage')
+    parser.add_argument('--standalone', action='store_true', help='Also build a single-file EXE from the same Analysis/PYZ')
     args = parser.parse_args()
     if sys.platform != 'win32' or platform.machine().upper() not in ('AMD64', 'X86_64'):
         parser.error('This preview build requires Windows x64')
@@ -86,6 +87,7 @@ def main():
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip())
     manifest = {'format': 'OpenHMI-windows-preview', 'version': metadata.version('openhmi'),
+                'capabilities': ['python-workers-v1'],
                 'source_commit': commit, 'source_dirty': dirty, 'python': platform.python_version(),
                 'platform': platform.platform(), 'dependencies': inventory,
                 'files': {path.relative_to(bundle).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -98,6 +100,15 @@ def main():
                 zipped.write(path, path.relative_to(output))
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix('.zip.sha256').write_bytes(f'{digest}  {archive.name}\n'.encode('ascii'))
+    if args.standalone:
+        from windows_standalone_spec import standalone_spec
+        name = f'OpenHMI-{metadata.version("openhmi")}-windows-x64'
+        spec = work / 'OpenHMI-standalone.spec'
+        spec.write_text(standalone_spec((work / 'OpenHMI.spec').read_text(encoding='utf-8'), bundle, name), encoding='utf-8')
+        run(sys.executable, '-m', 'PyInstaller', '--distpath', output, '--workpath', work / 'work', spec)
+        executable = output / (name + '.exe')
+        executable.with_suffix('.exe.sha256').write_text(
+            f'{hashlib.sha256(executable.read_bytes()).hexdigest()}  {executable.name}\n', encoding='ascii')
     print(f'Built {archive}\nSHA256 {digest}\nBuild work retained in {work}')
 
 

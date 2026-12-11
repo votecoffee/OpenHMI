@@ -237,15 +237,16 @@ class WorkerWorkspaceTests(unittest.TestCase):
             if not held:
                 self.assertEqual(captured[0].worker_timeout, 0.75)
 
-    def test_invalid_timeout_or_frozen_opt_in_rejects_before_data_creation(self):
+    def test_invalid_timeout_and_frozen_self_check_do_not_create_project_data(self):
         project = self.root / 'Absent' / 'Project.sqlite3'
         for value in ('0', '301', 'nan', 'inf'):
             with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as caught:
                 launcher.main(['--project', str(project), '--worker-timeout', value])
             self.assertEqual(caught.exception.code, 2)
             self.assertFalse(project.parent.exists())
-        with patch('sys.frozen', True, create=True), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
-            launcher.main(['--project', str(project), '--worker-handlers', str(self.worker)])
+        from contextlib import redirect_stdout
+        with patch('sys.frozen', True, create=True), patch.object(launcher, 'self_check', return_value={'frozen': True}), redirect_stdout(StringIO()):
+            launcher.main(['--project', str(project), '--worker-handlers', str(self.worker), '--self-check'])
         self.assertFalse(project.parent.exists())
 
 

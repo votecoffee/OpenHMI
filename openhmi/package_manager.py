@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import hashlib
 from io import BytesIO
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -61,6 +62,10 @@ def manifest_value(data):
     names = [relative_name(name).casefold() for name in files]
     if len(set(names)) != len(names) or any(not isinstance(value, str) or not re.fullmatch(r'[a-f0-9]{64}', value) for value in files.values()):
         raise ValueError('Invalid or colliding package file hashes')
+    capabilities = manifest.get('capabilities', [])
+    if not isinstance(capabilities, list) or len(capabilities) > 32 or any(
+            not isinstance(item, str) or not re.fullmatch(r'[a-z][a-z0-9-]{0,59}', item) for item in capabilities) or len(set(capabilities)) != len(capabilities):
+        raise ValueError('Invalid package capabilities')
     return manifest
 
 
@@ -164,7 +169,9 @@ class Packages:
         for name, digest in manifest['files'].items():
             if sha256(bundle / name) != digest:
                 raise ValueError('Installed file hash mismatch: ' + name)
-        return {'release': identifier, 'version': manifest['version'], 'source_commit': manifest['source_commit'], 'verified_files': len(manifest['files'])}
+        return {'release': identifier, 'version': manifest['version'], 'source_commit': manifest['source_commit'],
+                'verified_files': len(manifest['files']),
+                **({'capabilities': manifest['capabilities']} if 'capabilities' in manifest else {})}
 
     def current(self):
         path = self.root / 'active.json'
@@ -285,6 +292,8 @@ def main(argv=None):
     launch = sub.add_parser('launch')
     launch.add_argument('--project', type=Path); launch.add_argument('--port', type=int, default=8000)
     launch.add_argument('--handlers', type=Path); launch.add_argument('--log-dir', type=Path)
+    launch.add_argument('--worker-handlers', type=Path)
+    launch.add_argument('--worker-timeout', type=float, default=5.0)
     launch.add_argument('--open-browser', action='store_true')
     launch.add_argument('--shutdown-timeout', metavar='SECONDS', type=int, default=DEFAULT_SHUTDOWN_TIMEOUT,
                         help=f'Ctrl+C grace period before terminating the launched runtime (default {DEFAULT_SHUTDOWN_TIMEOUT})')
@@ -297,6 +306,8 @@ def main(argv=None):
     mode.add_argument('--check-windows-login', metavar='ACCOUNT')
     args = parser.parse_args(argv)
     if args.operation == 'launch':
+        if not math.isfinite(args.worker_timeout) or not 0 < args.worker_timeout <= 300:
+            parser.error('Worker timeout must be greater than zero and at most 300 seconds.')
         if not 1 <= args.shutdown_timeout <= 600:
             parser.error('Shutdown timeout must be between 1 and 600 seconds.')
         if not 0 <= args.watchdog_restarts <= 5:
@@ -316,7 +327,9 @@ def main(argv=None):
             release = selection['release']
 
             def verify():
-                packages.verify(release)
+                info = packages.verify(release)
+                if args.worker_handlers and 'python-workers-v1' not in info.get('capabilities', []):
+                    raise ValueError('Selected package does not advertise Python worker support')
 
             verify()
             arguments = []
@@ -328,6 +341,10 @@ def main(argv=None):
             arguments += ['--port', str(args.port)]
             recovery = [*arguments, '--hold-connections']
             if args.handlers: arguments += ['--handlers', str(args.handlers.resolve())]
+            if args.worker_handlers:
+                if args.worker_handlers.resolve().is_relative_to(packages.root):
+                    raise ValueError('Worker source must stay outside the application installation')
+                arguments += ['--worker-handlers', str(args.worker_handlers.resolve()), '--worker-timeout', str(args.worker_timeout)]
             if args.open_browser: arguments += ['--open-browser']
             if args.self_check: arguments += ['--self-check']
             if args.preflight: arguments += ['--preflight']

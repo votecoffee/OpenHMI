@@ -188,6 +188,38 @@ class PackageTests(unittest.TestCase):
         self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
         self.assertIn('Recovery 2/2', errors.getvalue())
 
+    def test_worker_options_require_capability_and_only_reach_initial_launch(self):
+        archive, digest = self.archive()
+        self.packages.install(archive, digest); self.packages.activate(digest)
+        arguments = ['--root', str(self.packages.root), 'launch', '--project', str(self.root / 'project.sqlite3'),
+                     '--worker-handlers', str(self.root / 'worker.py'), '--worker-timeout', '0.75', '--watchdog-restarts', '1']
+        with patch('subprocess.Popen') as run, redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            main(arguments)
+        run.assert_not_called()
+        archive, digest = self.archive('workers.zip', change=lambda value: value.update(capabilities=['python-workers-v1']))
+        self.packages.install(archive, digest); self.packages.activate(digest)
+        runtimes = [Mock(**{'wait.return_value': code}) for code in (7, 0)]
+        with patch('subprocess.Popen', side_effect=runtimes) as run, patch('openhmi.package_manager.time.sleep'), \
+                redirect_stderr(StringIO()), self.assertRaises(SystemExit) as result:
+            main(arguments)
+        self.assertEqual(result.exception.code, 0)
+        first, recovery = [call.args[0] for call in run.call_args_list]
+        self.assertIn('--worker-handlers', first)
+        self.assertIn('0.75', first)
+        self.assertNotIn('--worker-handlers', recovery)
+        self.assertNotIn('--worker-timeout', recovery)
+        self.assertIn('--hold-connections', recovery)
+
+    def test_invalid_worker_options_and_capability_metadata_never_launch(self):
+        for timeout in ('nan', 'inf', '0', '301'):
+            with patch('subprocess.Popen') as run, redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                main(['--root', str(self.packages.root), 'launch', '--worker-timeout', timeout])
+            run.assert_not_called()
+        for index, capabilities in enumerate(['python-workers-v1', [None], ['duplicate', 'duplicate']]):
+            archive, digest = self.archive(f'invalid-{index}.zip', change=lambda value: value.update(capabilities=capabilities))
+            with self.assertRaisesRegex(ValueError, 'capabilities'):
+                self.packages.install(archive, digest)
+
     def test_watchdog_stops_on_clean_exit_and_on_interrupt_between_launches(self):
         archive, digest = self.archive()
         self.packages.install(archive, digest)

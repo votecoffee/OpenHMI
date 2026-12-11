@@ -161,7 +161,7 @@ def main(argv=None):
                       help='Rehearse Windows logon and HMI group mapping; prompts for the test account password')
     parser.add_argument('--project', type=Path, default=default_project(), help='Database path; its folder is the project library')
     parser.add_argument('--handlers', type=Path, help='Trusted local Python action module loaded at startup')
-    parser.add_argument('--worker-handlers', type=Path, help='Trusted JSON computation module in a supervised process (source launcher only)')
+    parser.add_argument('--worker-handlers', type=Path, help='Trusted JSON computation module in a supervised process')
     parser.add_argument('--worker-timeout', type=float, default=5.0, metavar='SECONDS',
                         help='Worker call deadline, greater than zero and at most 300 seconds (default 5)')
     parser.add_argument('--recipe-users', type=Path, default=None if getattr(sys, 'frozen', False) else Path('.local/recipe-users.json'), help='Optional legacy recipe account file')
@@ -175,8 +175,6 @@ def main(argv=None):
         parser.error('Port must be between 1 and 65535')
     if not math.isfinite(args.worker_timeout) or not 0 < args.worker_timeout <= 300:
         parser.error('Worker timeout must be greater than zero and at most 300 seconds')
-    if args.worker_handlers and getattr(sys, 'frozen', False) and not args.hold_connections:
-        parser.error('Python workers are currently source-only; packaged worker qualification is pending')
     try:
         if args.self_check:
             print(json.dumps(self_check(), indent=2))
