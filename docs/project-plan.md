@@ -1185,6 +1185,14 @@ not close hardware or operator acceptance gates.
      without bypassing verification or changing the project. #15 station/native
      acceptance remains separate; pilot stays offline.
 
+113. Separated browser recovery availability from server draft-save feedback so
+     storage denial/fullness warnings remain visible. Added local-only retry and
+     preserved unread startup copies under separate keys. Authenticated headless
+     faults verify server saves, failed saves, exact JSON export and successful
+     retention without HTTP retry or process writes; shared-helper contracts
+     preserve existing record compatibility. #15 stays open for remaining
+     runtime/station qualification; no PLC or endurance test was performed.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

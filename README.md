@@ -597,7 +597,9 @@ values reset when Python restarts. To use a separate project database:
 Concurrent editors use revision checks. A stale save/apply opens a three-way
 recovery review with explicit choices for overlapping edits. Local candidates
 survive reload in per-project/account/tab browser storage, and can be retained or
-merged on the server. Revisions supports comparison, screen-only/full-project
+merged on the server. Unavailable browser recovery storage has a persistent
+warning, local retry and JSON export; server draft saves remain independent.
+Revisions supports comparison, screen-only/full-project
 draft staging and rollback into a new applied revision. See
 [project history, migration and recovery](docs/project-recovery.md). Previous browser-local GrapesJS prototype saves are
 left in browser storage and are not automatically imported into this format.

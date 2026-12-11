@@ -66,7 +66,17 @@ Storage is local to the browser profile, not an authenticated server vault.
 A transient identity-status poll failure retains the last confirmed sign-in with
 a visible availability notice; it does not grant server permission. Every operation
 is authorized by the server, and a confirmed logout/expiry updates the UI normally.
-If storage is unavailable/full, the builder reports that export is needed;
+If storage is unavailable/full, a separate **Browser recovery status** remains
+visible through draft-saving feedback. **Export local recovery JSON** works from
+the in-memory candidate. **Retry browser recovery** retries only local retention;
+it does not retry a server save, apply a project or execute a control action.
+If the initial recovery read fails, the editor uses a fresh recovery key so a
+later save cannot overwrite or remove an unread older copy. Once accessible,
+these separate copies can be found under **Revisions**; a fresh-key copy is not
+automatically reopened by the original tab key after a reload. Export pending
+work before closing when browser recovery is unavailable.
+
+The status describes browser retention separately from server draft saves;
 unsaved memory/browser candidates are not part of a server backup until retained
 or merged on the server. Browser profile deletion removes unexported browser data.
 

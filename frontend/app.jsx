@@ -22,7 +22,7 @@ import { toEditor, toProject, projectScreens, scopedScreen } from './model.mjs';
 import { EngineeringSettings, engineeringCatalog } from './engineering.jsx';
 import { RecipeTransferSettings } from './recipe-transfer-settings.jsx';
 import { ProjectHistory, MergeReview, exportCandidate } from './project-history.jsx';
-import { readCandidate, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
+import { readCandidateState, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
 import { WorkspacePage } from './workspace.jsx';
 import { ControlPackages } from './control-packages.jsx';
 import { SourcePreview } from './source-preview.jsx';
@@ -62,8 +62,14 @@ function Builder({ initial, catalog }) {
   const { session } = useContext(SecurityContext);
   const canEdit = allowed(session, 'project.edit');
   const [editorId] = useState(editorIdentity);
-  const recoveryKey = useRef(recoveryPrefix(initial.project_id, session?.user) + editorId).current;
-  const [cached] = useState(() => readCandidate(recoveryKey));
+  const [recoveryRead] = useState(() => {
+    const key = recoveryPrefix(initial.project_id, session?.user) + editorId;
+    const state = readCandidateState(key);
+    // A later successful write must not replace a copy we could not inspect.
+    return { ...state, key: state.available ? key : key + ':unread:' + randomUUID() };
+  });
+  const recoveryKey = recoveryRead.key, cached = recoveryRead.candidate;
+  const [browserRecoveryAvailable, setBrowserRecoveryAvailable] = useState(recoveryRead.available);
   const starting = cached?.local || initial.draft;
   const base = useRef(cached?.base || initial.draft);
   const [recovery, setRecovery] = useState(cached);
@@ -112,8 +118,8 @@ function Builder({ initial, catalog }) {
 
   function recoveryCandidate() { return { project_id: initial.project_id, base: base.current, local: compose(latest.current), base_revision: revision.current }; }
   function cache() {
-    try { retainCandidate(recoveryKey, recoveryCandidate(), blocked.current); }
-    catch { setMessage('Browser recovery storage is unavailable. Export your local recovery JSON before closing this editor.'); }
+    try { retainCandidate(recoveryKey, recoveryCandidate(), blocked.current); setBrowserRecoveryAvailable(true); }
+    catch { setBrowserRecoveryAvailable(false); }
   }
   function accepted(state) {
     clearTimeout(timer.current);
@@ -122,7 +128,7 @@ function Builder({ initial, catalog }) {
     scopeRef.current = 'overview'; setScope('overview'); setSettings(metadata.current); setInitialData(latest.current); setCanvasData(latest.current);
     setPreviewControls(state.draft.controls); setPreviewProject(state.draft); setGeneration(value => value + 1);
     blocked.current = false; setRecovery(null); setTab('screen');
-    try { localStorage.removeItem(recoveryKey); } catch {}
+    try { localStorage.removeItem(recoveryKey); setBrowserRecoveryAvailable(true); } catch { setBrowserRecoveryAvailable(false); }
     setMessage(`Merged draft ${state.draft_revision} saved. Review and Apply live separately.`);
   }
 
@@ -222,6 +228,10 @@ function Builder({ initial, catalog }) {
         </button>}</div>
       <label>Apply reason<input aria-label="Apply reason" value={applyReason} maxLength={1000} onChange={event => setApplyReason(event.target.value)} placeholder="Optional description of this live change" /></label></div>
     <p role="status" aria-label="Draft status" className="save-status">{message}</p>
+    {!browserRecoveryAvailable && <div role="status" aria-label="Browser recovery status" className="save-status">
+      Browser recovery storage is unavailable. Export your local recovery JSON before closing this editor.
+      <button type="button" onClick={cache}>Retry browser recovery</button>
+    </div>}
     <div className="operations-actions"><button disabled={!canEdit} onClick={() => { clearTimeout(timer.current); blocked.current = true; cache(); setRecovery(recoveryCandidate()); }}>Review local recovery / merge</button><button onClick={() => exportCandidate(recoveryCandidate())}>Export local recovery JSON</button></div>
     {template && <label className="builder-guide">Faceplate preview UDT<select value={previewRoot} onChange={event => setPreviewRoot(event.target.value)}><option value="">Choose live UDT instance</option>{settings.tags.filter(tag => tag.type === 'struct' && (!template.udt_type || template.udt_type === tag.udt_type)).map(tag => <option key={tag.name}>{tag.name}</option>)}</select></label>}
     <nav className="project-tabs" aria-label="Project tools">{[['screen', 'Screen'], ['screens', 'Screens'], ['connections', 'Connections'], ['tags', 'Tags'], ['faceplates', 'Faceplates'], ['history', 'History'], ['commands', 'Commands'], ['recipe_transfers', 'PLC recipes'], ['languages', 'Languages'], ['theme', 'Theme'], ['alarms', 'Alarm setup'], ['identity', 'PLC login']].map(([key, label]) =>
