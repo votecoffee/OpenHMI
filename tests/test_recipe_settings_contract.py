@@ -5,12 +5,39 @@ from unittest.mock import Mock
 
 from PIL import Image
 from openhmi.recipe_auth import RecipeUser
-from openhmi.recipe_models import PolicyChange
+from openhmi.recipe_models import PolicyChange, SimulationPermit
+from openhmi.drivers import SimulatorDriver
 from tests.test_frontend_contract import frontend
 from tests.test_recipe_mutation_contract import recipe_route_fixture
 
 
 class RecipeSettingsContractTests(unittest.TestCase):
+    def test_simulator_permit_helper_binds_strict_boolean_and_rejects_other_drivers(self):
+        client, service, security, transport = self.fixture()
+        simulator = SimulatorDriver()
+        service.application.driver = simulator
+        requests = self.browser([dict(action='permit', allowed=False), dict(action='permit', allowed=True)])['requests']
+        self.assertEqual(len(requests), 2)
+        for request, allowed in zip(requests, (False, True)):
+            self.assertTrue(request['timed'])
+            self.assertEqual(request['headers']['X-OpenHMI-Project'], 'a' * 32)
+            self.assertEqual((request['method'], request['path']), ('POST', '/api/recipes/simulator-permit'))
+            self.assertEqual(SimulationPermit.model_validate(request['body']).allowed, allowed)
+            response = client.post(request['path'], json=request['body'])
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(simulator.read('RecipeChangeAllowed'), [allowed])
+        self.assertEqual(len([event for event in service.snapshot()['audit'] if event['operation'] == 'simulator_permit']), 2)
+        invalid = {**requests[0]['body'], 'allowed': 'false'}
+        self.assertEqual(client.post(requests[0]['path'], json=invalid).status_code, 422)
+        security.user.return_value = RecipeUser('Fixture Engineer', frozenset({'engineer'}))
+        self.assertEqual(client.post(requests[0]['path'], json=requests[0]['body']).status_code, 403)
+        security.user.return_value = RecipeUser('Fixture Administrator', frozenset({'administrator'}))
+        service.application.driver = transport
+        rejected = client.post(requests[0]['path'], json=requests[0]['body'])
+        self.assertEqual(rejected.status_code, 409)
+        self.assertIn('available only with the simulator', rejected.json()['detail'])
+        transport.read.assert_not_called(); transport.load_recipe.assert_not_called()
+
     def fixture(self):
         client, service, security, driver = recipe_route_fixture(self)
         security.user.return_value = RecipeUser('Fixture Administrator Δ', frozenset({'administrator'}))
@@ -120,12 +147,12 @@ class RecipeSettingsContractTests(unittest.TestCase):
         driver.load_recipe.assert_not_called()
 
     def test_optional_receipts_and_http_errors_propagate_without_replay(self):
-        operations = [dict(action='policy', policy={}, version=1), self.image()]
+        operations = [dict(action='policy', policy={}, version=1), self.image(), dict(action='permit', allowed=False)]
         result = self.browser(operations)
         self.assertTrue(all(item['operation_id'] == 'b' * 32 and item['audit_status'] == 'pending' for item in result['results']))
         for status in (401, 403, 409, 413, 415, 422, 503):
             result = self.browser(operations, status=status)
-            self.assertEqual(len(result['requests']), 2)
+            self.assertEqual(len(result['requests']), len(operations))
             self.assertTrue(all(item == dict(error='Synthetic denial', status=status, operation_id='b' * 32,
                                              audit_status='denied') for item in result['results']))
 

@@ -207,6 +207,13 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/recipes.jsx` retains recipe library/selection/content/policy state and
+  reason, role/gate, approval, load, image-upload and busy/error ownership.
+  `recipe-content-editor.jsx` composes content fields/parameters through existing
+  callbacks without importing APIs. `recipe-policy.jsx` renders the stateless
+  change-policy panel and uses `recipe-api.mjs`, including the unchanged
+  simulator-permit endpoint/body now serialized in its own helper. Parent
+  administrator visibility and backend role/simulator-only checks remain intact.
 - `frontend/project-history.jsx` owns listing/comparison/import/staging state.
   `merge-review.jsx` owns the existing preview/choice/preserve/merge lifecycle;
   `project-changes.jsx` owns cached value/table rendering with its original limits.

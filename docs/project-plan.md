@@ -1532,6 +1532,16 @@ not close hardware or operator acceptance gates.
      review-only imports and staged rollback/Apply. Docs updated; source only,
      Alpha 2 unchanged, no PLC or soak.
 
+151. Delivered [#47](https://github.com/votecoffee/OpenHMI/issues/47)'s recipe
+     authoring separation: content/parameter composition and policy fields have
+     focused stateless panels. Workspace retains draft/reason/approval/load/busy
+     ownership; moved JSX and remaining workspace match baseline. Simulator permit
+     request construction uses the API owner with existing role/type/simulator
+     restrictions. Thirteen focused tests, an expanded error/no-replay check and
+     four browser workflows pass for policy conflicts, retained edits, image,
+     same-person approval and independent production copy. Docs updated; source
+     only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

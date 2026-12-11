@@ -38,3 +38,7 @@ export function uploadRecipeImage(file, reason) {
     method: 'POST', headers: { 'Content-Type': file.type }, body: file,
   });
 }
+
+export function setRecipeSimulatorPermit(allowed, reason) {
+  return api('/api/recipes/simulator-permit', json('POST', { allowed, reason }));
+}

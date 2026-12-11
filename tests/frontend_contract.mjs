@@ -34,6 +34,7 @@ const groupedEntries = {
   localization_core: { core: '../frontend/localization-core.jsx', selector: '../frontend/language-selector.jsx', readout: '../frontend/time-display.jsx' },
   security_modules: { access: '../frontend/security-access.mjs', controls: '../frontend/security-controls.jsx', mode: '../frontend/mode-selector.jsx' },
   merge_review: { review: '../frontend/merge-review.jsx', changes: '../frontend/project-changes.jsx', export: '../frontend/recovery-export.mjs' },
+  recipe_authoring: { content: '../frontend/recipe-content-editor.jsx', policy: '../frontend/recipe-policy.jsx' },
 };
 if (Object.hasOwn(groupedEntries, request.operation)) {
   const entries = groupedEntries[request.operation];

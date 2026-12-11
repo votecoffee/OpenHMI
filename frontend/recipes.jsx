@@ -1,15 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { api, json } from './api.mjs';
 import { RecipeSession } from './recipe-session.jsx';
 import { readRecipeSession } from './recipe-auth.mjs';
 import { readRecipeLibrary } from './recipe-library.mjs';
-import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRecipeRevision, selectRecipeRevision, saveRecipePolicy, uploadRecipeImage } from './recipe-api.mjs';
+import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRecipeRevision, selectRecipeRevision, uploadRecipeImage } from './recipe-api.mjs';
 import { Live } from './live-quality.jsx';
 import { useLocalization } from './localization-core.jsx';
 import { SecurityContext } from './security-controls.jsx';
 import { RecipeTransferPanel } from './recipe-transfers.jsx';
 import { RecipePicture, LoadedRecipe, ParameterValues } from './recipe-controls.jsx';
-import { ParameterEditor } from './recipe-parameters.jsx';
+import { RecipeContentEditor } from './recipe-content-editor.jsx';
+import { RecipePolicyEditor } from './recipe-policy.jsx';
 
 export { RecipePicture, LoadedRecipe, SelectedRecipe } from './recipe-controls.jsx';
 
@@ -111,14 +111,8 @@ export function RecipeWorkspace({ edit, catalog }) {
       </div>}
     <label className="recipe-reason">Change / approval / load reason<textarea value={reason} maxLength={1000} onChange={event => setReason(event.target.value)} /></label>
     {edit ? <>
-      <fieldset disabled={!editable || busy}><legend>Recipe content — saves create a new draft revision</legend>
-        <div className="recipe-content-fields"><label>Recipe code<input value={code} disabled={!!source} onChange={event => { setCode(event.target.value); setDirty(true); }} /></label>
-          <label>Recipe title<input value={content.title} onChange={event => update({ ...content, title: event.target.value })} maxLength={120} /></label>
-          <label>Description<textarea value={content.description} onChange={event => update({ ...content, description: event.target.value })} maxLength={2000} /></label></div>
-        <div className="recipe-image-editor"><RecipePicture content={content} /><label>Recipe image (PNG/JPEG)<input type="file" accept="image/png,image/jpeg" onChange={upload} /></label>
-          <button onClick={() => update({ ...content, image_id: null })}>Remove image from draft</button></div>
-      </fieldset>
-      <ParameterEditor content={content} update={update} disabled={!editable || busy} />
+      <RecipeContentEditor editable={editable} busy={busy} code={code} source={source} content={content}
+        setCode={setCode} setDirty={setDirty} update={update} upload={upload} />
       <div className="recipe-actions"><button disabled={!editable || busy} onClick={save}>{source ? 'Save new revision' : 'Create recipe'}</button>
         {source?.status === 'draft' && <button disabled={!can('engineer') || blocked || dirty || !state.gates.editing.allowed} onClick={() => transition('submit')}>Submit for approval</button>}
         {source?.status === 'in_review' && <><button disabled={!can('approver') || blocked || !state.gates.approval.allowed} onClick={() => transition('approve')}>Approve for production</button>
@@ -135,17 +129,7 @@ export function RecipeWorkspace({ edit, catalog }) {
     <p>{ui('recipePlcDecision')}</p>
     <RecipeTransferPanel source={source} session={session} reason={reason} dirty={dirty} busy={blocked} setBusy={setBusy} loadingAllowed={state.gates.loading.allowed && !libraryError} setMessage={setMessage} />
     <div className="recipe-gates">{Object.entries(state.gates).map(([operation, gate]) => <span key={operation}>{operation}: {gate.allowed ? 'allowed' : 'blocked'}{gate.permit_tag ? ` (${gate.permit_tag})` : ''}</span>)}</div>
-    {edit && can('administrator') && policy && <details className="recipe-policy"><summary>Recipe change policy</summary>
-      {['editing', 'approval', 'loading'].map(operation => <div key={operation}><label><input type="checkbox" checked={policy[`${operation}_enabled`]} onChange={event => setPolicy({ ...policy, [`${operation}_enabled`]: event.target.checked })} />{operation} enabled</label>
-        <label>{operation} permit tag<select value={policy[`${operation}_permit_tag`] || ''} onChange={event => setPolicy({ ...policy, [`${operation}_permit_tag`]: event.target.value || null })}>
-          <option value="">No application permit</option>{catalog.tags.filter(tag => tag.type === 'boolean').map(tag => <option key={tag.name}>{tag.name}</option>)}</select></label></div>)}
-      <button disabled={blocked} onClick={() => perform(async () => {
-        const result = await saveRecipePolicy(policy, state.change_policy.version, reason); setPolicy(result.policy); return result;
-      })}>Save change policy</button>
-      <button disabled={blocked} onClick={() => perform(() => api('/api/recipes/simulator-permit', json('POST', { allowed: true, reason })))}>Set simulator recipe permit true</button>
-      <button disabled={blocked} onClick={() => perform(() => api('/api/recipes/simulator-permit', json('POST', { allowed: false, reason })))}>Set simulator recipe permit false</button>
-      <table className="recipe-history"><tbody>{state.audit.filter(event => ['policy_changed', 'simulator_permit'].includes(event.operation)).map(event => <tr key={event.id}>
-        <td>{event.timestamp}</td><td>{event.actor}</td><td>{event.operation}</td><td>{event.details.reason}</td></tr>)}</tbody></table>
-    </details>}
+    {edit && can('administrator') && policy && <RecipePolicyEditor policy={policy} setPolicy={setPolicy} catalog={catalog}
+      blocked={blocked} perform={perform} state={state} reason={reason} />}
   </section>;
 }

@@ -811,7 +811,8 @@ The integrated Python IDE remains deferred.
 
 Controls, chart families, engineering settings and recovery views use focused
 modules. Shared editors, cached readouts and protected actions have separate
-owners. Localization and security preserve compatibility exports over canonical
+owners. Recipe content/policy panels keep draft and approval ownership in the
+workspace. Localization and security preserve compatibility exports over canonical
 modules; existing imports and saved projects remain supported. See the
 [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.

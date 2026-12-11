@@ -11,6 +11,7 @@ import { projectTranslationsContract } from './project_translations_contract.jsx
 import { localizationCoreContract } from './localization_core_contract.jsx';
 import { securityModulesContract } from './security_modules_contract.jsx';
 import { mergeReviewContract } from './merge_review_contract.jsx';
+import { recipeAuthoringContract } from './recipe_authoring_contract.jsx';
 import { projectDownloadPath } from '../frontend/project-download.mjs';
 import { sourcePreviewContract } from './source_preview_contract.jsx';
 import { themeContract } from './theme_contract.jsx';
@@ -37,7 +38,7 @@ import { readRecipeSession, signInRecipe, signOutRecipe, requireRecipeSession, r
 import { isRecipeLibrary, readRecipeLibrary } from '../frontend/recipe-library.mjs';
 import { recipeTransferPaths, recipeTransferPath, readRecipeTransferStatus, dispatchRecipeTransfer } from '../frontend/recipe-transfer-api.mjs';
 import { isRecipeTransferPage, isRecipeTransferRecord, requireRecipeTransferReceipt, recipeTransferFailureMessage } from '../frontend/recipe-transfer-responses.mjs';
-import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRecipeRevision, selectRecipeRevision, saveRecipePolicy, uploadRecipeImage } from '../frontend/recipe-api.mjs';
+import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRecipeRevision, selectRecipeRevision, saveRecipePolicy, setRecipeSimulatorPermit, uploadRecipeImage } from '../frontend/recipe-api.mjs';
 import { requireIdentitySnapshot, readSecuritySession } from '../frontend/security-session.mjs';
 import { activityOutcomes, isActivityPage, readActivity, activityCsvPath } from '../frontend/activity-api.mjs';
 import { isDiagnosticsSnapshot, readDiagnostics, diagnosticsExportPath } from '../frontend/diagnostics-api.mjs';
@@ -70,6 +71,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'recipe_authoring') return recipeAuthoringContract(request);
   if (request.operation === 'merge_review') return mergeReviewContract(request);
   if (request.operation === 'security_modules') return securityModulesContract(request);
   if (request.operation === 'localization_core') return localizationCoreContract(request);
@@ -502,6 +504,7 @@ export async function contract(request) {
       for (const item of request.mutations) {
         try {
           results.push(item.action === 'policy' ? await saveRecipePolicy(item.policy, item.version, item.reason)
+            : item.action === 'permit' ? await setRecipeSimulatorPermit(item.allowed, item.reason)
             : item.action === 'image' ? await uploadRecipeImage(new File([Uint8Array.from(item.bytes)], item.name, { type: item.type }), item.reason)
             : item.action === 'create' ? await createRecipe(item.code, validatedRecipeContent(item.content), item.reason)
             : item.action === 'revise' ? await saveRecipeRevision(item.recipe, item.latest, item.parent, validatedRecipeContent(item.content), item.reason)
