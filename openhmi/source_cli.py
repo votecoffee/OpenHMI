@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from .project_source import export_source, source_diagnostics, json_bytes, read_json, MAX_SOURCE
 from .source_transfer import prepare_source_request, MAX_SOURCE_REQUEST
+from .source_python import extract_python, PythonSourceError
 from pathlib import Path
 
 
@@ -16,10 +17,15 @@ def main(argv=None):
     export = commands.add_parser('export', help='Export the saved draft from SQLite to a new source directory')
     export.add_argument('database')
     export.add_argument('directory')
+    export.add_argument('--handlers', type=Path, help='Copy explicitly authored action module without executing it')
+    export.add_argument('--worker-handlers', type=Path, help='Copy explicitly authored worker module without executing it')
     export.add_argument('--secret-tag', action='append', default=[], metavar='NAME',
                         help='Export a string tag initial as a destination-only reference (repeatable; source v3)')
     validate = commands.add_parser('validate', help='Validate source offline without executing Python or connecting PLCs')
     validate.add_argument('directory')
+    extract = commands.add_parser('extract-python', help='Copy declared Python bytes into a new review directory; never load them')
+    extract.add_argument('directory')
+    extract.add_argument('destination')
     prepare = commands.add_parser('prepare', help='Build a reviewed source transfer request without contacting the HMI')
     prepare.add_argument('directory')
     prepare.add_argument('--project-instance', required=True)
@@ -37,7 +43,10 @@ def main(argv=None):
         result = source_diagnostics(args.directory)
     else:
         try:
-            if args.command == 'prepare':
+            if args.command == 'extract-python':
+                receipt = extract_python(args.directory, args.destination)
+                result = dict(version=1, valid=True, review=receipt, output=args.destination)
+            elif args.command == 'prepare':
                 choices = None
                 if args.choices:
                     with args.choices.open('rb') as stream:
@@ -52,10 +61,13 @@ def main(argv=None):
                 result = dict(version=1, valid=True, project_id=body.source.project_id,
                               expected_revision=body.expected_revision, output=args.output)
             else:
-                source = export_source(args.database, args.directory, secret_tags=args.secret_tag)
+                source = export_source(args.database, args.directory, secret_tags=args.secret_tag,
+                    handlers=args.handlers, worker_handlers=args.worker_handlers)
                 result = dict(version=1, valid=True, project_id=source.project_id, base_revision=source.base_revision)
         except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, RecursionError, HTTPException) as error:
-            if isinstance(error, ValidationError):
+            if isinstance(error, PythonSourceError):
+                diagnostics = [error.diagnostic()]
+            elif isinstance(error, ValidationError):
                 diagnostics = [dict(code='source.' + args.command + '.schema', severity='error',
                     location=list(item['loc']), message=item['msg'])
                     for item in error.errors(include_input=False, include_url=False)]

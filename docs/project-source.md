@@ -4,7 +4,8 @@ The initial [#20](https://github.com/votecoffee/OpenHMI/issues/20) increment exp
 the saved draft from a local SQLite project into deterministic source files and
 validates those files offline. A prepared request can now be reviewed and staged
 through protected HMI APIs. The CLI never contacts a server or stages edits by
-itself. Neither path merges Git text, executes Python or Applies a project.
+itself. Optional authored Python modules can be included and extracted into a new
+review directory. Neither path merges Git text, executes Python or Applies a project.
 SQLite remains authoritative for runtime,
 history, audit and security. Keep using complete backups for recovery.
 
@@ -51,8 +52,8 @@ JSON is UTF-8 without BOM, sorted object keys, two-space indentation and a final
 LF. Array order is retained. Exporting unchanged saved state twice yields identical
 bytes; no export timestamp or new IDs are introduced. Canonical model defaults
 and legacy migrations apply. The format preserves model values, not the original
-JSON's whitespace or numeric spelling. Ordinary Python and unrelated files are
-never read, reformatted or overwritten.
+JSON's whitespace or numeric spelling. Unrelated files are never read, reformatted
+or overwritten. Python is included only through the explicit inventory below.
 
 New exports include narrow `.gitattributes` rules: the manifest and attribute file
 use LF, and canvas WebP files are binary. They do not set Python formatting rules
@@ -61,11 +62,60 @@ review/add equivalent rules manually if needed rather than overwriting an author
 attributes. Export continues to refuse existing directories.
 
 This is configuration source, not a complete backup. Unreferenced images, recipe
-records/images, accounts, audit/history tables, runtime values and executable
-Python files are excluded. Connection routes and authored tag initial values
+records/images, accounts, audit/history tables and runtime values are excluded.
+Python files are excluded by default. Connection routes and authored tag initial values
 remain configuration and are included unless explicitly referenced as below.
-Python source ownership/round-trip workflow remains to be designed; no resolved
-account credentials are copied from security tables.
+No resolved account credentials are copied from security tables.
+
+## Authored Python ownership and review transfer
+
+Python is optional and author-owned. Export only explicitly selected local modules:
+
+```powershell
+.\.venv\Scripts\python.exe -m openhmi.source_cli export C:\Projects\LineA.openhmi.sqlite3 C:\Projects\LineA-source --handlers C:\Projects\actions.py --worker-handlers C:\Projects\workers.py
+.\.venv\Scripts\python.exe -m openhmi.source_cli validate C:\Projects\LineA-source
+.\.venv\Scripts\python.exe -m openhmi.source_cli extract-python C:\Projects\LineA-source C:\Projects\LineA-python-review
+```
+
+Either module flag can be omitted. Export copies exact bytes into
+`python/handlers.py` and/or `python/worker-handlers.py`. A separate version-1
+`python.openhmi.json` inventory declares their roles and stable project ID. It
+accepts only these fixed paths; traversal, unknown roles and foreign project IDs
+reject. An inventory is optional for source v1/v2/v3 and does not change the
+configuration manifest's wire shape. Older CLIs do not check this inventory;
+use the current CLI to validate Python-bearing sources.
+
+Validation compiles declared modules without executing them or importing their
+dependencies. Limits are 1 MiB per module (at most two) and 8 KiB for the inventory.
+Syntax diagnostics identify a relative file and line/column when available.
+Compilation uses the current interpreter: it does not establish dependency,
+entrypoint, target-version, security or runtime correctness. Links/reparse points
+in module/inventory paths or their ancestors are refused. Unlisted Python files
+remain untouched and unchecked.
+
+Edit the declared `.py` files normally and validate again. There is no formatter,
+hash-refresh requirement or automatic merge. Encoding declarations, BOM, Unicode,
+CRLF/LF and comments are copied unchanged. Git's Python filters/line-ending policy
+belongs to the author; OpenHMI adds only an LF rule for the inventory JSON. Commit
+the inventory and declared files together, and resolve Python conflicts explicitly.
+
+`extract-python` requires a new destination directory. It copies modules to
+`handlers.py`/`worker-handlers.py` there and writes `review.openhmi.json` with role,
+byte count, SHA-256, project ID, base revision and configuration-source hash. Each
+module has its own hash; the configuration hash alone does not identify Python
+bytes. Existing review folders and installed code are never replaced. A disk
+failure can leave partial new output: check the receipt and file hashes before
+using it. Source modules and the database remain unchanged.
+
+Review and install the extracted code through your existing local deployment
+process, then select it explicitly with the launcher's `--handlers PATH` or
+`--worker-handlers PATH`. That launcher step loads trusted code and is separate
+from extraction and configuration Apply. Source validation, preparation,
+preview and staging never import, execute, install or activate Python, and the
+configuration transfer request contains no Python payload. The browser cannot
+upload code through these endpoints. Dependencies and multi-file Python packages
+are not collected automatically. Keep complete backups and original authored
+files; this is a review-copy workflow, not an integrated IDE or live code reload.
 
 ## Destination-only initial-value references
 
@@ -300,14 +350,15 @@ commit or merge abort. Validate the resolved source before committing or prepari
 another request. A failed validation never replaces the current server draft or
 active runtime.
 
-Python source transfer/installation remains separate. An unrelated `.py` file may
-be versioned by its author, but OpenHMI never reformats, imports or stages it. Its
-Git line-ending/filter policy belongs to that author.
+Declared Python can travel with source and be extracted for review as above;
+installation remains separate. An unrelated `.py` file may be versioned by its
+author, but OpenHMI never reads, reformats, imports or stages it. Git line-ending/
+filter policy belongs to that author.
 
 ## Verification and remaining work
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_merge tests.test_source_git tests.test_source_secrets tests.test_source_preview_contract -v
+.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_merge tests.test_source_git tests.test_source_secrets tests.test_source_preview_contract tests.test_source_python -v
 ```
 
 Tests use synthetic SQLite projects and real relative WebP assets. They check
@@ -348,7 +399,12 @@ cached-value fencing, flow/canvas/UDT rendering, last-valid retention, conflict
 choices, private-state clearing and absence of preview writes/acquisition/history
 or camera requests. They use synthetic projects, without desktop capture.
 
-#20 remains open for Python-source ownership/transfer. Scoped destination-only
+Python fixtures cover real offline CLI export/validation/preparation/review
+extraction, exact declared encodings/CRLF/Unicode, explicit authored edits,
+receipts, syntax/size/ownership failures and no execution. Reparse detection is
+tested with a mocked filesystem attribute, not a privileged native junction test.
+
+#20's scoped source, preview and review-copy workflow is delivered. Destination-only
 initial-value references are delivered; broader secret providers are deferred.
 Rendered snapshots and the two-clone Git/clean-checkout fixture are delivered;
 continuous live preview is not included. No new Windows

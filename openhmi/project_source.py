@@ -146,6 +146,7 @@ def validate_bindings(source):
 
 
 def read_source_files(directory):
+    from .source_python import read_python
     root = Path(directory).resolve(strict=True)
     manifest = root / 'project.openhmi.json'
     if manifest.is_symlink() or manifest.resolve().parent != root:
@@ -170,6 +171,7 @@ def read_source_files(directory):
         validate_image(identifier, raw)
         images[identifier] = raw
     validate_bindings(source)
+    read_python(directory, source.project_id)
     return source, images
 
 
@@ -177,7 +179,7 @@ def read_source(directory):
     return read_source_files(directory)[0]
 
 
-def export_source(database, directory, *, secret_tags=()):
+def export_source(database, directory, *, secret_tags=(), handlers=None, worker_handlers=None):
     """Read one SQLite transaction; never migrate, configure or apply a project."""
     path = Path(database).resolve(strict=True)
     target = Path(directory).absolute()
@@ -223,11 +225,17 @@ def export_source(database, directory, *, secret_tags=()):
         validate_bindings(source)
     payloads['project.openhmi.json'] = json_bytes(source.model_dump())
     payloads['.gitattributes'] = SOURCE_ATTRIBUTES
+    from .source_python import export_python
+    payloads.update(export_python(source.project_id, handlers=handlers, worker_handlers=worker_handlers))
+    if 'python.openhmi.json' in payloads:
+        payloads['.gitattributes'] += b'/python.openhmi.json text eol=lf\n'
     if len(payloads['project.openhmi.json']) > MAX_SOURCE:
         raise ValueError('Source JSON exceeds 16 MiB')
     target.mkdir()  # Exclusive new directory; never overwrite user files/Python.
     if assets:
         (target / 'assets').mkdir()
+    if 'python.openhmi.json' in payloads:
+        (target / 'python').mkdir()
     for relative, raw in payloads.items():
         with (target / relative).open('xb') as stream:
             stream.write(raw)
@@ -235,11 +243,14 @@ def export_source(database, directory, *, secret_tags=()):
 
 
 def source_diagnostics(directory):
+    from .source_python import PythonSourceError
     file = 'project.openhmi.json'
     try:
         source = read_source(directory)
         return {'version': 1, 'valid': True, 'scope': 'offline-declared-context', 'diagnostics': [],
                 'project_id': source.project_id, 'base_revision': source.base_revision}
+    except PythonSourceError as error:
+        diagnostics = [error.diagnostic()]
     except SourceConflict as error:
         diagnostics = [dict(code='source.conflict', severity='error', file=file,
                             line=error.line, column=error.column, message=str(error))]

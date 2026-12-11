@@ -1116,6 +1116,14 @@ not close hardware or operator acceptance gates.
      secret providers are outside this scope. Python-source ownership/transfer
      remains open under #20.
 
+104. Added explicit authored Python inventories for ordinary and worker handlers.
+     Export/validation compile without imports or execution and preserve exact
+     source bytes. A separate extract-python command creates a new review folder
+     with module hashes and configuration provenance; it never replaces installed
+     code or activates handlers. Configuration staging carries no Python payload.
+     The scoped #20 authoring/preview/review-copy workflow is delivered; integrated
+     IDE/live reload, dependency packaging and continuous live preview stay deferred.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1131,9 +1139,10 @@ The initial [configuration source CLI](project-source.md) is delivered under
 draft staging and preserved Apply/authorization/audit ownership. The two-clone
 Git/clean-checkout workflow is proven locally, with explicit source-v2 three-way
 data previews and choices plus last-valid rendered snapshots and scoped
-destination-only initial references. Next define Python-source ownership/transfer.
-Continuous live source preview
-is deferred; the snapshot page intentionally does not operate controls.
+destination-only initial references. Authored Python inventories and explicit
+review-copy transfer are delivered. Continuous live source preview, integrated
+IDE/live reload and multi-file dependency packaging remain deferred; the snapshot
+page intentionally does not operate controls.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

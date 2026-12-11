@@ -80,7 +80,7 @@ class SourceMergeTests(unittest.TestCase):
         self.assertEqual(rejected.returncode, 1)
         diagnostic = json.loads(rejected.stdout)['diagnostics'][0]
         self.assertEqual(diagnostic['code'], 'source.prepare.schema')
-        self.assertIn('source v2 base snapshot', diagnostic['message'])
+        self.assertIn('source v2/v3 base snapshot', diagnostic['message'])
         self.assertFalse(output.exists())
         self.assertEqual(manifest.read_bytes(), original)
 
