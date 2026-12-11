@@ -60,6 +60,10 @@ the common conditional wrapper owns configured visibility/enable/color bindings.
 Scaled progress rendering belongs to `process-controls.jsx`, alongside the other
 process readouts. Preserve the `display-controls.jsx` compatibility export and
 avoid importing the facade or write/editor services back into the process family.
+Canvas rendering belongs to `canvas-surface.jsx`, using explicit editor callbacks
+when editing. Keep selection/history/upload state in `canvas.jsx`. Share object
+membership/order through `canvas-objects.mjs` and image paths/names through
+`project-image-ref.mjs`; retain old surface/image-picker exports for callers.
 Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
 controls own sample quality and scale validation; graphics receive the resulting
 position/validity rather than reading live tags or importing palette code.

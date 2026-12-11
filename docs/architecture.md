@@ -173,6 +173,13 @@ paths, authorization, revision guards and lock ownership.
   duplicate/missing-component guards and preserves the established control order.
   Faceplate rendering receives a deferred lookup of the completed configuration
   so nested child renderers still use the shared conditional wrappers.
+  `canvas-surface.jsx` owns layout rendering and consumes the editor's explicit
+  interaction adapter; `canvas.jsx` retains selection/drag/drop/history/upload
+  ownership and a compatible surface export. Runtime app/source snapshots import
+  the surface directly. `canvas-objects.mjs` shares object lookup/order rules;
+  `project-image-ref.mjs` shares pure image references, also reexported by the
+  image picker. The direct surface graph excludes the editor, image picker and
+  API helpers; supplied widgets retain their own legitimate operator actions.
   The live grid renderer in `tag-grid.jsx` composes focused owners:
   `grid-view-state.jsx` handles search/sort/page lifetimes and `grid-snapshot.jsx`
   handles deliberate local CSV preparation/feedback. `grid-fields.jsx` owns row

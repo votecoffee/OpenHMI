@@ -1407,6 +1407,14 @@ not close hardware or operator acceptance gates.
      19 focused tests plus designer/operator browser workflow pass. Docs updated;
      Alpha 2 unchanged, source/offline only, no PLC or soak/native acceptance.
 
+137. Delivered #33's canvas boundary: surface rendering is separate from editor
+     selection/drag/history/upload, with explicit adapter and compatible exports.
+     Shared object/image helpers have pure owners. Moved surface/helpers and
+     remaining editor/initial-layout bodies compare unchanged. 23 focused contracts
+     and four browser workflows pass: background/overlap/containers, runtime fit/
+     trend cursor, zoom marquee and tab state. Direct surface excludes editor/image
+     picker/API dependencies; docs updated. Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

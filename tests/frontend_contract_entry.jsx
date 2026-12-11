@@ -8,6 +8,7 @@ import { ledDisplayContract } from './led_display_contract.jsx';
 import { annotationContract } from './annotation_contract.jsx';
 import { progressContract } from './progress_contract.jsx';
 import { canvasTabsContract } from './canvas_tabs_contract.jsx';
+import { canvasSurfaceContract } from './canvas_surface_contract.jsx';
 import { browserIdentityContract } from './browser_identity_contract.mjs';
 import { readRecoveryImportFile, recoveryImportCandidate } from '../frontend/recovery-import.mjs';
 import { recoveryReviewLoaderContract } from './recovery_review_loader_contract.mjs';
@@ -56,6 +57,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'canvas_surface') return canvasSurfaceContract(request);
   if (request.operation === 'progress') return progressContract(request);
   if (request.operation === 'annotations') return annotationContract(request);
   if (request.operation === 'led_display') return ledDisplayContract(request);

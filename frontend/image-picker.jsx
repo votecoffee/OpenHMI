@@ -2,8 +2,8 @@ import React, { useRef, useState } from 'react';
 import { listProjectImages, isProjectImagePage } from './image-api.mjs';
 import { Popup } from './touch-entry.jsx';
 
-export const projectImagePath = identifier => '/api/canvas-images/' + identifier;
-export const projectImageName = asset => asset.name || 'Image ' + asset.id.slice(0, 8);
+import { projectImagePath, projectImageName } from './project-image-ref.mjs';
+export { projectImagePath, projectImageName } from './project-image-ref.mjs';
 
 export function ProjectImagePicker({ label = 'Choose from project', disabled, onSelect }) {
   const [opener, setOpener] = useState(null);
