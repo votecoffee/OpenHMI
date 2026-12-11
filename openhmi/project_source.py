@@ -11,18 +11,20 @@ from typing import Annotated, Literal
 
 from fastapi import HTTPException
 from PIL import Image
-from pydantic import Field, ValidationError, model_validator
+from pydantic import Field, ValidationError, model_validator, model_serializer
 
 from .control_models_base import StrictModel
 from .project_models import Project
 from .project_diff import digest
 from .control_packages import image_ids
 from .project_validation import create_binding_validator
+from .source_secrets import secret_projection
 
 MAX_SOURCE = 16 * 1024 * 1024
 MAX_IMAGE = 8 * 1024 * 1024
 MAX_IMAGES = 48 * 1024 * 1024
 DependencyName = Annotated[str, Field(min_length=1, max_length=100)]
+SecretTagName = Annotated[str, Field(pattern=r'^[A-Za-z][A-Za-z0-9_.\[\]:-]{0,199}$')]
 SOURCE_ATTRIBUTES = b'/.gitattributes text eol=lf\n/project.openhmi.json text eol=lf\n/assets/*.webp binary\n'
 
 
@@ -42,7 +44,7 @@ class SourceAsset(StrictModel):
 
 class ProjectSource(StrictModel):
     format: Literal['openhmi.source']
-    version: int = Field(ge=1, le=2)
+    version: int = Field(ge=1, le=3)
     project_id: str = Field(pattern=r'^[a-f0-9]{32}$')
     base_revision: int = Field(ge=1, le=9223372036854775807)
     base_hash: str = Field(pattern=r'^[a-f0-9]{64}$')
@@ -51,14 +53,29 @@ class ProjectSource(StrictModel):
     assets: dict[str, SourceAsset] = Field(default_factory=dict, max_length=1000)
     security_groups: list[DependencyName] = Field(default_factory=list, max_length=100)
     actions: list[DependencyName] = Field(default_factory=list, max_length=1000)
+    secret_references: dict[SecretTagName, Literal['destination-tag-initial']] = Field(default_factory=dict, max_length=5000)
+
+    @model_serializer(mode='wrap')
+    def serialize(self, handler):
+        data = handler(self)
+        if not self.secret_references:
+            data.pop('secret_references', None)  # Keep v1/v2 wire shape compatible.
+        return data
 
     @model_validator(mode='after')
     def unique_dependencies(self):
-        if self.version == 2:
+        if self.version >= 2:
             if self.base_project is None or digest(self.base_project.model_dump()) != self.base_hash:
-                raise ValueError('Source v2 requires a base snapshot matching base_hash')
+                raise ValueError('Source v2/v3 requires a base snapshot matching base_hash')
         elif self.base_project is not None:
             raise ValueError('Source v1 cannot carry a merge base; export v2 for three-way reconciliation')
+        if self.version == 3:
+            if not self.secret_references:
+                raise ValueError('Source v3 requires explicit secret references')
+            secret_projection(self.project, self.secret_references, require_redacted=True)
+            secret_projection(self.base_project, self.secret_references, require_redacted=True)
+        elif self.secret_references:
+            raise ValueError('Secret references require source v3')
         if len(set(self.security_groups)) != len(self.security_groups) or len(set(self.actions)) != len(self.actions):
             raise ValueError('Source dependency names must be unique')
         return self
@@ -160,7 +177,7 @@ def read_source(directory):
     return read_source_files(directory)[0]
 
 
-def export_source(database, directory):
+def export_source(database, directory, *, secret_tags=()):
     """Read one SQLite transaction; never migrate, configure or apply a project."""
     path = Path(database).resolve(strict=True)
     target = Path(directory).absolute()
@@ -178,6 +195,10 @@ def export_source(database, directory):
         project_id = db.execute('SELECT project_id FROM project_storage WHERE id=1').fetchone()[0]
         tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         groups = sorted(row[0] for row in db.execute('SELECT name FROM security_group')) if 'security_group' in tables else []
+        references = {name: 'destination-tag-initial' for name in secret_tags}
+        if len(references) != len(secret_tags):
+            raise ValueError('Secret tag names must be unique')
+        project = secret_projection(project, references)
         data = project.model_dump()
         controls = [*data['controls'], *(c for s in data['screens'] for c in s['controls']),
                     *(c for f in data['faceplates'] for c in f['controls'])]
@@ -195,10 +216,10 @@ def export_source(database, directory):
                 raise ValueError('Source images exceed 48 MiB')
             assets[identifier] = SourceAsset(path=f'assets/{identifier}.webp', name=name, media_type=media_type)
             payloads[f'assets/{identifier}.webp'] = raw
-        source = ProjectSource(format='openhmi.source', version=2, project_id=project_id,
+        source = ProjectSource(format='openhmi.source', version=3 if references else 2, project_id=project_id,
             base_revision=state['draft_revision'], base_hash=digest(data), project=project,
             base_project=project.model_copy(deep=True),
-            assets=assets, security_groups=groups, actions=actions)
+            assets=assets, security_groups=groups, actions=actions, secret_references=references)
         validate_bindings(source)
     payloads['project.openhmi.json'] = json_bytes(source.model_dump())
     payloads['.gitattributes'] = SOURCE_ATTRIBUTES

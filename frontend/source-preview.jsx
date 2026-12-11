@@ -65,7 +65,8 @@ export function SourcePreview({ catalog }) {
       const screenId = projectScreens(project).some(screen => screen.id === snapshot?.screenId) ? snapshot.screenId : 'overview';
       const html = snapshotDocument(renderSourceSnapshot(project, screenId, catalog, live), css, images);
       if (generation.current !== current) { releasePreviewImages(images); return; }
-      setSnapshot({ project, images, css, html, screenId, hash: data.candidate_hash, revision: data.draft_revision });
+      setSnapshot({ project, images, css, html, screenId, hash: data.candidate_hash, revision: data.draft_revision,
+        secretReferences: Object.keys(request.source.secret_references ?? {}).sort() });
       images = null;
       setConfirmed(true); setMessage('Validated read-only preview. No draft was staged or applied.');
     } catch (error) {
@@ -126,6 +127,7 @@ export function SourcePreview({ catalog }) {
       </select><details><summary>Base / local / current values</summary><pre>{JSON.stringify({ base: item.base, local: item.local, current: item.current }, null, 2)}</pre></details></label>)}</fieldset>}
     {report?.diagnostics?.map((item, index) => <p role="alert" key={index}>{item.code}: {item.message}</p>)}
     {snapshot && <section aria-label="Last valid source preview"><p>Candidate {snapshot.hash} · reviewed draft revision {snapshot.revision}</p>
+      {snapshot.secretReferences.length > 0 && <p>Destination-only initial values: {snapshot.secretReferences.join(', ')}. Source placeholders are empty; staging retains the destination values.</p>}
       <label>Preview screen<select value={snapshot.screenId} onChange={event => renderCached(event.target.value)}>{projectScreens(snapshot.project).map(screen => <option key={screen.id} value={screen.id}>{screen.title}</option>)}</select></label>
       <button onClick={() => renderCached()}>Refresh cached values</button>
       <p>Read-only snapshot: scripts, camera frames, history polling and control actions do not run. Stage a reviewed request through the existing source API; Apply remains separate.</p>

@@ -1107,6 +1107,15 @@ not close hardware or operator acceptance gates.
      state. Staging and Apply remain separate. Secret references and Python-source
      ownership/transfer remain open in #20; continuous live preview is deferred.
 
+103. Added opt-in source-v3 destination-only string-tag initial references.
+     Export masks both snapshots and their base hash; validation/preparation and
+     previews never resolve omitted values. Staging resolves from the current
+     destination under the existing revision/transaction fence, with private
+     recoveries and reference provenance. Missing/incompatible targets reject.
+     V1/v2 wire compatibility remains; runtime credential storage and general
+     secret providers are outside this scope. Python-source ownership/transfer
+     remains open under #20.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1121,8 +1130,9 @@ The initial [configuration source CLI](project-source.md) is delivered under
 [#20](https://github.com/votecoffee/OpenHMI/issues/20), with revision/base-checked
 draft staging and preserved Apply/authorization/audit ownership. The two-clone
 Git/clean-checkout workflow is proven locally, with explicit source-v2 three-way
-data previews and choices plus last-valid rendered snapshots. Next define secret
-references and Python-source ownership/transfer. Continuous live source preview
+data previews and choices plus last-valid rendered snapshots and scoped
+destination-only initial references. Next define Python-source ownership/transfer.
+Continuous live source preview
 is deferred; the snapshot page intentionally does not operate controls.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a

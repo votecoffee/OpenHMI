@@ -801,8 +801,10 @@ Invalid combined configurations cannot stage. **Source preview** now renders
 read-only screen snapshots, retains the last valid screen on failed edits, and
 lets you review/download explicit conflict choices. Cached values are shown only
 for unchanged bindings; preview adds no acquisition or control actions. Staging
-and Apply remain separate. Continuous live preview, secret references and
-Python-source transfer remain planned.
+and Apply remain separate. Opt-in `export --secret-tag NAME` uses source v3 to
+omit selected string-tag initial values and retain the destination values at
+staging; preview stays redacted. This is source omission, not a credential vault.
+Continuous live preview and Python-source transfer remain planned.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

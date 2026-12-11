@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 test.use({ baseURL: 'http://127.0.0.1:8766' });
 const python = fileURLToPath(new URL('../../.venv/Scripts/python.exe', import.meta.url));
 const root = fileURLToPath(new URL('../../', import.meta.url));
-function sourceRequest(state, project, image = false) {
+function sourceRequest(state, project, image = false, secret_tags = []) {
   const result = spawnSync(python, ['-m', 'tests.source_preview_fixture'], { cwd: root,
-    input: JSON.stringify({ state, project, image }), encoding: 'utf8', timeout: 30000 });
+    input: JSON.stringify({ state, project, image, secret_tags }), encoding: 'utf8', timeout: 30000 });
   expect(result.status, result.stderr).toBe(0);
   return JSON.parse(result.stdout);
 }
@@ -23,7 +23,8 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
   await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });
   const original = await (await page.request.get('/api/project')).json();
   try {
-    await save(page, { title: 'Applied baseline', tags: [{ name: 'Dose', type: 'number', writable: true, initial: 12.5 }],
+    await save(page, { title: 'Applied baseline', tags: [{ name: 'Dose', type: 'number', writable: true, initial: 12.5 },
+      { name: 'CameraToken', type: 'string', initial: 'SYNTHETIC_PRIVATE_PREVIEW_INITIAL' }],
       controls: [{ id: 'value', kind: 'numeric', label: 'Applied value', tag: 'Dose' }] });
     const state = await (await page.request.get('/api/project')).json();
     const candidate = structuredClone(state.draft);
@@ -33,8 +34,10 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
       { kind: 'button', id: 'action', label: 'Never invoke', action: 'toggle_motor' },
       { kind: 'trend', id: 'history', label: 'No history polling', tags: ['Dose'] },
       { kind: 'web_browser', id: 'camera', label: 'No camera navigation', hosts: '192.0.2.99', port: 443 },
+      { kind: 'text', id: 'secret_readout', label: 'Destination reference', tag: 'CameraToken' },
     ];
-    const body = sourceRequest(state, candidate, true);
+    const body = sourceRequest(state, candidate, true, ['CameraToken']);
+    expect(JSON.stringify(body)).not.toContain('SYNTHETIC_PRIVATE_PREVIEW_INITIAL');
     const errors = [], work = [], leases = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => {
@@ -49,6 +52,8 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
     await expect(page.getByRole('status', { name: 'Source preview status' })).toContainText('Validated read-only preview');
     const frame = page.frameLocator('iframe[title="Read-only source screen preview"]');
     await expect(frame.getByText('Authored preview', { exact: true })).toBeVisible();
+    await expect(page.getByText('Destination-only initial values:', { exact: false })).toContainText('CameraToken');
+    await expect(frame.locator('body')).not.toContainText('SYNTHETIC_PRIVATE_PREVIEW_INITIAL');
     await expect(frame.locator('[data-control="stepper"] .hmi-value')).toHaveText('12.50');
     await expect(frame.locator('[data-control="image"] img')).toHaveAttribute('src', /^blob:/);
     await expect(frame.locator('[data-control="button"] button')).toBeDisabled();

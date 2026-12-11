@@ -23,12 +23,13 @@ there is no force-overwrite option. A disk-write failure may leave a partial new
 directory; validation will reject incomplete source. It does not alter the
 database or replace an existing source directory.
 
-## Formats v1 and v2
+## Formats v1, v2 and v3
 
 The directory contains `project.openhmi.json`, `.gitattributes` and referenced
 canvas images under `assets/<content-hash>.webp`. The JSON document has:
 
-- `format: "openhmi.source"`, `version: 2` for new exports. Version 1 remains
+- `format: "openhmi.source"`, `version: 2` for ordinary new exports, or version 3
+  when explicitly exporting destination-only references. Version 1 remains
   readable for conservative reconciliation; it cannot request a three-way merge.
 - The stable `project_id`, exported draft `base_revision` and normalized
   `base_hash`, used as the reconciliation anchor. Editing the source
@@ -62,9 +63,53 @@ attributes. Export continues to refuse existing directories.
 This is configuration source, not a complete backup. Unreferenced images, recipe
 records/images, accounts, audit/history tables, runtime values and executable
 Python files are excluded. Connection routes and authored tag initial values
-remain configuration and are included. A secret-reference convention and Python
-source ownership/round-trip workflow remain to be designed; no resolved account
-credentials are copied from security tables.
+remain configuration and are included unless explicitly referenced as below.
+Python source ownership/round-trip workflow remains to be designed; no resolved
+account credentials are copied from security tables.
+
+## Destination-only initial-value references
+
+To omit selected string-tag initial values from configuration source, repeat
+`--secret-tag NAME` on export:
+
+```powershell
+.\.venv\Scripts\python.exe -m openhmi.source_cli export C:\Projects\LineA.openhmi.sqlite3 C:\Projects\LineA-source --secret-tag CameraToken
+```
+
+This opt-in export uses source v3. `secret_references` maps the exact logical tag
+name to `"destination-tag-initial"`; both `project` and `base_project` contain an
+empty-string placeholder for that initial value. The base hash covers this masked
+configuration, so it contains no hash of the omitted value. References require
+existing string tags with string initial values. Unknown/duplicate names,
+non-string tags, nonempty source placeholders and unsupported reference types
+reject. Referenced tags must remain present as string tags in both source
+snapshots and the destination. Rename/removal requires an explicit new source
+workflow; there is no automatic fallback to an empty value.
+
+Preparation and offline validation never resolve these references. Preview
+projects, differences, conflicts and candidate hashes remain masked. The rendered
+page lists destination-only names and withholds cached values whose initial
+definition differs. At explicit staging, the existing revision-fenced transaction
+uses the destination draft's current initial value. Three-way merge also keeps a
+newer destination value without placing it into merge conflicts. The stage receipt
+hash identifies the masked candidate, matching preview; ordinary unreferenced
+projects retain their existing hash behavior.
+
+Recovery stays destination-owned: server, source and merged recovery projects can
+contain the resolved destination value. Source recovery uses the value at staging
+for both its base and local snapshots, not an omitted historical secret. Audit
+metadata records the source version and reference declarations, without resolved
+values. Existing private project/history/recovery access and complete backups
+still apply. No Apply, active state or transport change occurs during staging.
+
+This protects only explicitly selected initial values in source/preview. It is
+not encrypted runtime storage or a general credential vault. Other configuration,
+tag names, images and repeated copies of a value are not automatically scanned or
+redacted. Existing runtime readers and backups can still access saved initial
+values. No environment variable, filesystem, network or account-password provider
+is supported. Ordinary exports remain v2 with the same wire shape; v1/v2 import
+compatibility is retained. Older tools reject v3 explicitly. Preserve the database
+and backups: a referenced export alone cannot recover omitted values.
 
 ## Offline validation and results
 
@@ -149,7 +194,7 @@ read-only rendered snapshot; continuous live source preview remains separate.
 
 ## Three-way source reconciliation
 
-Source v2 can compare the saved base, authored `project` and current destination
+Source v2/v3 can compare the saved base, authored `project` and current destination
 draft using the same ID-aware rules as project-history merges. It combines
 independent changes and reports overlapping values as conflicts; it does not run
 Git or rewrite either source snapshot. Obtain a fresh destination response and
@@ -194,7 +239,8 @@ audit may conservatively retain an uncertain dispatch receipt. Active configurat
 transport and Apply ownership remain unchanged. The page below uses this API
 for rendered snapshots and explicit conflict choices.
 
-New exports require tools/runtime with source-v2 support. Older readers reject
+Ordinary new exports require tools/runtime with source-v2 support; reference
+exports require v3 support. Older readers reject
 the new format explicitly; keep existing source copies for older deployments.
 The 16 MiB source-JSON budget includes both snapshots. No in-place source upgrade
 or automatic rewrite of a v1 project is performed.
@@ -261,7 +307,7 @@ Git line-ending/filter policy belongs to that author.
 ## Verification and remaining work
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_merge tests.test_source_git -v
+.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_merge tests.test_source_git tests.test_source_secrets tests.test_source_preview_contract -v
 ```
 
 Tests use synthetic SQLite projects and real relative WebP assets. They check
@@ -291,13 +337,19 @@ additions, strict v1 compatibility/v2 base integrity, invalid combined schemas a
 bindings, resolved-candidate permissions, CLI choice files, discarded local-image
 recovery and forced rollback of the merged recovery record.
 
+Reference fixtures exercise real CLI export/preparation, deterministic masked
+snapshots, strict stage/merge with a rotated destination value, redacted HTTP and
+rendered previews, invalid/missing targets, audit provenance and rollback after
+two recovery inserts. V1/v2 compatibility remains covered by the same suite.
+
 `test_source_preview_contract.py` and the headless browser fixture
 `tests/browser/source-preview.spec.mjs` cover actual API response compatibility,
 cached-value fencing, flow/canvas/UDT rendering, last-valid retention, conflict
 choices, private-state clearing and absence of preview writes/acquisition/history
 or camera requests. They use synthetic projects, without desktop capture.
 
-#20 remains open for secret references and Python-source ownership/transfer.
+#20 remains open for Python-source ownership/transfer. Scoped destination-only
+initial-value references are delivered; broader secret providers are deferred.
 Rendered snapshots and the two-clone Git/clean-checkout fixture are delivered;
 continuous live preview is not included. No new Windows
 executable, controller or endurance acceptance is claimed.

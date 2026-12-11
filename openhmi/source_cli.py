@@ -16,6 +16,8 @@ def main(argv=None):
     export = commands.add_parser('export', help='Export the saved draft from SQLite to a new source directory')
     export.add_argument('database')
     export.add_argument('directory')
+    export.add_argument('--secret-tag', action='append', default=[], metavar='NAME',
+                        help='Export a string tag initial as a destination-only reference (repeatable; source v3)')
     validate = commands.add_parser('validate', help='Validate source offline without executing Python or connecting PLCs')
     validate.add_argument('directory')
     prepare = commands.add_parser('prepare', help='Build a reviewed source transfer request without contacting the HMI')
@@ -50,7 +52,7 @@ def main(argv=None):
                 result = dict(version=1, valid=True, project_id=body.source.project_id,
                               expected_revision=body.expected_revision, output=args.output)
             else:
-                source = export_source(args.database, args.directory)
+                source = export_source(args.database, args.directory, secret_tags=args.secret_tag)
                 result = dict(version=1, valid=True, project_id=source.project_id, base_revision=source.base_revision)
         except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, RecursionError, HTTPException) as error:
             if isinstance(error, ValidationError):

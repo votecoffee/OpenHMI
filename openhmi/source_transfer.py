@@ -19,8 +19,8 @@ class SourceRequest(StrictModel):
 
     @model_validator(mode='after')
     def merge_requirements(self):
-        if self.reconciliation == 'merge' and (self.source.version != 2 or self.source.base_project is None):
-            raise ValueError('Three-way reconciliation requires a source v2 base snapshot')
+        if self.reconciliation == 'merge' and (self.source.version < 2 or self.source.base_project is None):
+            raise ValueError('Three-way reconciliation requires a source v2/v3 base snapshot')
         if self.reconciliation == 'strict' and self.choices:
             raise ValueError('Conflict choices require merge reconciliation')
         return self

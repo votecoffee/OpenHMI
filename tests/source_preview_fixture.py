@@ -11,6 +11,7 @@ from openhmi.project_models import Project
 from openhmi.project_source import ProjectSource, SourceAsset
 from openhmi.project_diff import digest
 from openhmi.source_transfer import SourceRequest
+from openhmi.source_secrets import secret_projection
 
 
 def request(data):
@@ -24,9 +25,12 @@ def request(data):
         assets[identifier] = SourceAsset(path=f'assets/{identifier}.webp', name='Synthetic preview image')
         images[identifier] = base64.b64encode(raw.getvalue()).decode('ascii')
         project['controls'].append(dict(kind='image', id='photo', label='Preview machine', image=identifier))
-    source = ProjectSource(format='openhmi.source', version=2, project_id=state['project_id'],
+    references = {name: 'destination-tag-initial' for name in data.get('secret_tags', [])}
+    base = secret_projection(base, references)
+    project = secret_projection(Project.model_validate(project), references)
+    source = ProjectSource(format='openhmi.source', version=3 if references else 2, project_id=state['project_id'],
         base_revision=state['draft_revision'], base_hash=digest(base.model_dump()), base_project=base,
-        project=Project.model_validate(project), assets=assets)
+        project=project, assets=assets, secret_references=references)
     return SourceRequest(source=source, project_instance=state['project_instance'], expected_revision=state['draft_revision'],
                          reason='Synthetic source preview', images=images).model_dump()
 

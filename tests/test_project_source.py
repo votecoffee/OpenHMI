@@ -53,6 +53,7 @@ class ProjectSourceTests(unittest.TestCase):
                 if file.is_file():
                     self.assertEqual(file.read_bytes(), (root / 'second' / file.relative_to(root / 'first')).read_bytes())
             manifest = (root / 'first' / 'project.openhmi.json').read_bytes()
+            self.assertNotIn('secret_references', read_json(manifest))
             self.assertTrue(manifest.endswith(b'\n'))
             self.assertNotIn(b'\r\n', manifest)
             self.assertNotIn(b'PRIVATE_', manifest)
@@ -72,7 +73,7 @@ class ProjectSourceTests(unittest.TestCase):
             export_source(database, root / 'files')
             manifest = root / 'files' / 'project.openhmi.json'
             original = manifest.read_bytes()
-            cases = [dict(version=3), dict(actions=[]), dict(security_groups=[]),
+            cases = [dict(version=4), dict(actions=[]), dict(security_groups=[]),
                      dict(security_groups=['Operators', 'Operators']), dict(actions=[''])]
             for changes in cases:
                 value = read_json(original)

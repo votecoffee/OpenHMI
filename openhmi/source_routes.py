@@ -61,6 +61,7 @@ def add_source_routes(app, store, security, validate, activity):
             return activity.run(http, 'project_source_stage', body.source.project_id,
                 dict(expected_revision=body.expected_revision, base_revision=body.source.base_revision,
                      base_hash=body.source.base_hash, reason=body.reason,
+                     source_version=body.source.version, secret_references=body.source.secret_references,
                      reconciliation=body.reconciliation, choices=body.choices), operation)
         return operation()
 
