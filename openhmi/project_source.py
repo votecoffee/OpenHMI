@@ -53,9 +53,9 @@ def json_bytes(data):
     return (json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('utf-8')
 
 
-def read_json(raw):
-    if len(raw) > MAX_SOURCE:
-        raise ValueError('Source JSON exceeds 16 MiB')
+def read_json(raw, *, max_bytes=MAX_SOURCE):
+    if len(raw) > max_bytes:
+        raise ValueError('Source JSON exceeds its byte limit')
     if raw.startswith(b'\xef\xbb\xbf'):
         raise ValueError('Use UTF-8 JSON without BOM')
 
@@ -109,7 +109,7 @@ def validate_bindings(source):
         source.project, supplied_images=source.assets)
 
 
-def read_source(directory):
+def read_source_files(directory):
     root = Path(directory).resolve(strict=True)
     manifest = root / 'project.openhmi.json'
     if manifest.is_symlink() or manifest.resolve().parent != root:
@@ -119,7 +119,7 @@ def read_source(directory):
     source = ProjectSource.model_validate(data)
     if source.assets.keys() != referenced_images(source.project):
         raise ValueError('Source asset manifest must match referenced images exactly')
-    total = 0
+    total, images = 0, {}
     for identifier, asset in source.assets.items():
         if len(identifier) != 64 or any(c not in '0123456789abcdef' for c in identifier) or asset.path != f'assets/{identifier}.webp':
             raise ValueError('Source assets require content-addressed relative paths')
@@ -132,8 +132,13 @@ def read_source(directory):
         if total > MAX_IMAGES:
             raise ValueError('Source images exceed 48 MiB')
         validate_image(identifier, raw)
+        images[identifier] = raw
     validate_bindings(source)
-    return source
+    return source, images
+
+
+def read_source(directory):
+    return read_source_files(directory)[0]
 
 
 def export_source(database, directory):

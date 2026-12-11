@@ -174,19 +174,22 @@ class ProjectStore:
     def save(self, request):
         return self._update(request.expected_revision, request.project)
 
-    def stage_data(self, expected_revision, prepare):
+    def stage_data(self, expected_revision, prepare, *, origin=None, advance_revision=False):
         """Stage a validated draft and its SQL assets in one rollback boundary.
 
         The caller's preparation is data-only; this never applies a project or
         invokes acquisition. Validation errors roll back assets and revision alike.
+        An explicit origin replaces restore provenance in the same transaction.
         """
         with self.transaction() as db:
             state = self._read()
             self.check_revision(state, expected_revision)
             project = prepare(db, state['draft'])
-            if not same(state['draft'], project.model_dump()):
+            if advance_revision or not same(state['draft'], project.model_dump()):
                 state['draft'] = project.model_dump()
                 state['draft_revision'] += 1
+            if origin is not None:
+                state['draft_origin'] = origin
             db.execute('UPDATE project SET state=? WHERE id=1', (encoded(state),))
             return state
 

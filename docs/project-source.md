@@ -2,8 +2,10 @@
 
 The initial [#20](https://github.com/votecoffee/OpenHMI/issues/20) increment exports
 the saved draft from a local SQLite project into deterministic source files and
-validates those files offline. It does not stage edits, merge Git changes, execute
-Python, start an HMI or Apply a project. SQLite remains authoritative for runtime,
+validates those files offline. A prepared request can now be reviewed and staged
+through protected HMI APIs. The CLI never contacts a server or stages edits by
+itself. Neither path merges Git changes, executes Python or Applies a project.
+SQLite remains authoritative for runtime,
 history, audit and security. Keep using complete backups for recovery.
 
 From a source checkout with the Python environment installed:
@@ -76,10 +78,64 @@ connection and does not inspect a PLC. Destination authorization, current catalo
 and revision checks must run again during future staging. No live preview is
 updated by this command, even for valid source.
 
+## Prepare, preview and stage
+
+After editing and validating source, obtain the current project instance from
+`GET /api/project` on the running destination HMI. For configured security, use
+an authenticated session with `project.edit`; keep cookie jars outside source.
+These examples use the default local port and an existing `cookies.txt` jar:
+
+```powershell
+$project = curl.exe --silent --show-error --cookie cookies.txt http://127.0.0.1:8000/api/project | ConvertFrom-Json
+.\.venv\Scripts\python.exe -m openhmi.source_cli prepare C:\Projects\LineA-source --project-instance $project.project_instance --reason "Reviewed screen edits" --output C:\Projects\LineA-request.json
+curl.exe --cookie cookies.txt --header "Content-Type: application/json" --data-binary "@C:\Projects\LineA-request.json" http://127.0.0.1:8000/api/project/source/preview
+```
+
+Review the returned changes, image count, candidate hash and draft revision.
+Preview is read-only. After review, explicitly stage the same request:
+
+```powershell
+curl.exe --cookie cookies.txt --header "Content-Type: application/json" --data-binary "@C:\Projects\LineA-request.json" http://127.0.0.1:8000/api/project/source/stage
+```
+
+`prepare` validates and bundles the exact source/asset bytes into a new request
+file. It refuses to overwrite an existing file. The expected revision comes from
+the exported source base. The transfer is bounded to 97 MiB, including base64
+image data; it does not install Python or accept server filesystem paths.
+
+The destination requires the same project ID, current project instance, draft
+revision and normalized base hash. An intervening edit or mismatched base returns
+409, leaving both source and server draft intact. There is no force-rebase option
+or three-way merge yet: retain your edits, export a fresh base and reconcile them
+explicitly. Editing base metadata to evade a conflict defeats this review check.
+
+Destination binding validation uses actual registered actions and security groups,
+not the source's declared names. Changes to identity-publication settings also
+require `security.manage`. Existing origin/permission checks apply. Referenced
+images are revalidated; missing images are inserted without replacing existing
+content or destination image names, within the project storage budget.
+
+Staging stores the candidate, missing images, server-draft recovery copy and
+source-candidate recovery copy in one SQLite transaction. Any storage/validation
+failure rolls them back together. It replaces obsolete restore provenance with
+the supplied source-change reason for eventual Apply history. The response
+contains `preserved_recoveries`, candidate hash and draft/active revisions. The
+draft revision advances once even for unchanged configuration, so the same
+request cannot be staged again after success. The
+existing activity journal records operator/reason and supplies operation/audit
+receipt headers. Responses are private/no-store. If storage or receipt finalization
+leaves an uncertain outcome, inspect draft/recoveries/activity before retrying;
+neither CLI nor endpoint automatically replays an operation.
+
+The active configuration, active revision, applied history and acquisition hold
+remain unchanged. Inspect the staged draft in the designer; Apply remains the
+existing separate authorized operation. Invalid candidates leave the last valid
+server draft and runtime untouched; a live source-preview UI is not implemented.
+
 ## Verification and remaining work
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests.test_project_source -v
+.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation -v
 ```
 
 Tests use synthetic SQLite projects and real relative WebP assets. They check
@@ -89,9 +145,14 @@ invalid schema/context/assets/JSON, CLI exit codes and exact preservation of an
 unrelated Python file that would raise if executed. CLI fixtures prohibit runtime
 startup and network sockets, including a configured enabled synthetic PLC route.
 
-#20 remains open for source reconciliation into a revision-checked draft,
-asset/history/audit ownership, last-valid-preview behavior, conflict preservation,
-secret references and the two-clone Git/clean-checkout fixture. No new Windows
+Reconciliation tests feed a real CLI-prepared request through SQL/HTTP preview and
+stage. They cover current destination permissions and bindings, foreign/stale/base
+conflicts, asset integrity, forced SQL rollback, audit/recovery receipts, preserved
+active/transport state and restart persistence. A repeated stage fails its stale
+revision check. CLI request files and source files remain unchanged by staging.
+
+#20 remains open for richer merge/live-preview behavior, secret references,
+Python-source ownership and the two-clone Git/clean-checkout fixture. No new Windows
 executable, controller or endurance acceptance is claimed.
 
 ## Design credit

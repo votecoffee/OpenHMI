@@ -130,6 +130,8 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     validate_bindings = create_binding_validator(application, security, canvas_images, web)
     from .control_package_routes import add_control_package_routes
     add_control_package_routes(app, store, canvas_images, security, validate_bindings)
+    from .source_routes import add_source_routes
+    add_source_routes(app, store, security, validate_bindings, activity)
 
     add_engineering_routes(app, store, application, security, web)
 

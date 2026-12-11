@@ -1073,6 +1073,14 @@ not close hardware or operator acceptance gates.
     existing outputs/Python are not overwritten. Source staging, conflict/preview
     handling, secret references and Git fixtures remain open.
 
+99. Added CLI request preparation and protected source preview/staging endpoints.
+    Project instance, stable ID, draft revision and base hash must match; conflicts
+    preserve both versions. Destination permissions/actions/groups and identity
+    management are rechecked. Missing assets, candidate draft and both recovery
+    copies commit atomically with existing activity receipts and source provenance.
+    Active configuration/history, transport and acquisition hold remain unchanged.
+    #20 remains open for richer merge/preview, secret references and Git fixtures.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1084,8 +1092,9 @@ The reviewed control-extension registry, two references and conformance fixture
 are delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
 Future registrations must use these contracts and retain strict saved schemas.
 The initial [configuration source CLI](project-source.md) is delivered under
-[#20](https://github.com/votecoffee/OpenHMI/issues/20); next define revision-checked
-draft reconciliation and keep Apply/authorization/audit ownership unchanged.
+[#20](https://github.com/votecoffee/OpenHMI/issues/20), with revision/base-checked
+draft staging and preserved Apply/authorization/audit ownership. Next prove the
+two-clone Git/clean-checkout workflow and define richer merge/preview behavior.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,
