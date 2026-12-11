@@ -85,6 +85,44 @@ images and a forced SQL failure after asset insertion. A headless browser case
 covers download, preview, staging and unsupported-version refusal. This is source
 software evidence, not Windows-package or controller acceptance.
 
+## Windows qualification
+
+The clean-source Windows x64 candidate from
+`a3175b977f4ae31519d4e64b4b3a76931bb39736` (implementation `466c408`) passes
+the native transfer drill in both folder and standalone formats:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| ZIP | `6fb18f970aa141d281bad85d692dc5ff44de5a6f783171bd96f51077eb7fca45` |
+| Standalone EXE | `ec831ccad580e7d93cd523bd2a73be936743d23a73a43636a1ac42b994c8ed80` |
+
+Both cases run self-check/preflight, export a grouped secondary-screen fragment,
+review missing dependencies, map UDT/group/connection IDs and stage image and
+translation data. They preserve locked backgrounds, fresh identities and
+container membership. Invalid versions/formats, damaged images and stale requests
+leave the saved project unchanged. A forced SQL failure after image insertion
+returns a storage error and leaves no imported images or draft revision behind.
+Restart retains the staged draft without applying it.
+
+Each format launches source, destination, restarted destination and rejection
+runtimes, all with acquisition held and no Python handler selection. Fixture
+connection definitions are disabled, fictitious names used only to exercise ID
+mapping; no enabled PLC connection exists. Applied-project snapshots, local tag
+values and held acquisition status remain unchanged by import. These are the
+native observations; source tests separately guard driver configuration calls.
+All eight console exits are zero, both owned jobs finish empty, and all six
+fixture SQLite integrity checks pass.
+
+The ZIP/archive manifest verifies 482 payload files. The standalone container
+independently matches nine embedded notice/help files. The generic folder-package
+security/edit/alarm/persistence/backup/restore baseline also passes on this
+candidate. The source browser workflow remains separate evidence for the UI;
+native checks exercise the actual frozen API and bundled page/assets.
+
+This is build-PC offline software qualification. It does not replace public
+Alpha 1 or establish clean-station/domain, physical operator-display, controller
+or endurance acceptance. No PLC access or soak was performed.
+
 The maintained Windows drill is `scripts/verify-packaged-controls.py`. Give it
 `--executable`, the matching `--archive` and a new `--work` folder. It prepares
 synthetic source/destination/rejection libraries, keeps acquisition held, and

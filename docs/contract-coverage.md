@@ -665,7 +665,16 @@ metadata, source image names and unused translations are excluded. Invalid
 types/versions/dependencies, stale requests, denied access, image corruption/budget
 and a forced SQL failure preserve draft/live state; inserted image rows roll back
 with the failed draft write. A headless download/preview/stage workflow proves
-that active state remains unchanged. Windows/controller proof remains separate.
+that active state remains unchanged. Controller proof remains separate.
+
+The [recorded Windows candidate](control-packages.md#windows-qualification) now
+also passes export/mapping/staging/restart/rejection in folder and standalone
+formats. These native API cases preserve applied snapshots, local values and
+acquisition hold, reject malformed/stale packages and roll image rows back after
+a forced SQL failure. All eight runtimes exit zero, both owned jobs empty and
+six fixture databases pass integrity checks. Manifest/archive, independent
+standalone notices and the generic package baseline pass. Source browser results
+remain separate from native API/assets evidence.
 
 ### Worker command proposals
 

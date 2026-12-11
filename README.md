@@ -694,6 +694,8 @@ groups and placed UDT faceplates to portable JSON. Import previews tag/group
 mappings, includes required images/translations, and stages an atomic draft with
 fresh instance IDs. Apply remains a separate step. See
 [portable control packages](docs/control-packages.md) for format limits and usage.
+The recorded Windows ZIP/standalone candidate now passes transfer, restart and
+atomic-rejection checks; the public Alpha 1 download remains unchanged.
 
 See [the live builder architecture](docs/architecture.md) for requirements and the
 Anvil, Puck and Craft.js assessment. Puck is the current editor foundation; Anvil

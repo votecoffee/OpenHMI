@@ -38,15 +38,15 @@ Milestone numbers are sequence labels, not promised release dates.
 
 The contributor/review workflow is delivered; the remaining items are planned,
 not new acceptance conditions for the published alpha. GitHub issues hold the
-detailed scope and exit criteria. Python worker isolation is delivered; next are
-portable controls and faceplates. Complete the shared contracts before the later
+detailed scope and exit criteria. Worker isolation and portable controls are delivered; next is
+the versioned control-extension contract. Complete the shared contracts before the later
 extensions; deliver new controls individually rather than as one palette rewrite.
 
 | Order | Planned increment | Exit gate | Tracking |
 | --- | --- | --- | --- |
 | 1 (delivered) | Focused contributor skills and acceptance-based review | [Workflow and repository skills](contributor-workflow.md) cover authoring contracts, evidence, compatibility and both Windows release formats; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
 | 2 (delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore, Diagnostics recovery, declared cached tag inputs and parent-owned command proposals. The recorded Windows ZIP/standalone and both managed-launch cases pass combined qualification. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
-| 3 (v1 delivered) | Portable control/group/UDT faceplate packages | [Data-only fragments](control-packages.md) provide a transfer page, dependency/mapping preview, fresh identities and atomic draft/image staging. Grid/canvas, nested UDT members, groups, images, translations and destination connection IDs have source/browser proof. Windows qualification remains a follow-up gate. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
+| 3 (delivered) | Portable control/group/UDT faceplate packages | [Data-only fragments](control-packages.md) provide dependency review, fresh identities and atomic draft/image staging. Source/browser and recorded Windows ZIP/standalone checks cover typed UDT/group/connection mapping, images/translations, restart persistence and atomic rejection. No Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
 | 6 | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
@@ -1029,14 +1029,25 @@ not close hardware or operator acceptance gates.
     IDs map explicitly. Source/API/browser checks pass; frozen-package acceptance
     remains in #18.
 
+94. Qualified portable controls in clean-source Windows folder and standalone
+    executables. Native export/mapping/staging preserves UDT contracts, groups,
+    images, translations, locked backgrounds and container membership. Invalid
+    packages and a forced SQL failure leave draft/assets unchanged. Staging
+    survives restart while applied state and held acquisition status remain
+    unchanged. Eight runtime exits are clean, both jobs empty and six fixture
+    integrity checks pass. ZIP identity, standalone notices and the existing
+    package baseline pass. #18's software gate is delivered; public Alpha 1,
+    target-station/controller/endurance acceptance remain separate.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
 The offline candidate acceptance handoff is delivered. The pilot remains offline.
 The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
 The scoped Python worker increment [#17](https://github.com/votecoffee/OpenHMI/issues/17) is delivered.
-Next finish Windows qualification for
-[portable controls/faceplates #18](https://github.com/votecoffee/OpenHMI/issues/18).
+Portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18) are delivered.
+Next define the versioned control-extension contract and conformance fixture
+under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,
