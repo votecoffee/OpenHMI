@@ -1310,6 +1310,15 @@ not close hardware or operator acceptance gates.
      public release and installed runtimes unchanged. Next release verification/
      promotion and offline station review; #15 open, no PLC or soak testing.
 
+126. Published separate Alpha 2 from clean 46ac70e with Python 3.14.11. Rebuilt
+     browser/ZIP/standalone, then reran all four worker/transport launch cases,
+     package baseline, standalone edit/alarm/console stop, manager install/update/
+     rollback and managed lifecycle/SQL integrity. Six headless operator/designer
+     workflows, 42 focused tests and the native disconnect probe pass. All four
+     public asset downloads match local hashes; Alpha 1 remains available. Retained
+     108-entry evidence archive/specs/inputs; README links updated. Next offline
+     target-station review when available; #15 stays open, no PLC or soak acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

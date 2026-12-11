@@ -4,7 +4,7 @@
 
 Build and change an HMI live, without web development skills. Customize it with Python.
 
-**[Download Windows EXE](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.exe)** · [Portable ZIP](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip) · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1)
+**[Download Windows EXE](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.exe)** · [Portable ZIP](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.zip) · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.2)
 
 <img src="docs/media/application.png" alt="OpenHMI running a local mixing-cell screen with a tank, gauge, live trend, bounded input and alarm controls" width="1440" />
 
@@ -84,15 +84,15 @@ logic, memory-copy behavior and hardware acceptance remain open.
 ### Portable Windows preview
 
 The portable Windows x64 package includes Python, dependencies and browser assets.
-For the [single-file executable](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.exe),
+For the [single-file executable](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.exe),
 no extraction or installation is needed:
 
 ```powershell
-.\OpenHMI-0.1.0a1-windows-x64.exe --open-browser
+.\OpenHMI-0.1.0a2-windows-x64.exe --open-browser
 ```
 
 Or use the ZIP bundle:
-[Download the portable app](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.1/OpenHMI-0.1.0a1-windows-x64.zip),
+[Download the portable app](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.zip),
 extract the complete ZIP, open its `OpenHMI` folder, then run:
 
 ```powershell
@@ -200,11 +200,12 @@ the page reports an unavailable capability without crashing. See
 Current source launches also offer an explicit `--http-loop selector` option for
 investigating Windows connection-close resets. The default is unchanged; selector
 has Windows socket/pipe/subprocess limits. See the [option and bounded disconnect
-probe](docs/runtime-and-projects.md#optional-http-selector-loop). Existing downloadable
-packages have not been rebuilt for this option.
+probe](docs/runtime-and-projects.md#optional-http-selector-loop). Alpha 2 includes
+this option; the release qualification uses the default `auto` mode.
 The Python 3.14.11 candidate has passed targeted cleanup, bounded disconnect and
 source regressions, plus [both frozen formats and managed-launch qualification](docs/patched-runtime-qualification.md).
-Installed runtimes and downloadable OpenHMI packages have not been replaced.
+[Alpha 2](docs/releases/v0.1.0-alpha.2.md) now bundles Python 3.14.11; existing
+installed runtimes are not modified automatically.
 
 Use **Theme** for saved Standard, Dense or Touch density, Standard gray or Light
 gray surfaces, text scale and a station brand. **Apply live** publishes it across

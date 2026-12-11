@@ -3,7 +3,7 @@
 Use this checklist when preparing or reviewing a release. It describes evidence
 to collect, not permission to publish or to replace existing release assets.
 The [Windows package guide](windows-package.md) owns build/runtime commands;
-[Alpha 1](releases/v0.1.0-alpha.1.md) is a completed example, not proof for a new build.
+[Alpha 2](releases/v0.1.0-alpha.2.md) is a completed example, not proof for a new build.
 
 ## Source and build identity
 

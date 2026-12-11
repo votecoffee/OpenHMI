@@ -1,11 +1,11 @@
 # OpenHMI portable Windows preview
 
-Download the self-contained [Windows x64 alpha](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.1).
+Download the self-contained [Windows x64 alpha](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.2).
 Extract the complete ZIP and double-click `OpenHMI/Start-OpenHMI.cmd`, or use
 the commands below. The [local showcase](showcase.md) is a separate optional
 backup download and contains no PLC connection.
 
-The same release also includes `OpenHMI-0.1.0a1-windows-x64.exe`, a single-file
+The same release also includes `OpenHMI-0.1.0a2-windows-x64.exe`, a single-file
 application. Run it with `--open-browser`; no `_internal` folder or extraction is
 needed. Both formats keep projects in the normal external project library. The
 single-file app extracts its bundled runtime to a temporary directory at startup;
@@ -16,10 +16,11 @@ Python dependencies, browser designer/runtime, Noto font and configured flag
 assets. The HMI developer needs Windows x64 and a browser; no Python, Node, npm
 or internet connection is needed to run the extracted package.
 
-The public Alpha 1 uses CPython 3.14.3. A separate private 3.14.11 candidate has
-[bounded frozen/managed qualification](patched-runtime-qualification.md); the
-downloadable assets have not been replaced. A clean Windows machine, target account/domain, controller and operator
-display still require acceptance. No Windows service is installed by this preview.
+The public [Alpha 2](releases/v0.1.0-alpha.2.md) bundles CPython 3.14.11 and has
+its own clean-source package, runtime and public-download checks. The earlier
+[private qualification](patched-runtime-qualification.md) retains its separate
+artifact identities. A clean Windows machine, target account/domain, controller
+and operator display still require acceptance. No Windows service is installed by this preview.
 
 ## Start and stop
 

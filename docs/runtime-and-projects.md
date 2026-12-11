@@ -87,6 +87,8 @@ restore procedure are retained outside disposable scratch. A subsequent full-run
 pinned-build candidate now has [frozen/managed qualification](patched-runtime-qualification.md).
 That matrix is distinct from embed/source qualification and target-station
 acceptance. No installed Python, project environment or public binary was replaced.
+The subsequent [Alpha 2 release](releases/v0.1.0-alpha.2.md) has separate
+clean-source frozen checks and public asset hashes; it leaves installed environments intact.
 
 ## Browser origin capabilities
 

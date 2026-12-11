@@ -4,7 +4,9 @@ The 2026-12-11 private candidate uses clean application source
 `314a20813cad65f30fbda29423ad1bc61bced7c2`, standard CPython 3.14.11 x64,
 PyInstaller 6.22.3 and the unchanged dependency versions in
 `requirements/windows-build.lock`. This is build-PC software qualification;
-the public Alpha 1 assets and installed runtimes were not replaced.
+the public Alpha 1 assets and installed runtimes were not replaced during that checkpoint.
+A subsequent [Alpha 2 release](releases/v0.1.0-alpha.2.md) uses a new clean-source
+build and its own verification; the private hashes below are not release hashes.
 
 | Artifact | Bytes | SHA-256 |
 | --- | ---: | --- |
