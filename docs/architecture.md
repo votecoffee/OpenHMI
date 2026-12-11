@@ -195,6 +195,11 @@ paths, authorization, revision guards and lock ownership.
   exports. The annotation bundle has no live-tag/edit/write/security dependency.
   Configured visibility/enable/color bindings still belong to the shared parent
   conditional wrapper, rather than the annotation renderer itself.
+  Progress scale/normalization rendering lives with the existing process controls
+  in `process-controls.jsx`; its palette imports that canonical owner, while
+  `display-controls.jsx` forwards the identical legacy function. The latter keeps
+  simple cached scalar/quality readouts together as one small family. Process
+  renderers must not import the facade, palette/editor or audited write helpers.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and

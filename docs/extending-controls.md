@@ -57,6 +57,9 @@ Static labels/symbols and their catalog belong to `annotation-controls.jsx`.
 Preserve their `display-controls.jsx` exports and import canonical owners from
 palette code. Keep renderer localization/geometry separate from tag acquisition;
 the common conditional wrapper owns configured visibility/enable/color bindings.
+Scaled progress rendering belongs to `process-controls.jsx`, alongside the other
+process readouts. Preserve the `display-controls.jsx` compatibility export and
+avoid importing the facade or write/editor services back into the process family.
 Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
 controls own sample quality and scale validation; graphics receive the resulting
 position/validity rather than reading live tags or importing palette code.

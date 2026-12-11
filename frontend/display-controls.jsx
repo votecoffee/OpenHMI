@@ -28,25 +28,7 @@ export function NumericDisplay({ id, label, tag, unit, decimals, puck }) {
 
 export { annotationSymbols, StaticLabel, ScreenSymbol } from './annotation-controls.jsx';
 
-export function ProgressBar({ id, label, tag, unit, decimals, minimum, maximum, puck }) {
-  const { value, valid, problem } = useValue(tag, 'number');
-  const { text, ui } = useLocalization();
-  const title = text(`control.${id}.label`, label);
-  const reading = valid ? `${value.toFixed(decimals)} ${text(`control.${id}.unit`, unit)}`.trim() : '';
-  const span = maximum - minimum;
-  const outside = valid && (value < minimum || value > maximum);
-  return <article className="hmi-control hmi-progress" data-control="progress">
-    <span className="hmi-label">{title}</span>
-    {valid ? <strong className="hmi-value">{reading}</strong> : <Quality problem={problem} tag={tag} />}
-    {!(0 < span && Number.isFinite(span)) ? <Quality problem="badRange" /> : valid && <>
-      <progress aria-label={title} aria-valuetext={reading} max={1}
-        value={Math.max(0, Math.min(1, (value - minimum) / span))} />
-      <div className="analog-scale"><span>{minimum}</span>
-        {outside && <strong>{ui('outOfScale')}</strong>}<span>{maximum}</span></div>
-    </>}
-    <TagReference tag={tag} puck={puck} />
-  </article>;
-}
+export { ProgressBar } from './process-controls.jsx';
 
 export { TimeDisplay } from './time-display.jsx';
 

@@ -1391,6 +1391,14 @@ not close hardware or operator acceptance gates.
      focused tests and the canvas drag/save/Apply/highlight workflow pass. Docs
      updated; Alpha 2 unchanged, no PLC or soak/native-display acceptance.
 
+135. Completed #31's readout-family boundary: unchanged progress rendering now
+     belongs to existing process-controls, with canonical palette import and
+     identical legacy export. Small cached scalar/quality readouts remain together.
+     New contracts cover schema/serializer identity, normalized/clamped scale,
+     out-of-range/invalid-range/quality/localization and no editor/write back-edge.
+     34 focused tests and the secured entry/progress workflow pass. Docs updated;
+     Alpha 2 unchanged, source/offline only, no PLC or soak/native acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

@@ -3,8 +3,7 @@ import { Sparkline, LiveTrend, TrendFields } from './trend.jsx';
 import { TrendRecordingFields } from './trend-recording.jsx';
 import { PieChart, LiveChart, XYChart } from './charts.jsx';
 import { XYFields, chartSeries } from './chart-fields.jsx';
-import { ProgressBar } from './display-controls.jsx';
-import { SetpointComparison, AnalogRange } from './process-controls.jsx';
+import { SetpointComparison, AnalogRange, ProgressBar } from './process-controls.jsx';
 
 export function createProcessPalette(catalog, fields) {
   const {

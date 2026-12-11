@@ -812,6 +812,7 @@ The integrated Python IDE remains deferred.
 Grid authoring/presentation and focused readout/annotation modules retain
 compatible legacy exports. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 when extending controls; saved-project and operator behavior remain unchanged.
+Scaled progress rendering now shares the existing process-control family.
 
 Thank you to [Sergio Gallegos](https://github.com/sergiogallegos) and
 [OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI) for architectural and
