@@ -814,6 +814,8 @@ compatible legacy exports. See the [module boundaries](docs/architecture.md#modu
 when extending controls; saved-project and operator behavior remain unchanged.
 Scaled progress rendering now shares the existing process-control family.
 Canvas rendering also has an independent surface module with explicit editor callbacks.
+Historian export UI is separate from PLC engineering settings, with shared
+project-pinned search and download helpers.
 The server composition root also delegates browser-page and static-asset routes
 to a focused registrar, retaining lifecycle and resource ownership.
 

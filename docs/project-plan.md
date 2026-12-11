@@ -1415,6 +1415,14 @@ not close hardware or operator acceptance gates.
      trend cursor, zoom marquee and tab state. Direct surface excludes editor/image
      picker/API dependencies; docs updated. Alpha 2 unchanged, no PLC or soak.
 
+138. Delivered [#34](https://github.com/votecoffee/OpenHMI/issues/34)'s historian
+     export panel separation from PLC engineering settings. Component and remaining
+     engineering bodies compare unchanged; independent bundle excludes engineering
+     and canvas modules. Ten focused contracts and three browser workflows pass
+     for recorded/retired tags, UTC bounds, malformed search and project-pinned
+     bounded/complete CSV. README/ownership/coverage updated. Alpha 2 unchanged;
+     no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

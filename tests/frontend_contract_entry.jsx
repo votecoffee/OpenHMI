@@ -1,3 +1,4 @@
+import { historyExportContract } from './history_export_contract.jsx';
 import { projectDownloadPath } from '../frontend/project-download.mjs';
 import { sourcePreviewContract } from './source_preview_contract.jsx';
 import { themeContract } from './theme_contract.jsx';
@@ -57,6 +58,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'history_export') return historyExportContract(request);
   if (request.operation === 'canvas_surface') return canvasSurfaceContract(request);
   if (request.operation === 'progress') return progressContract(request);
   if (request.operation === 'annotations') return annotationContract(request);

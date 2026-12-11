@@ -207,6 +207,12 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/history-export.jsx` owns recorded-tag search/selection, time-window
+  entry and CSV download UI. `engineering.jsx` composes it with historian settings
+  and retains PLC browsing/configuration. The panel imports `history-api.mjs`
+  directly; its standalone graph excludes PLC engineering and canvas modules.
+  Existing download helpers retain project-instance checks, response validation
+  and timeout ownership; backend history staging/cleanup is unchanged.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and
