@@ -612,6 +612,8 @@ review; Python remains responsible for validating the complete project.
 New recovery selections supersede pending file/server-copy reads. Closing a
 review prevents late results from reopening it.
 History refreshes also ignore older replies and errors once a newer refresh starts.
+Malformed or mismatched revision comparisons show a retryable error and keep
+staging unavailable instead of reaching the renderer.
 Revisions supports comparison, screen-only/full-project
 draft staging and rollback into a new applied revision. See
 [project history, migration and recovery](docs/project-recovery.md). Previous browser-local GrapesJS prototype saves are

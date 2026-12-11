@@ -166,6 +166,15 @@ An older successful response cannot replace a newer list, and an older failure
 cannot post an availability alert after a newer refresh succeeds. Current-request
 failures still retain the last received lists and disable staging until recovery.
 Account/permission changes and page unmount invalidate pending refresh results.
+
+Revision comparison reads verify the requested revision/scope, a positive safe
+draft counter and the change rows needed for display. A malformed or mismatched
+reply produces **Revision comparison status** and removes the staging/export
+actions for that comparison. **Refresh project history** retries it. A valid
+response clears the error and retains the typed restore reason. Absent values
+and present JSON null/Boolean/array/object values remain supported. This checks
+the consumed response envelope; Python still owns complete project validation
+and reconstructs staged revisions from its stored history.
 Exported applied revision JSON is for inspection; use history staging or a
 complete backup for restoration.
 

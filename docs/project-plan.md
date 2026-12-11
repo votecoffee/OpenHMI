@@ -1256,6 +1256,15 @@ not close hardware or operator acceptance gates.
      and revision counters without writes; current failures still retain data and
      block staging. #15 remains open and pilot offline; no PLC or soak testing.
 
+121. Reproduced a renderer crash from a malformed revision comparison. Added a
+     focused comparison reader/validator for revision/scope, safe draft counters,
+     export project envelope and rendered change values. Unconfirmed comparisons
+     show independent retry feedback and expose no staging/export actions; valid
+     retries retain the restore reason. Actual SQL/HTTP-to-JavaScript and browser
+     regressions cover both scopes, malformed rows, mismatches, nullable values
+     and unchanged revisions without writes. Python owns full project validation;
+     #15 remains open, pilot offline, no PLC or soak testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

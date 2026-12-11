@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { api, json } from './api.mjs';
-import { readProjectHistorySnapshot } from './project-history-api.mjs';
+import { readProjectHistorySnapshot, readRevisionComparison } from './project-history-api.mjs';
 import { SecurityContext, allowed } from './security.jsx';
 import { scanBrowserRecoveries, removeReviewedRecovery, recoveryPrefix } from './recovery-cache.mjs';
 import { BrowserRecoveryCleanup } from './recovery-cleanup.jsx';
@@ -75,6 +75,7 @@ export function ProjectHistory() {
   const [data, setData] = useState(null), [recovery, setRecovery] = useState(null);
   const [before, setBefore] = useState(null), [recoveryBefore, setRecoveryBefore] = useState(null);
   const [compare, setCompare] = useState(null), [selected, setSelected] = useState(null), [scope, setScope] = useState('screens');
+  const [comparisonError, setComparisonError] = useState('');
   const [reason, setReason] = useState('Restore reviewed screen revision');
   const [message, setMessage] = useState(''), [candidate, setCandidate] = useState(null), [busy, setBusy] = useState(false);
   const [browserCopies, setBrowserCopies] = useState([]);
@@ -120,10 +121,10 @@ export function ProjectHistory() {
   useEffect(() => { if (permitted) refresh(); }, [permitted, before, recoveryBefore, session?.user?.name, session?.user?.provider]);
   useEffect(() => {
     let stopped = false;
-    setCompare(null);
-    if (selected !== null) readProjectHistorySnapshot(`/api/project/revisions/${selected}/compare?scope=${scope}`).then(result => { if (!stopped) setCompare(result); }).catch(error => { if (!stopped) setMessage(error.message); });
+    setCompare(null); setComparisonError('');
+    if (permitted && selected !== null) readRevisionComparison(selected, scope).then(result => { if (!stopped) setCompare(result); }).catch(error => { if (!stopped) setComparisonError(error.message); });
     return () => { stopped = true; };
-  }, [selected, scope, comparisonGeneration]);
+  }, [selected, scope, comparisonGeneration, permitted, session?.user?.name, session?.user?.provider]);
   async function stage() {
     setBusy(true);
     try { const result = await api(`/api/project/revisions/${selected}/stage`, json('POST', { expected_revision: compare.draft_revision, scope, reason })); setMessage(`Staged draft ${result.draft_revision}. Previous draft retained as recovery ${result.preserved_recovery_id}. Open the editor to review and Apply live.`); setCompare(null); setSelected(null); await refresh(); }
@@ -153,6 +154,7 @@ export function ProjectHistory() {
     <table className="project-changes"><thead><tr><th>Revision</th><th>Recorded user / time</th><th>Reason / source</th><th /></tr></thead><tbody>{data?.items.map(item => <tr key={item.revision}><td>{item.revision}{item.revision === data.active_revision ? ' · active' : ''}{item.baseline ? ' · baseline' : ''}</td><td>{item.actor} ({item.provider})<br />{item.timestamp}</td><td>{item.reason}{item.source_revision ? ` · derived from revision ${item.source_revision}` : ''}</td><td><button onClick={() => setSelected(item.revision)}>Compare revision {item.revision}</button></td></tr>)}</tbody></table>
     <button onClick={() => setBefore(null)}>Newest revisions</button> <button disabled={!!historyError || !data?.has_more} onClick={() => setBefore(data.next_before_revision)}>Older revisions</button>
     {selected !== null && <section aria-label="Revision comparison"><h2>Compare revision {selected}</h2><label>Restore scope<select aria-label="Restore scope" value={scope} onChange={event => setScope(event.target.value)}><option value="screens">Screens and presentation only</option><option value="project">Full project configuration</option></select></label>
+      {comparisonError && <p role="alert" aria-label="Revision comparison status">{comparisonError}</p>}
       {compare?.scope === scope && compare?.revision.revision === selected && <><p>Changes to the current draft:</p><Changes items={compare.changes} /><details><summary>Changes from the active project</summary><Changes items={compare.active_changes} /></details>
         <label>Restore reason<input aria-label="Restore reason" maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} /></label><button disabled={busy || !!historyError || !reason.trim()} onClick={stage}>Stage revision as draft</button><button onClick={() => exportCandidate({ project: compare.revision.project, revision: compare.revision.revision })}>Export revision JSON</button></>}
     </section>}

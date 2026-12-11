@@ -7,6 +7,7 @@ import { canvasTabsContract } from './canvas_tabs_contract.jsx';
 import { browserIdentityContract } from './browser_identity_contract.mjs';
 import { readRecoveryImportFile, recoveryImportCandidate } from '../frontend/recovery-import.mjs';
 import { recoveryReviewLoaderContract } from './recovery_review_loader_contract.mjs';
+import { isRevisionComparison } from '../frontend/project-history-api.mjs';
 import { controlExtensionContract } from './control_extension_contract.jsx';
 import { packageExportRequest, packageImportRequest, isPackagePreview } from '../frontend/control-package-api.mjs';
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
@@ -58,6 +59,7 @@ export async function contract(request) {
   if (request.operation === 'canvas_tabs') return canvasTabsContract(request);
   if (request.operation === 'browser_identity') return browserIdentityContract();
   if (request.operation === 'recovery_review_loader') return recoveryReviewLoaderContract(request.scenario);
+  if (request.operation === 'revision_comparison') return request.payloads.map(value => isRevisionComparison(value, request.revision, request.scope));
   if (request.operation === 'recovery_import') {
     let read = false;
     const file = { size: request.size ?? Buffer.byteLength(request.text, 'utf8'), text: async () => { read = true; if (request.read_error) throw new Error('Read failed'); return request.text; } };
