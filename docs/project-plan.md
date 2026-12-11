@@ -1441,6 +1441,16 @@ not close hardware or operator acceptance gates.
      draft ID/duplicate checks, metadata, faceplates, history and delayed browse.
      Docs updated; Alpha 2 unchanged, offline source only, no PLC or soak.
 
+141. Delivered [#37](https://github.com/votecoffee/OpenHMI/issues/37)'s trend
+     separation: pen editing, pure sample calculations and SVG trace/timeline
+     rendering have focused modules. Legacy editor identity, moved bodies and
+     remaining polling/capture/runtime bodies are preserved. Twelve focused tests
+     pass, including saved trend/recording fields, quality gaps, heartbeat expiry,
+     extreme scaling, interpolation, Boolean steps and shared harness regression.
+     Five browser workflows pass for editing/scales/lanes, sparkline quality,
+     heartbeat gaps, source recovery/no replay and fit-width cursor alignment.
+     Docs updated; Alpha 2 unchanged, offline source only, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

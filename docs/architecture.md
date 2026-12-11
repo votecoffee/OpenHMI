@@ -207,6 +207,14 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/trend.jsx` retains history polling, query/capture/window state and
+  live legend composition. `trend-fields.jsx` owns pen editing; the process palette
+  imports it directly and `trend.jsx` keeps the identical compatibility export.
+  `trend-samples.mjs` contains pure range, quality, held-heartbeat and cursor
+  calculations. `trend-plot.jsx` owns memoized SVG traces and the shared timeline
+  pointer/keyboard adapter. Sparklines reuse its trace renderer. These modules do not
+  import polling/capture/transport or audited write helpers. Existing trend CSS
+  remains loaded by the runtime composition module.
 - `frontend/engineering.jsx` is a stateless dispatcher for the keyed engineering
   tabs. `engineering-commands.jsx`, `engineering-screens.jsx`,
   `engineering-connections.jsx`, `engineering-faceplates.jsx` and

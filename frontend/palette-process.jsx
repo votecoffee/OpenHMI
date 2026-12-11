@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkline, LiveTrend, TrendFields } from './trend.jsx';
+import { Sparkline, LiveTrend } from './trend.jsx';
+import { TrendFields } from './trend-fields.jsx';
 import { TrendRecordingFields } from './trend-recording.jsx';
 import { PieChart, LiveChart, XYChart } from './charts.jsx';
 import { XYFields, chartSeries } from './chart-fields.jsx';

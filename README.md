@@ -812,8 +812,10 @@ The integrated Python IDE remains deferred.
 Controls, canvas rendering, tag authoring and historian exports have focused
 modules. Commands, screens, connections, faceplates and history settings each own
 their panel state, with shared draft validation/update callbacks. Tag and faceplate
-editors share the UDT member editor; runtime and source previews use a pure catalog helper. Existing compatibility exports and saved
-project behavior remain supported. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
+editors share the UDT member editor; runtime and source previews use a pure catalog
+helper. Trend pen editing, sample calculations and SVG plotting also have separate
+owners. Existing compatibility exports and saved project behavior remain supported.
+See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes
 while retaining lifecycle and resource ownership.
