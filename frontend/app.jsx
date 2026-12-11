@@ -226,7 +226,7 @@ function Builder({ initial, catalog }) {
     <nav className="project-tabs" aria-label="Project tools">{[['screen', 'Screen'], ['screens', 'Screens'], ['connections', 'Connections'], ['tags', 'Tags'], ['faceplates', 'Faceplates'], ['history', 'History'], ['commands', 'Commands'], ['recipe_transfers', 'PLC recipes'], ['languages', 'Languages'], ['theme', 'Theme'], ['alarms', 'Alarm setup'], ['identity', 'PLC login']].map(([key, label]) =>
       <button key={key} aria-pressed={tab === key} onClick={() => { clearTimeout(timer.current); save(latest.current); setSettings(metadata.current); setTab(key); }}>{label}</button>)}<a href="/recipe-editor">Recipes</a></nav>
     {tab === 'identity' && <IdentitySettings settings={settings} onChange={settingsChanged} catalog={dynamicCatalog} />}
-    {['languages', 'alarms'].includes(tab) && <ProjectSettings tab={tab} settings={settings} controls={previewControls} title={previewProject.title} catalog={dynamicCatalog} onChange={settingsChanged} />}
+    {['languages', 'alarms'].includes(tab) && <ProjectSettings tab={tab} settings={settings} controls={previewControls} title={previewProject.title} layout={previewProject.layout} catalog={dynamicCatalog} onChange={settingsChanged} />}
     {tab === 'theme' && <ThemeSettings settings={settings} onChange={settingsChanged} />}
     {tab === 'recipe_transfers' && <RecipeTransferSettings settings={settings} onChange={settingsChanged} />}
     {['screens', 'connections', 'tags', 'faceplates', 'history', 'commands'].includes(tab) && <EngineeringSettings key={tab} tab={tab} settings={settings} onChange={settingsChanged} editScope={editScope} catalog={dynamicCatalog} projectInstance={initial.project_instance} />}

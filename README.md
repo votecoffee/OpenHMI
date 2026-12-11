@@ -207,6 +207,10 @@ current highlight. It issues no commands and does not infer completion. See
 units and quality. A bad tag leaves healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
 
+In freeform layout, **Pack into tabs** groups selected controls into named panels.
+Hidden widgets unmount; unsent local edits reset on leaving a panel. All panel tags
+keep the shared screen subscription. See [canvas tabs](docs/canvas-tabs.md).
+
 For an analog range, select scale endpoints and a normal band. The band supplies
 context and does not generate alarms. Alarm indicators require an explicit
 Boolean alarm tag and a priority. These legacy graphics remain indicators.
@@ -844,6 +848,12 @@ reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: typed read-only presenta
 and page rendering. Independently written; no external code/text copied. OpenHMI's
 initial dataset is scalar HMI tag rows with individual quality, without JSON/SQL
 datasets or generic query access.
+
+The [canvas tabs](docs/canvas-tabs.md) draw on Sergio's
+[Tabs component](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/components/Tabs.tsx),
+reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: identified panels and a
+selected child view. Independently written; no external code/text copied. OpenHMI
+uses member partitions, manual keyboard activation and explicit widget lifetimes.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

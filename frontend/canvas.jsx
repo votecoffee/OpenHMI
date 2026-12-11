@@ -3,6 +3,7 @@ import { uploadProjectImage } from './api.mjs';
 import { ProjectImagePicker, projectImageName, projectImagePath } from './image-picker.jsx';
 import { useLocalization } from './localization.jsx';
 import './canvas.css';
+import { CanvasTabs, CanvasTabFields } from './canvas-tabs.jsx';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const id = () => 'canvas-' + crypto.randomUUID();
@@ -80,7 +81,8 @@ function Decoration({ object }) {
 
 function renderBlock(config, item, editing) {
   const component = config.components[item.type];
-  return component?.render({ ...component.defaultProps, ...item.props, puck: { isEditing: editing } });
+  const Component = component?.render;
+  return Component ? <Component {...component.defaultProps} {...item.props} puck={{ isEditing: editing }} /> : null;
 }
 
 export function CanvasSurface({ data, config, editor }) {
@@ -138,10 +140,11 @@ export function CanvasSurface({ data, config, editor }) {
       {topObjects(layout).map(([key, box]) => {
         const container = lookup(layout.containers, key), item = content.get(key), decoration = lookup(layout.decorations, key);
         const selection = editor?.selected.includes(key);
-        const label = decoration?.label || item?.props.label || (container?.mode === 'grid' ? 'Grid container' : 'Scrollable stack');
+        const label = decoration?.label || item?.props.label || (container?.mode === 'tabs' ? 'Tabs container' : container?.mode === 'grid' ? 'Grid container' : 'Scrollable stack');
         return <div key={key} data-canvas-object={key} className={`canvas-object${selection ? ' canvas-selected' : ''}${decoration && !editing ? ' canvas-decorative' : ''}`} style={boxStyle(box)}>
           <div className="canvas-object-body" inert={editing || undefined}>
-            {decoration ? <Decoration object={decoration} /> : container ? <div className={`canvas-container canvas-container-${container.mode}`}
+            {decoration ? <Decoration object={decoration} /> : container?.mode === 'tabs' ? <CanvasTabs id={data.root.props.screen_id === 'overview' ? key : `${data.root.props.screen_id}__${key}`}
+              container={container} editing={editing} preview={editor?.tabPanels?.[key]} renderMember={member => content.has(member) && renderBlock(config, content.get(member), editing)} /> : container ? <div className={`canvas-container canvas-container-${container.mode}`}
               style={{ '--container-columns': container.columns }}>
               {container.members.map(member => content.has(member) && <div key={member} className="canvas-member">
                 {renderBlock(config, content.get(member), editing)}
@@ -206,6 +209,7 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
   const [panMode, setPanMode] = useState(false);
   const [panning, setPanning] = useState(false);
   const [message, setMessage] = useState('');
+  const [tabPanels, setTabPanels] = useState({});
   const surface = useRef(null);
   const viewport = useRef(null);
   const editorRegion = useRef(null);
@@ -237,7 +241,7 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
 
   function objectLabel(key) {
     return lookup(layout.decorations, key)?.label || data.content.find(block => block.props.id === key)?.props.label
-      || (objects[key]?.mode === 'grid' ? 'Grid container' : 'Scrollable stack');
+      || (objects[key]?.mode === 'tabs' ? 'Tabs container' : objects[key]?.mode === 'grid' ? 'Grid container' : 'Scrollable stack');
   }
 
   const query = objectQuery.trim().toLowerCase();
@@ -467,7 +471,8 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
         z: top.length + index, group: groups.get(original.group) ?? '' };
       const newKey = copies.get(key);
       if (original.members) {
-        next.containers[newKey] = { ...copy, members: original.members.map(member => copies.get(member)) };
+        next.containers[newKey] = { ...copy, members: original.members.map(member => copies.get(member)),
+          ...(original.panels ? { panels: original.panels.map(panel => ({ ...panel, members: panel.members.map(member => copies.get(member)) })) } : {}) };
         for (const member of original.members) {
           const box = next.boxes[copies.get(member)];
           box.x = clamp(box.x + dx, 0, layout.width - box.width);
@@ -547,6 +552,7 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
   function pack(mode) {
     const key = id(), area = bounds(freeSelection.map(name => objects[name]));
     const container = { ...area, mode, columns: 2, members: [...freeSelection], z: top.length, group: '' };
+    if (mode === 'tabs') container.panels = [{ id: 'first', label: 'Panel 1', members: [...freeSelection] }, { id: 'second', label: 'Panel 2', members: [] }];
     const next = boxesChanged(Object.fromEntries(freeSelection.map(name => [name, { group: '' }])));
     change({ ...next, containers: { ...next.containers, [key]: container } });
     select([key]);
@@ -556,7 +562,8 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
     const next = { ...layout, boxes: { ...layout.boxes }, containers: { ...layout.containers }, decorations: { ...layout.decorations } };
     for (const key of selected) { delete next.boxes[key]; delete next.containers[key]; delete next.decorations[key]; }
     for (const [key, container] of Object.entries(next.containers)) {
-      next.containers[key] = { ...container, members: container.members.filter(member => !selected.includes(member)) };
+      next.containers[key] = { ...container, members: container.members.filter(member => !selected.includes(member)),
+        ...(container.panels ? { panels: container.panels.map(panel => ({ ...panel, members: panel.members.filter(member => !selected.includes(member)) })) } : {}) };
     }
     change(next, data.content.filter(block => !selected.includes(block.props.id)));
     select([]);
@@ -792,7 +799,7 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
       <CanvasSurface data={canvasData} config={config}
         editor={{ selected, selectObject: (key, extend) => select(selectionFor(key, extend)), begin, drop, surface, viewport, zoom,
           marquee, startMarquee, moveMarquee, finishMarquee, cancelMarquee, clearSelection: () => select([]),
-          panMode, panning, startPan, movePan, finishPan }} />
+          panMode, panning, startPan, movePan, finishPan, tabPanels }} />
       <aside className="canvas-tools">
         <fieldset disabled={!canEdit}><legend>Selection</legend>
           <small>Drag a box from empty canvas or Shift-click to select multiple objects. Use arrows to nudge.</small>
@@ -830,6 +837,7 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
 
           <button type="button" disabled={!canPack} onClick={() => pack('grid')}>Pack into grid</button>
           <button type="button" disabled={!canPack} onClick={() => pack('stack')}>Pack into scrollable stack</button>
+          <button type="button" disabled={!canPack} onClick={() => pack('tabs')}>Pack into tabs</button>
           <button type="button" disabled={!selected.length} onClick={remove}>{selectedContainer ? 'Unpack container' : 'Remove selected'}</button>
         </fieldset>
         {object && !members.has(selected[0]) && <fieldset disabled={!canEdit}><legend>Position and size</legend>
@@ -840,6 +848,9 @@ export function CanvasEditor({ data, config, onChange, canEdit, clipboard, onCop
           {selectedContainer?.mode === 'grid' && <NumberField label="Grid columns" value={selectedContainer.columns} min={1} max={8}
             change={columns => change(boxesChanged({ [selected[0]]: { columns } }))} />}
         </fieldset>}
+        {selectedContainer?.mode === 'tabs' && <fieldset disabled={!canEdit}><CanvasTabFields container={selectedContainer}
+          change={container => change({ ...layout, containers: { ...layout.containers, [selected[0]]: container } })}
+          preview={tabPanels[selected[0]]} setPreview={panel => setTabPanels(previous => ({ ...previous, [selected[0]]: panel }))} labels={objectLabel} /></fieldset>}
         {decoration && <fieldset disabled={!canEdit}><legend>Image or shape properties</legend>
           <label>Object label<input value={decoration.label} maxLength={100}
             onChange={event => change(boxesChanged({ [selected[0]]: { label: event.target.value } }), data.content, selected[0] + ':label')} /></label>

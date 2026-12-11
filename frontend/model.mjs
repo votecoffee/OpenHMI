@@ -110,7 +110,8 @@ export function scopedScreen(project, id) {
   const layout = screen.layout && { ...screen.layout,
     boxes: Object.fromEntries(Object.entries(screen.layout.boxes).map(([id, box]) => [scoped(id), box])),
     containers: Object.fromEntries(Object.entries(screen.layout.containers)
-      .map(([id, container]) => [id, { ...container, members: container.members.map(scoped) }])),
+      .map(([id, container]) => [id, { ...container, members: container.members.map(scoped),
+        ...(container.panels ? { panels: container.panels.map(panel => ({ ...panel, members: panel.members.map(scoped) })) } : {}) }])),
   };
   return { ...screen, layout, controls: screen.controls.map(control => ({ ...control, id: scoped(control.id) })) };
 }

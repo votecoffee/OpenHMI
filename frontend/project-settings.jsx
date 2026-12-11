@@ -9,7 +9,7 @@ export function getSettings(project) {
     commands: project.commands || [], recipe_transfers: project.recipe_transfers || [], update_ms: project.update_ms || 500, historian: project.historian || { tags: [], retention_days: 30, max_rows: 1000000 } };
 }
 
-export function ProjectSettings({ tab, settings, controls, title, catalog, onChange }) {
+export function ProjectSettings({ tab, settings, controls, title, catalog, onChange, layout }) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [flag, setFlag] = useState('cn');
@@ -46,9 +46,11 @@ export function ProjectSettings({ tab, settings, controls, title, catalog, onCha
       ]) : []),
     ];
   }
-  const entries = [['screen.title', title], ...controls.flatMap(control => controlEntries(control, control.id)),
+  const panelEntries = (layout, prefix = '') => Object.entries(layout?.containers ?? {}).flatMap(([id, container]) =>
+    (container.panels ?? []).map(panel => [`control.${prefix}${id}.panel.${panel.id}`, panel.label]));
+  const entries = [['screen.title', title], ...panelEntries(layout), ...controls.flatMap(control => controlEntries(control, control.id)),
     ...(settings.screens || []).flatMap(screen => [[`screen.${screen.id}.title`, screen.title],
-      ...screen.controls.flatMap(control => controlEntries(control, `${screen.id}__${control.id}`))]),
+      ...panelEntries(screen.layout, screen.id + '__'), ...screen.controls.flatMap(control => controlEntries(control, `${screen.id}__${control.id}`))]),
     ...settings.alarms.flatMap(alarm => [['message', alarm.message], ['cause', alarm.cause || ''], ['response', alarm.response || '']].map(([field, value]) => [`alarm.${alarm.id}.${field}`, value])), ...Object.entries(uiText).map(([key, value]) => [`ui.${key}`, value])];
   function updateAlarm(index, change) { onChange({ ...settings, alarms: settings.alarms.map((alarm, i) => i === index ? { ...alarm, ...change } : alarm) }); }
   if (tab === 'languages') return <section className="project-settings" aria-label="Language settings">

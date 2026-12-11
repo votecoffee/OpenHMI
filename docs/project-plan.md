@@ -1155,6 +1155,14 @@ not close hardware or operator acceptance gates.
      avoid unrestricted SQL/JSON query access. Tabs and broader dataset/column
      contracts remain open; existing live transport is unchanged.
 
+109. Added canvas tab containers with stable panel partitions, designer preview,
+     label/member editing, copy/duplicate/package remapping and localization.
+     Manual keyboard activation preserves focus; inactive widgets unmount and
+     unsent local edits reset. All panel tags retain shared screen acquisition.
+     Canvas controls now render inside separate React component boundaries so
+     stateful widgets can switch safely. Legacy container hashes remain stable.
+     #22 remains open for broader grid contracts and further tab-state acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

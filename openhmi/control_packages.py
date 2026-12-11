@@ -104,6 +104,9 @@ def export_fragment(project, identifier, selected):
                                  udt_type=next((template['udt_type'] for template in contracts if template['udt_type']),''))
     groups = sorted(groups)
     prefix_map = {(item['id'] if identifier == 'overview' else identifier+'__'+item['id']):item['id'] for item in selected_controls}
+    if layout:
+        prefix_map.update({(key if identifier == 'overview' else identifier+'__'+key): key
+                           for key, box in layout['containers'].items() if box.get('panels')})
     languages = []
     for language in project['languages']:
         translations = {new:value for key,value in language['translations'].items()
@@ -203,6 +206,8 @@ def prepare_fragment(package, project, options, known_groups):
                 box.update(x=box['x']+options.x, y=box['y']+options.y, group=groups.get(box['group'],''))
                 if field == 'containers':
                     box['members'] = [ids[member] for member in box['members']]
+                    for panel in box.get('panels', []):
+                        panel['members'] = [ids[member] for member in panel['members']]
                 layout[field][ids[key]] = box
     elif destination.get('layout'):
         raise ValueError('Grid fragments require a grid destination screen')

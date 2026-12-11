@@ -1,6 +1,6 @@
 """Canvas layout schemas without image processing, HTTP or persistence services."""
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator, model_serializer
 
 
 class CanvasBox(BaseModel):
@@ -13,10 +13,38 @@ class CanvasBox(BaseModel):
     group: str = Field(default='', max_length=100)
 
 
+class CanvasPanel(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    id: str = Field(pattern=r'^[A-Za-z][A-Za-z0-9_-]{0,59}$')
+    label: str = Field(min_length=1, max_length=100)
+    members: list[str] = Field(default_factory=list, max_length=100)
+
+
 class CanvasContainer(CanvasBox):
-    mode: Literal['grid', 'stack']
+    mode: Literal['grid', 'stack', 'tabs']
     columns: int = Field(default=2, ge=1, le=8)
     members: list[str] = Field(default_factory=list, max_length=100)
+    panels: list[CanvasPanel] = Field(default_factory=list, max_length=20)
+
+    @model_serializer(mode='wrap')
+    def serialize(self, handler):
+        data = handler(self)
+        if not self.panels:
+            data.pop('panels', None)  # Legacy grid/stack source hashes stay unchanged.
+        return data
+
+    @model_validator(mode='after')
+    def panel_membership(self):
+        if self.mode != 'tabs':
+            if self.panels:
+                raise ValueError('Only tab containers define panels')
+            return self
+        panel_members = [member for panel in self.panels for member in panel.members]
+        if len(self.panels) < 2 or len({panel.id for panel in self.panels}) != len(self.panels):
+            raise ValueError('Tabs require 2–20 panels with unique identities')
+        if len(panel_members) != len(set(panel_members)) or sorted(panel_members) != sorted(self.members):
+            raise ValueError('Every tab member must belong to exactly one panel')
+        return self
 
 
 class CanvasDecoration(CanvasBox):
