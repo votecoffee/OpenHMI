@@ -5,6 +5,7 @@ import { workflowContract } from './workflow_contract.jsx';
 import { tagGridContract } from './tag_grid_contract.jsx';
 import { canvasTabsContract } from './canvas_tabs_contract.jsx';
 import { browserIdentityContract } from './browser_identity_contract.mjs';
+import { readRecoveryImportFile, recoveryImportCandidate } from '../frontend/recovery-import.mjs';
 import { controlExtensionContract } from './control_extension_contract.jsx';
 import { packageExportRequest, packageImportRequest, isPackagePreview } from '../frontend/control-package-api.mjs';
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
@@ -55,6 +56,12 @@ export async function contract(request) {
   if (request.operation === 'tag_grid') return tagGridContract(request);
   if (request.operation === 'canvas_tabs') return canvasTabsContract(request);
   if (request.operation === 'browser_identity') return browserIdentityContract();
+  if (request.operation === 'recovery_import') {
+    let read = false;
+    const file = { size: request.size ?? Buffer.byteLength(request.text, 'utf8'), text: async () => { read = true; if (request.read_error) throw new Error('Read failed'); return request.text; } };
+    try { return { candidate: recoveryImportCandidate(await readRecoveryImportFile(file), request.project_id), read }; }
+    catch (error) { return { error: error.message, read }; }
+  }
   if (request.operation === 'control_extension') return controlExtensionContract(request);
   if (request.operation === 'control_packages') return {
     export:packageExportRequest(request.snapshot,'overview',['level']),

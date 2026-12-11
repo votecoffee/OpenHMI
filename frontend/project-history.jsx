@@ -4,6 +4,7 @@ import { readProjectHistorySnapshot } from './project-history-api.mjs';
 import { SecurityContext, allowed } from './security.jsx';
 import { scanBrowserRecoveries, removeReviewedRecovery, recoveryPrefix } from './recovery-cache.mjs';
 import { BrowserRecoveryCleanup } from './recovery-cleanup.jsx';
+import { readRecoveryImportFile, recoveryImportCandidate } from './recovery-import.mjs';
 import './project-history.css';
 
 function valueText(item) {
@@ -114,12 +115,10 @@ export function ProjectHistory() {
     try {
       const file = event.target.files[0];
       if (!file) return;
-      if (file.size > 32 * 1024 * 1024) throw new Error('Recovery JSON exceeds 32 MiB');
-      const copy = JSON.parse(await file.text());
+      const copy = await readRecoveryImportFile(file);
       const current = await readProjectHistorySnapshot('/api/project');
-      if (copy.format !== 'OpenHMI-recovery' || copy.version !== 1 || !copy.base || !copy.local || !copy.base_revision) throw new Error('Choose an OpenHMI local recovery JSON export');
-      if (copy.project_id && copy.project_id !== current.project_id) throw new Error('Recovery belongs to a different project. Open the original project before importing it.');
-      setCandidate({ base: copy.base, local: copy.local, base_revision: copy.base_revision });
+      const imported = recoveryImportCandidate(copy, current.project_id);
+      setMessage(''); setCandidate(imported);
     } catch (error) { setMessage(error.message); }
     finally { event.target.value = ''; }
   }

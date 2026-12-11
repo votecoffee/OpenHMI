@@ -141,6 +141,17 @@ that pair for review. If a project identity is present, a mismatched project is
 rejected. These files contain project configuration, not the application account/password
 tables or the complete SQL application database. Recovery JSON imports are
 bounded to 32 MiB. They are not complete project backups.
+Import preflight checks that base/local documents contain control arrays and the
+base draft counter is a positive JavaScript safe integer. A present project ID
+must be a nonempty string matching the current project; older exports without
+an ID remain supported. Invalid envelopes do not open review or send a merge
+preview. Read failures and invalid JSON have distinct feedback. Failed imports
+leave existing browser copies and draft/live revisions unchanged.
+
+Import validation is an envelope check, not a second project schema. Python
+validates complete project content and permissions during preview/save. Extra
+export metadata is not forwarded in recovery/merge requests. The 32 MiB limit
+is checked before reading the selected file; oversized files are not loaded.
 Exported applied revision JSON is for inspection; use history staging or a
 complete backup for restoration.
 

@@ -607,6 +607,8 @@ After a reviewed merge in the editor or Revisions, failed browser-copy cleanup
 has a separate retry; copies changed since review are preserved rather than
 removed. The editor gives subsequent edits a separate recovery key while an
 older copy is preserved.
+Recovery JSON imports check their envelope, revision and project identity before
+review; Python remains responsible for validating the complete project.
 Revisions supports comparison, screen-only/full-project
 draft staging and rollback into a new applied revision. See
 [project history, migration and recovery](docs/project-recovery.md). Previous browser-local GrapesJS prototype saves are

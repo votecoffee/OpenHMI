@@ -1230,6 +1230,15 @@ not close hardware or operator acceptance gates.
      one merge and unchanged live revision. Existing recovery contracts remain
      compatible. #15 stays open; pilot offline, no PLC or soak testing.
 
+118. Reproduced recovery import accepting invalid revision/envelope data into
+     review. Extracted bounded file/envelope decoding from the history component,
+     with distinct size/read/JSON feedback, positive safe-integer revisions and
+     current-project identity checks. Legacy ID-less exports remain supported;
+     extra metadata does not enter strict Python recovery/merge requests. Schema
+     parity and browser tests verify invalid imports never preview, valid imports
+     remain review-only, and existing copies/revisions stay unchanged. Python owns
+     full project validation; #15 stays open and pilot remains offline.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
