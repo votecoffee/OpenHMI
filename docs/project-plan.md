@@ -1203,6 +1203,15 @@ not close hardware or operator acceptance gates.
      Copies remain discoverable in Revisions when session storage is unavailable.
      #15 remains open; pilot stays offline with no PLC or soak testing.
 
+115. Reproduced silent omission of unreadable browser recovery copies in Revisions.
+     Shared scanning now reports incomplete enumeration/reads, retains readable
+     copies for review and distinguishes storage failure from an empty list.
+     Browser feedback stays separate from server history and clears after explicit
+     refresh. Contract/browser tests cover partial/total failure, scope, healthy
+     copy review, unchanged revisions and independent server copies. Existing
+     reload/merge/history workflows remain compatible; #15 stays open and pilot
+     remains offline. Corrupt-record repair and station acceptance are deferred.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

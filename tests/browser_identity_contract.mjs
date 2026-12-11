@@ -1,5 +1,32 @@
 import { randomUUID } from '../frontend/browser-identity.mjs';
-import { editorIdentity, readCandidate, readCandidateState, readEditorRecovery, retainCandidate } from '../frontend/recovery-cache.mjs';
+import { editorIdentity, readCandidate, readCandidateState, readEditorRecovery, retainCandidate, scanBrowserRecoveries } from '../frontend/recovery-cache.mjs';
+
+function recoveryListingContract() {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const prefix = 'openhmi-recovery:project:local:admin:';
+  const valid = JSON.stringify({ format: 'OpenHMI-recovery', version: 1, base_revision: 1, base: { controls: [] }, local: { controls: [] } });
+  const records = { [prefix + 'healthy']: valid, [prefix + 'blocked']: valid, [prefix + 'malformed']: '{broken',
+    'openhmi-recovery:other:local:admin:foreign': valid };
+  const reads = [];
+  let denied = true;
+  try {
+    const storage = { ...records };
+    Object.defineProperty(storage, 'getItem', { value: key => {
+      reads.push(key);
+      if (denied && key === prefix + 'blocked') throw new Error('Read denied');
+      return records[key] ?? null;
+    } });
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
+    const partial = scanBrowserRecoveries(prefix);
+    denied = false;
+    const recovered = scanBrowserRecoveries(prefix), empty = scanBrowserRecoveries(prefix + 'absent:');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: new Proxy({}, { ownKeys: () => { throw new Error('Enumeration denied'); } }) });
+    const unavailable = scanBrowserRecoveries(prefix);
+    return { partial, recovered, empty, unavailable, scopedReads: reads.every(key => key.startsWith(prefix)) };
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor); else delete globalThis.localStorage;
+  }
+}
 
 function editorRecoveryContract() {
   const descriptors = ['localStorage', 'sessionStorage'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -89,7 +116,7 @@ export function browserIdentityContract() {
     globalThis.sessionStorage.getItem = () => { throw new Error('Storage denied'); };
     const denied = editorIdentity();
     try { randomUUID({}); } catch (error) { unavailable = error.message; }
-    return { fixed, first, second, preserved, denied, unavailable, recovery: recoveryStorageContract(), editorRecovery: editorRecoveryContract() };
+    return { fixed, first, second, preserved, denied, unavailable, recovery: recoveryStorageContract(), editorRecovery: editorRecoveryContract(), listing: recoveryListingContract() };
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor); else delete globalThis.sessionStorage;
   }

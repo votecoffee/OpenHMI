@@ -601,6 +601,8 @@ merged on the server. Unavailable browser recovery storage has a persistent
 warning, local retry and JSON export; server draft saves remain independent.
 When tab session storage is available, a separate recovery copy retained after a
 storage fault reopens for review on reload, without automatically saving or applying.
+Revisions distinguishes incomplete browser-copy reads from an empty list and
+keeps readable copies available for review while reporting storage failures.
 Revisions supports comparison, screen-only/full-project
 draft staging and rollback into a new applied revision. See
 [project history, migration and recovery](docs/project-recovery.md). Previous browser-local GrapesJS prototype saves are

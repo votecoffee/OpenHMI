@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { api, json } from './api.mjs';
 import { readProjectHistorySnapshot } from './project-history-api.mjs';
 import { SecurityContext, allowed } from './security.jsx';
-import { readCandidate, recoveryPrefix } from './recovery-cache.mjs';
+import { scanBrowserRecoveries, recoveryPrefix } from './recovery-cache.mjs';
 import './project-history.css';
 
 function valueText(item) {
@@ -76,6 +76,7 @@ export function ProjectHistory() {
   const [reason, setReason] = useState('Restore reviewed screen revision');
   const [message, setMessage] = useState(''), [candidate, setCandidate] = useState(null), [busy, setBusy] = useState(false);
   const [browserCopies, setBrowserCopies] = useState([]);
+  const [browserRecoveryAvailable, setBrowserRecoveryAvailable] = useState(null);
   const [comparisonGeneration, setComparisonGeneration] = useState(0);
   const [historyError, setHistoryError] = useState('');
   async function refresh() {
@@ -91,8 +92,8 @@ export function ProjectHistory() {
     setHistoryError('');
     setMessage(previous => previous === historyError ? '' : previous);
     setComparisonGeneration(value => value + 1);
-    try { const prefix = recoveryPrefix(project.project_id, session?.user); setBrowserCopies(Object.keys(localStorage).filter(key => key.startsWith(prefix)).map(key => ({ key, candidate: readCandidate(key) })).filter(item => item.candidate)); }
-    catch { setMessage('Browser recovery storage is unavailable. Server recovery copies are still listed.'); }
+    const browser = scanBrowserRecoveries(recoveryPrefix(project.project_id, session?.user));
+    setBrowserCopies(browser.copies); setBrowserRecoveryAvailable(browser.available);
   }
   useEffect(() => { if (permitted) refresh().catch(error => setMessage(error.message)); }, [permitted, before, recoveryBefore, session?.user?.name, session?.user?.provider]);
   useEffect(() => {
@@ -131,7 +132,9 @@ export function ProjectHistory() {
       {compare?.scope === scope && compare?.revision.revision === selected && <><p>Changes to the current draft:</p><Changes items={compare.changes} /><details><summary>Changes from the active project</summary><Changes items={compare.active_changes} /></details>
         <label>Restore reason<input aria-label="Restore reason" maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} /></label><button disabled={busy || !!historyError || !reason.trim()} onClick={stage}>Stage revision as draft</button><button onClick={() => exportCandidate({ project: compare.revision.project, revision: compare.revision.revision })}>Export revision JSON</button></>}
     </section>}
-    <h2>Browser recovery copies</h2>{browserCopies.map((item, index) => <p key={item.key}>{item.candidate.local.title} · base draft {item.candidate.base_revision} <button onClick={() => setCandidate({ ...item.candidate, browser_key: item.key })}>Review browser copy {index + 1}</button></p>)}{!browserCopies.length && <p>No retained browser candidates for this project and account.</p>}
+    <h2>Browser recovery copies</h2>
+    {browserRecoveryAvailable === false && <p role="status" aria-label="Browser recovery list status">Browser recovery storage is unavailable or could not be fully read. Refresh project history to retry. Readable browser copies and server recovery copies remain available.</p>}
+    {browserCopies.map((item, index) => <p key={item.key}>{item.candidate.local.title} · base draft {item.candidate.base_revision} <button onClick={() => setCandidate({ ...item.candidate, browser_key: item.key })}>Review browser copy {index + 1}</button></p>)}{browserRecoveryAvailable === true && !browserCopies.length && <p>No retained browser candidates for this project and account.</p>}
     <h2>Retained recovery copies</h2><label>Import local recovery JSON<input aria-label="Import local recovery JSON" type="file" accept="application/json,.json" onChange={importRecovery} /></label><table className="project-changes"><thead><tr><th>Time / user</th><th>Reason</th><th /></tr></thead><tbody>{recovery?.items.map(item => <tr key={item.id}><td>{item.timestamp}<br />{item.actor} ({item.provider})</td><td>{item.reason}</td><td><button onClick={async () => { try { const copy = await readProjectHistorySnapshot(`/api/project/recoveries/${item.id}`); setCandidate({ base: copy.base, local: copy.local, base_revision: copy.base_revision }); } catch (error) { setMessage(error.message); } }}>Review recovery {item.id.slice(0, 8)}</button></td></tr>)}</tbody></table>
     <button onClick={() => setRecoveryBefore(null)}>Newest recovery copies</button> <button disabled={!!historyError || !recovery?.has_more} onClick={() => setRecoveryBefore(recovery.next_before_id)}>Older recovery copies</button>
     {candidate && <MergeReview candidate={candidate} onClose={() => setCandidate(null)} onAccepted={result => { if (candidate.browser_key) { try { localStorage.removeItem(candidate.browser_key); } catch {} } setCandidate(null); setMessage(`Recovered merged draft ${result.draft_revision}; open the editor to review and Apply live.`); refresh().catch(error => setMessage(error.message)); }} />}

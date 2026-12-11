@@ -24,6 +24,20 @@ export function readCandidateState(key) {
 
 export function readCandidate(key) { return readCandidateState(key).candidate; }
 
+export function scanBrowserRecoveries(prefix) {
+  let keys;
+  try { keys = Object.keys(localStorage).filter(key => key.startsWith(prefix)); }
+  catch { return { copies: [], available: false }; }
+  const copies = [];
+  let available = true;
+  for (const key of keys) {
+    const state = readCandidateState(key);
+    if (!state.available) available = false;
+    if (state.candidate) copies.push({ key, candidate: state.candidate });
+  }
+  return { copies, available };
+}
+
 export function readEditorRecovery(key) {
   const selectionKey = 'openhmi-recovery-key:' + key;
   const unreadPrefix = key + ':unread:';

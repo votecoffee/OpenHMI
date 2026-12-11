@@ -40,3 +40,13 @@ class BrowserIdentityTests(unittest.TestCase):
         self.assertEqual(actual['emptySelected'], {'candidate': None, 'available': True, 'key': actual['second']['key']})
         self.assertEqual(actual['isolated'], [True, True, True])
         self.assertEqual(actual['invalid'], [True, True, True])
+
+    def test_recovery_list_reports_partial_and_enumeration_faults_and_preserves_scope(self):
+        actual = frontend('browser_identity')['listing']
+        self.assertFalse(actual['partial']['available'])
+        self.assertEqual([item['key'].split(':')[-1] for item in actual['partial']['copies']], ['healthy'])
+        self.assertTrue(actual['recovered']['available'])
+        self.assertEqual([item['key'].split(':')[-1] for item in actual['recovered']['copies']], ['healthy', 'blocked'])
+        self.assertEqual(actual['empty'], {'copies': [], 'available': True})
+        self.assertEqual(actual['unavailable'], {'copies': [], 'available': False})
+        self.assertTrue(actual['scopedReads'])

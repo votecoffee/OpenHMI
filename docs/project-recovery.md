@@ -84,6 +84,12 @@ reloads; accessible separate copies remain discoverable under **Revisions**.
 Repeated read failures preserve prior copies and select another fresh key.
 Export pending work before closing when browser recovery is unavailable.
 
+Revisions reports an incomplete browser-copy scan separately from server history
+feedback. A denied individual read does not hide other readable copies; denied
+enumeration or reads do not produce the normal “No retained browser candidates”
+message. **Refresh project history** retries the scan and clears its warning when
+all reads succeed. Server recovery copies remain independent of browser storage.
+
 The status describes browser retention separately from server draft saves;
 unsaved memory/browser candidates are not part of a server backup until retained
 or merged on the server. Browser profile deletion removes unexported browser data.
