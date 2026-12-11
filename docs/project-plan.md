@@ -48,7 +48,7 @@ extensions; deliver new controls individually rather than as one palette rewrite
 | 2 (delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore, Diagnostics recovery, declared cached tag inputs and parent-owned command proposals. The recorded Windows ZIP/standalone and both managed-launch cases pass combined qualification. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
 | 3 (delivered) | Portable control/group/UDT faceplate packages | [Data-only fragments](control-packages.md) provide dependency review, fresh identities and atomic draft/image staging. Source/browser and recorded Windows ZIP/standalone checks cover typed UDT/group/connection mapping, images/translations, restart persistence and atomic rejection. No Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 (delivered) | Versioned control-extension contract | Numeric Stepper and LED Display use reviewed descriptors, strict schemas, public factories, version requirements, legacy migration and Python/JavaScript conformance. Incompatible controls fail locally; opening/import never installs code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
-| 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
+| 5 (in progress) | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
 | 6 | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
 | 7 | Data grid, tab containers and guided workflows | Bounded typed data, stable panel/step identity, hidden-panel demand and protected actions pass shared contracts. Choose the dataset contract first. | [#22](https://github.com/votecoffee/OpenHMI/issues/22), M5 |
 | Alongside driver work | Explicit workload/capacity profiles | Short offline profiles separate configured/scanned tags, value changes, viewer overlap, deliveries and history; report latency, quality and resource budgets without claiming PLC throughput. | [#12](https://github.com/votecoffee/OpenHMI/issues/12), M2 |
@@ -1081,6 +1081,15 @@ not close hardware or operator acceptance gates.
     Active configuration/history, transport and acquisition hold remain unchanged.
     #20 remains open for richer merge/preview, secret references and Git fixtures.
 
+100. Proved #20's two-clone Git workflow with a local bare remote: independent
+     edits merge, overlapping JSON preserves all Git index versions and the last
+     request, manual resolution validates, and a clean Windows-style checkout
+     reproduces source/assets/IDs without SQLite. New exports include narrow LF/
+     binary attribute rules; validation identifies unresolved Git markers without
+     touching source. Only explicit source staging changes the draft; Git leaves
+     active state/transport unchanged. Richer preview, secret references and
+     Python-source ownership/transfer remain open.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1093,8 +1102,9 @@ are delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
 Future registrations must use these contracts and retain strict saved schemas.
 The initial [configuration source CLI](project-source.md) is delivered under
 [#20](https://github.com/votecoffee/OpenHMI/issues/20), with revision/base-checked
-draft staging and preserved Apply/authorization/audit ownership. Next prove the
-two-clone Git/clean-checkout workflow and define richer merge/preview behavior.
+draft staging and preserved Apply/authorization/audit ownership. The two-clone
+Git/clean-checkout workflow is proven locally. Next define richer merge/preview
+behavior, secret references and Python-source ownership/transfer.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

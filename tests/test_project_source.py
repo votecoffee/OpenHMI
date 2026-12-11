@@ -96,6 +96,7 @@ class ProjectSourceTests(unittest.TestCase):
             self.assertFalse(source_diagnostics(root / 'files')['valid'])
 
     def test_json_policy_and_exclusive_export_preserve_existing_python(self):
+        self.assertEqual(read_json(b'{"label":"<<<<<<< HEAD","other":"======="}')['label'], '<<<<<<< HEAD')
         self.assertEqual(read_json(b'{"integer":9007199254740993}')['integer'], 9007199254740993)
         for raw in (b'{"a":1,"a":2}', b'{"a":NaN}', b'{"a":1e999}', b'\xef\xbb\xbf{}', b' ' * (MAX_SOURCE + 1)):
             with self.assertRaises(ValueError):

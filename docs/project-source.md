@@ -25,8 +25,8 @@ database or replace an existing source directory.
 
 ## Format v1
 
-The directory contains `project.openhmi.json` and referenced canvas images under
-`assets/<content-hash>.webp`. The JSON document has:
+The directory contains `project.openhmi.json`, `.gitattributes` and referenced
+canvas images under `assets/<content-hash>.webp`. The JSON document has:
 
 - `format: "openhmi.source"`, `version: 1`.
 - The stable `project_id`, exported draft `base_revision` and normalized
@@ -46,6 +46,12 @@ bytes; no export timestamp or new IDs are introduced. Canonical model defaults
 and legacy migrations apply. The format preserves model values, not the original
 JSON's whitespace or numeric spelling. Ordinary Python and unrelated files are
 never read, reformatted or overwritten.
+
+New exports include narrow `.gitattributes` rules: the manifest and attribute file
+use LF, and canvas WebP files are binary. They do not set Python formatting rules
+or install Git hooks. Existing source directories without this file still validate;
+review/add equivalent rules manually if needed rather than overwriting an author's
+attributes. Export continues to refuse existing directories.
 
 This is configuration source, not a complete backup. Unreferenced images, recipe
 records/images, accounts, audit/history tables, runtime values and executable
@@ -132,10 +138,39 @@ remain unchanged. Inspect the staged draft in the designer; Apply remains the
 existing separate authorized operation. Invalid candidates leave the last valid
 server draft and runtime untouched; a live source-preview UI is not implemented.
 
+## Local Git workflow
+
+Git is optional for authoring; source export/validation/preparation never invokes
+Git. Commit the manifest, attributes and referenced assets together. Keep SQLite,
+cookie jars and prepared transfer requests outside the source repository. Git
+commits/pulls/merges do not stage, Apply or write PLC tags.
+
+Independent edits can merge using ordinary Git. After merging, run offline
+validation and review the diff, then prepare/preview/stage explicitly if desired.
+A clean source checkout validates without a copied database. Destination staging
+still needs the same stable project ID and matching exported base/revision; Git's
+commit identity is not a runtime revision or an authorization credential.
+
+An overlapping JSON edit may leave conflict markers. Validation reports
+`source.conflict` with a line/column, and preparation fails without changing the file, Git index or
+an existing request file. Marker-looking text inside a valid JSON string remains
+ordinary data. Before resolving, preserve the Git index versions (available as
+`:1:project.openhmi.json` for the base, `:2:` for local and `:3:` for incoming),
+then review and explicitly resolve the configuration. Git preserves these index
+stages until resolution; OpenHMI does not choose one side, run a merge driver or
+rewrite the source. Keep copies outside the checkout if they must survive a later
+commit or merge abort. Validate the resolved source before committing or preparing
+another request. A failed validation never replaces the current server draft or
+active runtime.
+
+Python source transfer/installation remains separate. An unrelated `.py` file may
+be versioned by its author, but OpenHMI never reformats, imports or stages it. Its
+Git line-ending/filter policy belongs to that author.
+
 ## Verification and remaining work
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation -v
+.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_git -v
 ```
 
 Tests use synthetic SQLite projects and real relative WebP assets. They check
@@ -151,8 +186,18 @@ conflicts, asset integrity, forced SQL rollback, audit/recovery receipts, preser
 active/transport state and restart persistence. A repeated stage fails its stale
 revision check. CLI request files and source files remain unchanged by staging.
 
-#20 remains open for richer merge/live-preview behavior, secret references,
-Python-source ownership and the two-clone Git/clean-checkout fixture. No new Windows
+The Git fixture requires Git on PATH. It uses only a local bare remote and two
+local author clones, with inherited Git configuration/redirecting environment
+isolated and hooks disabled. It proves independent merges, conflicting index
+versions, preserved requests/Python bytes, explicit resolution and clean-checkout
+validation with Windows-style automatic line endings. Images/IDs reproduce and
+no SQLite file is present in the clone. Git and validation leave the HMI unchanged;
+only an explicit source-stage request changes its draft, never its active project
+or transport.
+
+#20 remains open for richer merge/live-preview behavior, secret references and
+Python-source ownership/transfer. The two-clone Git/clean-checkout fixture is
+delivered. No new Windows
 executable, controller or endurance acceptance is claimed.
 
 ## Design credit

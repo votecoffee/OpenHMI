@@ -23,6 +23,15 @@ MAX_SOURCE = 16 * 1024 * 1024
 MAX_IMAGE = 8 * 1024 * 1024
 MAX_IMAGES = 48 * 1024 * 1024
 DependencyName = Annotated[str, Field(min_length=1, max_length=100)]
+SOURCE_ATTRIBUTES = b'/.gitattributes text eol=lf\n/project.openhmi.json text eol=lf\n/assets/*.webp binary\n'
+
+
+class SourceConflict(ValueError):
+    """Unresolved source-control conflict; neither side should be discarded."""
+
+    def __init__(self, line, column):
+        self.line, self.column = line, column
+        super().__init__(f'Unresolved Git conflict markers at line {line}. Preserve both versions and resolve the source before validation or preparation.')
 
 
 class SourceAsset(StrictModel):
@@ -58,6 +67,10 @@ def read_json(raw, *, max_bytes=MAX_SOURCE):
         raise ValueError('Source JSON exceeds its byte limit')
     if raw.startswith(b'\xef\xbb\xbf'):
         raise ValueError('Use UTF-8 JSON without BOM')
+    for number, line in enumerate(raw.splitlines(), 1):
+        marker = line.lstrip(b' \t')
+        if marker == b'=======' or marker.startswith((b'<<<<<<< ', b'>>>>>>> ', b'||||||| ')):
+            raise SourceConflict(number, len(line) - len(marker) + 1)
 
     def unique(pairs):
         result = {}
@@ -181,6 +194,7 @@ def export_source(database, directory):
             assets=assets, security_groups=groups, actions=actions)
         validate_bindings(source)
     payloads['project.openhmi.json'] = json_bytes(source.model_dump())
+    payloads['.gitattributes'] = SOURCE_ATTRIBUTES
     if len(payloads['project.openhmi.json']) > MAX_SOURCE:
         raise ValueError('Source JSON exceeds 16 MiB')
     target.mkdir()  # Exclusive new directory; never overwrite user files/Python.
@@ -198,6 +212,9 @@ def source_diagnostics(directory):
         source = read_source(directory)
         return {'version': 1, 'valid': True, 'scope': 'offline-declared-context', 'diagnostics': [],
                 'project_id': source.project_id, 'base_revision': source.base_revision}
+    except SourceConflict as error:
+        diagnostics = [dict(code='source.conflict', severity='error', file=file,
+                            line=error.line, column=error.column, message=str(error))]
     except ValidationError as error:
         diagnostics = []
         for item in error.errors(include_input=False, include_url=False):

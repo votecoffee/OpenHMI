@@ -793,7 +793,9 @@ stable IDs, deterministic text and relative assets, with runtime/history authori
 kept in SQLite. This Python implementation is independent; no external code or
 text was copied. CLI-prepared source can be previewed and staged through protected,
 revision/base-checked APIs with atomic image/recovery storage and audit receipts;
-Apply remains separate. Richer merge/preview and Git conflict workflows remain planned.
+Apply remains separate. Local two-clone tests now cover independent edits,
+preserved Git conflicts and clean Windows-style checkouts; unresolved markers
+produce explicit diagnostics. Richer preview and Python-source transfer remain planned.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent
