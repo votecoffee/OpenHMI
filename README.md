@@ -198,6 +198,11 @@ project screens. Alarm, quality
 and security colors remain fixed; freeform positions and sizes stay unchanged.
 See [project presentation profiles](docs/project-themes.md).
 
+**Workflow steps** shows the sequence position reported by an integer PLC tag.
+Configure labeled step codes and orientation; unknown or stale data clears the
+current highlight. It issues no commands and does not infer completion. See
+[workflow steps](docs/workflow-steps.md).
+
 For an analog range, select scale endpoints and a normal band. The band supplies
 context and does not generate alarms. Alarm indicators require an explicit
 Boolean alarm tag and a priority. These legacy graphics remain indicators.
@@ -821,6 +826,13 @@ reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: project-owned settings s
 by designer/runtime with CSS-variable fallbacks. This implementation is independent;
 no external code/text copied. Editable status colors and browser-local mode are
 not adopted; OpenHMI retains its HPHMI status semantics.
+
+The [workflow indicator](docs/workflow-steps.md) draws on Sergio's
+[multi-step indicator](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/components/Stepper.tsx),
+reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: stable step identities and
+orientation in a dedicated process indicator. Independently written; no external
+code/text copied. OpenHMI adds explicit PLC codes and quality handling, with no
+inferred completion or automatic first-step fallback.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

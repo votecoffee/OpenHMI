@@ -1,5 +1,6 @@
 import React from 'react';
 import { WebBrowser } from './web-browser.jsx';
+import { Workflow, WorkflowFields } from './workflow.jsx';
 import { Bitfield, BitfieldFields, MultiState, ModeSelector, PermissiveList, StackLight, StackLightFields, PermissiveFields } from './machine-state.jsx';
 import { Indicator } from './display-controls.jsx';
 import { AlarmIndicator } from './alarm-controls.jsx';
@@ -12,6 +13,12 @@ export function createMachinePalette(catalog, fields, getConfig) {
     integerTag, requestedTag, statesField, defaultStates,
   } = fields;
   return {
+    Workflow: { label: 'Workflow steps', fields: { label: labelField,
+      tag: browserTag('PLC step tag', 'Choose an integer tag', integerTag),
+      orientation: { type: 'select', label: 'Orientation', options: [{ label: 'Vertical', value: 'vertical' }, { label: 'Horizontal', value: 'horizontal' }] },
+      steps: { type: 'custom', render: ({ value, onChange }) => <WorkflowFields value={value} onChange={onChange} /> },
+    }, defaultProps: { label: 'Sequence position', tag: catalog.tags.find(integerTag)?.name || 'AlarmWord', orientation: 'vertical',
+      steps: [{ id: 'prepare', value: 0, label: 'Prepare' }, { id: 'run', value: 1, label: 'Run' }] }, render: Workflow },
     WebBrowser: { label: 'Web Browser / Camera View', fields: {
       label: labelField,
       scheme: { type: 'select', label: 'Scheme', options: [{ label: 'HTTPS', value: 'https' }, { label: 'HTTP', value: 'http' }] },

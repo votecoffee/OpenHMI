@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 export const uiText = {
+  workflowPosition: 'Step {index} of {count}', workflowCurrent: 'Current', workflowUnknown: 'Unknown step code: {value}',
   viewCommandTransaction: 'View command transaction #{id}',
   commandStatusWaiting: 'Waiting for command status', commandStatusUnavailable: 'Command status unavailable',
   languageSelector: 'Language: {name}', configuredLanguages: 'Configured languages',

@@ -25,7 +25,7 @@ def validate_display_control(control, kinds, sources, routes):
         if kinds.get(control['tag']) != 'integer':
             raise HTTPException(422, 'Date/time display requires an unscaled integer tag')
         return True
-    if control['kind'] in ('multi_state', 'multi_state_image', 'mode_selector'):
+    if control['kind'] in ('multi_state', 'multi_state_image', 'mode_selector', 'workflow'):
         if kinds.get(control['tag']) != 'integer':
             raise HTTPException(422, 'Machine states require an unscaled integer tag')
         if control['kind'] == 'mode_selector':

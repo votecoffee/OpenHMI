@@ -1,0 +1,5 @@
+.workflow-steps { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; width: 100%; }
+.workflow-horizontal { flex-direction: row; flex-wrap: wrap; }
+.workflow-steps > li { display: flex; gap: 8px; align-items: center; min-height: 36px; padding: 5px; border: 1px solid #999; overflow-wrap: anywhere; }
+.workflow-steps > li[aria-current="step"] { border: 2px solid var(--hmi-live); font-weight: bold; }
+.workflow-steps strong { white-space: nowrap; }
