@@ -1,5 +1,22 @@
 # Runtime, screens and project lifecycle
 
+## Browser origin capabilities
+
+Viewer leases, editor recovery, canvas objects and publication-station identities
+use cryptographic random bytes to create v4 UUIDs. This also works when the HMI
+is served from a non-local HTTP origin, where native `randomUUID` may be
+unavailable. Existing ID shapes and session-storage keys stay unchanged. The
+generator has no weak random fallback. See the browser contracts for
+[randomUUID](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID)
+and [getRandomValues](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues).
+
+Source-preview images additionally require the browser's SubtleCrypto digest API.
+Use HTTPS or a localhost/loopback origin for those previews. If image verification
+is unavailable, the page explains the requirement and retains its last valid
+preview; it never skips hash verification. Runtime/editor startup does not require
+that optional preview capability. This does not configure remote hosting, TLS,
+camera permissions or target-station acceptance.
+
 The runtime uses pycomm3 1.2.16 for ControlLogix/CompactLogix explicit messaging.
 The driver is optional in use: projects start with simulation and no PLC connection.
 No controller has been contacted during development/validation.

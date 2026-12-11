@@ -1177,6 +1177,14 @@ not close hardware or operator acceptance gates.
      scalar-tag datasets remain bounded and read-only; generic JSON/SQL providers,
      arbitrary types/sorting and retained unsent edits are separate future work.
 
+112. Reproduced and fixed non-local HTTP startup failure from secure-context-only
+     randomUUID calls. Viewer/editor/canvas/station identities now use a shared
+     cryptographic v4 helper with stable formats and lazy viewer initialization.
+     A real non-secure browser-origin fixture verifies startup/editing/session
+     persistence; image previews report their remaining secure digest requirement
+     without bypassing verification or changing the project. #15 station/native
+     acceptance remains separate; pilot stays offline.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

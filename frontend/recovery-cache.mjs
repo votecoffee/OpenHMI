@@ -1,3 +1,5 @@
+import { randomUUID } from './browser-identity.mjs';
+
 function ordered(value) {
   if (Array.isArray(value)) return value.map(ordered);
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, ordered(value[key])]));
@@ -19,9 +21,9 @@ export function readCandidate(key) {
 export function editorIdentity() {
   try {
     let id = sessionStorage.getItem('openhmi-editor-id');
-    if (!id) { id = crypto.randomUUID(); sessionStorage.setItem('openhmi-editor-id', id); }
+    if (!id) { id = randomUUID(); sessionStorage.setItem('openhmi-editor-id', id); }
     return id;
-  } catch { return crypto.randomUUID(); }
+  } catch { return randomUUID(); }
 }
 
 export function recoveryPrefix(projectId, user) {

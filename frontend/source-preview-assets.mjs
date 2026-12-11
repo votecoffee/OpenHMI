@@ -31,6 +31,7 @@ export async function loadPreviewImages(project, request, context, { signal } = 
     for (const id of candidateImageIds(project)) {
       signal?.throwIfAborted();
       if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('Invalid preview image identity');
+      if (typeof globalThis.crypto?.subtle?.digest !== 'function') throw new Error('Image verification requires HTTPS or localhost. Open source preview through a trusted origin.');
       let bytes;
       if (Object.hasOwn(request.images ?? {}, id)) {
         const encoded = request.images[id];

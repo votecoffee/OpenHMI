@@ -320,7 +320,10 @@ alarm summaries. This page adds no screen acquisition demand.
 The snapshot reuses the production renderers without running their effects. Its
 sandbox blocks scripts, connections and embedded frames; controls are inert.
 Camera frames, history polling and operator actions do not run. Local fonts,
-flags and hash-verified project images remain available. This is a manual cached
+flags and hash-verified project images remain available. Image verification needs
+SubtleCrypto (HTTPS or localhost/loopback); otherwise the page reports that
+requirement and retains the previous valid snapshot without bypassing the hash.
+This is a manual cached
 snapshot, not continuous live preview or a way to test control actions. The page
 does not stage or Apply. Submit a reviewed downloaded request through the existing
 protected source staging API, then review and Apply separately.

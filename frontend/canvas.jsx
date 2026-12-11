@@ -4,9 +4,10 @@ import { ProjectImagePicker, projectImageName, projectImagePath } from './image-
 import { useLocalization } from './localization.jsx';
 import './canvas.css';
 import { CanvasTabs, CanvasTabFields } from './canvas-tabs.jsx';
+import { randomUUID } from './browser-identity.mjs';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const id = () => 'canvas-' + crypto.randomUUID();
+const id = () => 'canvas-' + randomUUID();
 const HISTORY_LIMIT = 60;
 const ZOOM_LEVELS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 const NUDGE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

@@ -34,6 +34,7 @@ import { Localization, useUi } from './localization.jsx';
 import { IdentitySettings } from './identity-settings.jsx';
 import { ProjectSettings, getSettings } from './project-settings.jsx';
 import { ThemeSettings } from './theme-settings.jsx';
+import { randomUUID } from './browser-identity.mjs';
 import { AlarmConsole } from './alarm-console.jsx';
 import { RecipeWorkspace } from './recipes.jsx';
 import { SecurityContext, SecurityBar, SecurityAdmin, allowed, canInspect } from './security.jsx';
@@ -253,7 +254,7 @@ function App({ initial, catalog }) {
   const [editorSubscription, setEditorSubscription] = useState({ screen: 'overview', root: '' });
   const [popups, setPopups] = useState([]);
   const screenNavigation = useRef(null);
-  const clientId = useRef(crypto.randomUUID());
+  const [clientId] = useState(randomUUID);
   const subscriptionSequence = useRef(0);
   const screens = useMemo(() => projectScreens(active.project), [active.project]);
   const invalidScreen = location.pathname === '/runtime' && !screens.some(screen => screen.id === screenId && !screen.popup);
@@ -322,7 +323,7 @@ function App({ initial, catalog }) {
     const previewRoot = runtime ? '' : editorSubscription.root;
     let generation = 0, timer;
     function subscribe(nextScreens, nextPreview, keepalive = false) {
-      return renewSubscription(clientId.current, nextScreens, nextPreview,
+      return renewSubscription(clientId, nextScreens, nextPreview,
         ++subscriptionSequence.current, keepalive);
     }
     async function heartbeat() {

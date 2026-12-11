@@ -192,6 +192,11 @@ open in another tab while editing.
 5. In the runtime tab, **Toggle simulated motor** invokes a built-in Python action.
    The indicator changes in both tabs. Editor preview buttons do not execute actions.
 
+Current source builds can start the runtime and editor on non-local HTTP browser
+origins. Source-preview images require HTTPS or localhost for hash verification;
+the page reports an unavailable capability without crashing. See
+[browser capabilities](docs/runtime-and-projects.md#browser-origin-capabilities).
+
 Use **Theme** for saved Standard, Dense or Touch density, Standard gray or Light
 gray surfaces, text scale and a station brand. **Apply live** publishes it across
 project screens. Alarm, quality

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { publicationStatus, claimPublicationStation, releasePublicationStation } from './identity-api.mjs';
 import { Live } from './live-quality.jsx';
+import { randomUUID } from './browser-identity.mjs';
 
 function validateStatus(state) {
   if (typeof state?.configured !== 'boolean' || (state.owner !== null && typeof state.owner !== 'string')
@@ -14,7 +15,7 @@ function validateStatus(state) {
 
 export function PublicationStation({ session }) {
   const { project } = useContext(Live);
-  const [client] = useState(() => { try { let value = sessionStorage.getItem('openhmi.station'); if (!value) sessionStorage.setItem('openhmi.station', value = crypto.randomUUID()); return value; } catch { return crypto.randomUUID(); } });
+  const [client] = useState(() => { try { let value = sessionStorage.getItem('openhmi.station'); if (!value) sessionStorage.setItem('openhmi.station', value = randomUUID()); return value; } catch { return randomUUID(); } });
   const [status, setStatus] = useState(null);
   const [renewing, setRenewing] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
