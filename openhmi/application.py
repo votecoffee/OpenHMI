@@ -14,6 +14,7 @@ class Application:
         self.driver = driver
         self.lock = RLock()
         self._actions: dict[str, tuple[str, Callable]] = {}
+        self.script_actions = None
         self.register_action("toggle_motor", "Toggle simulated motor", self._toggle_motor)
         self.register_action("reset_level", "Reset simulated tank level", self._reset_level)
         self.register_action("toggle_alarm", "Toggle simulated process alarm", self._toggle_alarm)
@@ -25,8 +26,9 @@ class Application:
             raise ValueError("Actions require a short label and a callable")
         self._actions[name] = (label, callback)
 
-    def actions(self) -> list[dict]:
-        return [{"name": name, "label": label} for name, (label, _) in self._actions.items()]
+    def actions(self, *, include_workers=True) -> list[dict]:
+        local = [{"name": name, "label": label} for name, (label, _) in self._actions.items()]
+        return local + (self.script_actions.actions() if include_workers and self.script_actions else [])
 
     def invoke(self, name: str):
         with self.lock:

@@ -14,6 +14,9 @@ def add_control_routes(app, store, application, security, activity, commands, sa
 
     @router.post("/api/actions/{name}")
     def action(name: str, request: ActionRequest, http: Request) -> dict:
+        if application.script_actions and application.script_actions.has_action(name):
+            from .script_actions import run_script_action
+            return run_script_action(app, name, request, http, store, application, security, activity, commands)
         active_controls = expanded_controls(store.snapshot()['active'])
         matches = [control for control in active_controls if control.get('action') == name and control.get('mode', 'python') == 'python' and (request.control_id is None or control['id'] == request.control_id)]
         def execute(ticket):
@@ -99,6 +102,14 @@ def add_control_routes(app, store, application, security, activity, commands, sa
 
     @router.post('/api/controls/{control_id}/activate')
     def activate(control_id: str, request: ButtonRequest, http: Request):
+        if application.script_actions:
+            control = next((item for item in expanded_controls(store.snapshot()['active'])
+                            if item['id'] == control_id and item['kind'] == 'button'), None)
+            if control and control.get('mode', 'python') == 'python' and application.script_actions.has_action(control['action']):
+                from .script_actions import run_script_action
+                return run_script_action(app, control['action'], ActionRequest(control_id=control_id), http,
+                                         store, application, security, activity, commands,
+                                         expected_revision=request.expected_revision)
         # Hold the active contract stable through authorization, reservation and dispatch.
         with commands.lock:
             return activate_locked(control_id, request, http)
@@ -109,6 +120,11 @@ def add_control_routes(app, store, application, security, activity, commands, sa
         control = None if stale else next((item for item in expanded_controls(state['active'])
                                            if item['id'] == control_id and item['kind'] == 'button'), None)
         if control and control.get('mode', 'python') == 'python':
+            if application.script_actions and application.script_actions.has_action(control['action']):
+                def changed_action(ticket):
+                    raise HTTPException(409, 'The applied action changed. Review the updated button before trying again.')
+                return activity.run(http, 'python_action', control_id,
+                                    {'action': control['action'], 'worker': True}, changed_action)
             return action(control['action'], ActionRequest(control_id=control_id), http)
         context = {field: control.get(field) for field in ('mode', 'command', 'target', 'value', 'screen', '_screen')} if control else {}
         if request.expected_revision is not None:

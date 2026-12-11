@@ -1,6 +1,7 @@
 """Single-flight computation worker ownership; no automatic request replay."""
 
 import math
+from contextlib import nullcontext
 import multiprocessing
 from pathlib import Path
 import socket
@@ -133,7 +134,7 @@ class ScriptHost:
                 child.close()
             self._gate.release()
 
-    def invoke(self, action, payload, context, *, cancel=None):
+    def invoke(self, action, payload, context, *, cancel=None, dispatch_guard=None):
         request = Invoke(version=1, kind='invoke', request_id=uuid.uuid4().hex,
                          action=action, payload=payload, context=context)
         encode(request)  # Reject invalid/oversized input before touching the worker.
@@ -148,17 +149,28 @@ class ScriptHost:
                 raise WorkerCallFailed('cancelled', request.request_id, uncertain=False)
             deadline = time.monotonic() + self.call_timeout
             self._update(phase='busy', request_id=request.request_id)
+            sending = False
             try:
-                send_message(self._connection, request, deadline=deadline, cancelled=cancelled)
+                # Parent-only authorization/journal guard covers send, not the
+                # potentially hung callback. The child never receives this hook.
+                with dispatch_guard(request.request_id) if dispatch_guard is not None else nullcontext():
+                    sending = True
+                    send_message(self._connection, request, deadline=deadline, cancelled=cancelled)
                 response = receive_message(self._connection, deadline=deadline, cancelled=cancelled)
                 if not isinstance(response, (Result, Failure)) or response.request_id != request.request_id:
                     raise ProtocolError('Worker reply is not correlated with request')
             except (OSError, EOFError, ValueError, TimeoutError, WorkerCancelled) as error:
+                if not sending:
+                    self._update(phase='ready', request_id=None)
+                    raise
                 code = ('cancelled' if isinstance(error, WorkerCancelled) else
                         'deadline' if isinstance(error, TimeoutError) else 'transport_failed')
                 self._fault(code)
                 raise WorkerCallFailed(code, request.request_id, uncertain=True) from error
             except BaseException:
+                if not sending:
+                    self._update(phase='ready', request_id=None)
+                    raise
                 self._fault('interrupted')
                 raise
             self._update(phase='ready', request_id=None)

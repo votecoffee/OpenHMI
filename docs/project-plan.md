@@ -45,7 +45,7 @@ extensions; deliver new controls individually rather than as one palette rewrite
 | Order | Planned increment | Exit gate | Tracking |
 | --- | --- | --- | --- |
 | 1 (delivered) | Focused contributor skills and acceptance-based review | [Workflow and repository skills](contributor-workflow.md) cover authoring contracts, evidence, compatibility and both Windows release formats; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
-| 2 (foundation delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has bounded RPC and deterministic crash/hang recovery. HMI opt-in, diagnostics, legacy compatibility, parent-authorized actions and frozen qualification remain open. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
+| 2 (source integration delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has bounded RPC, source HMI opt-in, protected status and parent-authorized/audited actions with stale-result fencing. Launcher/workspace configuration, diagnostics/recovery UI and frozen qualification remain open; no worker write API. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
 | 3 | Portable control/group/UDT faceplate packages | Validated draft-only import remaps instance references and dependencies; rejected imports change nothing. No credentials, execution, Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
@@ -950,13 +950,22 @@ not close hardware or operator acceptance gates.
     runtime opt-in/action authority, diagnostics and frozen qualification remain
     open in #17. Added source-specific OpenWebHMI design credit.
 
+86. Integrated computation workers through explicit source `create_app` options,
+    the runtime lifespan and a protected status endpoint. Worker actions use
+    existing HMI bindings, permissions/groups, enable conditions and SQL audit.
+    A parent-only dispatch guard keeps authorization/journal/send together and
+    releases the Apply lock before waiting. Completion rechecks revision and
+    identity; changed context discards the result. JSON results never execute tag
+    writes. Legacy handlers and default HTTP request schemas are unchanged.
+    Launcher/workspace, visible recovery and frozen qualification remain in #17.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
 The offline candidate acceptance handoff is delivered. The pilot remains offline.
 The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
-Next integrate the worker foundation with explicit HMI lifecycle/diagnostics and
-parent-authorized actions under [#17](https://github.com/votecoffee/OpenHMI/issues/17),
+Next finish explicit launcher/workspace configuration, diagnostic/recovery UI and
+frozen qualification under [#17](https://github.com/votecoffee/OpenHMI/issues/17),
 then portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18).
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a

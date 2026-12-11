@@ -46,13 +46,15 @@ from .project_validation import create_binding_validator
 from .engineering_routes import add_engineering_routes
 
 
-def create_app(project_path: Path | None = None, handlers: Path | None = None, recipe_users=None, hold_connections=False) -> FastAPI:
+def create_app(project_path: Path | None = None, handlers: Path | None = None, recipe_users=None, hold_connections=False,
+               *, worker_handlers: Path | None = None, worker_timeout: float = 5.0) -> FastAPI:
     lifecycle = RuntimeLifecycle()
     with lifecycle.building():
-        return _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle)
+        return _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle,
+                           worker_handlers, worker_timeout)
 
 
-def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle):
+def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle, worker_handlers, worker_timeout):
     store = lifecycle.store = ProjectStore(project_path)
     driver = lifecycle.driver = RuntimeDriver()
     application = Application(driver)
@@ -64,6 +66,10 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     trends.configure(application.driver.project)
     if handlers:
         application.load_handlers(handlers)
+    if worker_handlers and not hold_connections:
+        from .script_actions import ScriptActions
+        lifecycle.scripts = application.script_actions = ScriptActions(worker_handlers, application,
+                                                                      call_timeout=worker_timeout)
 
     def sample_values():
         with application.lock:
@@ -110,6 +116,9 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     app.state.runtime_workers = workers
     add_operations_routes(app, activity, security, application.driver, workers)
     add_security_routes(app, security)
+    if application.script_actions is not None:
+        from .script_routes import add_script_routes
+        add_script_routes(app, application.script_actions, security)
     canvas_images = CanvasImages(store)
     add_canvas_routes(app, canvas_images, security)
     add_trend_routes(app, trends, security, instance)

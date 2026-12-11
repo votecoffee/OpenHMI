@@ -68,9 +68,21 @@ restart budget/backoff and no replay. A controlled spawn-failure test verifies
 unstarted resource cleanup; an independent local ASGI app remains usable after
 a computation worker exits. Worker imports exclude driver/security/server modules.
 
-This is source-level worker evidence, not integrated HMI-action, frontend/backend
-schema, frozen-process, OS sandbox or hardware acceptance. Existing `--handlers`
-still execute in-process. See [scope and remaining integration](python-workers.md).
+`test_script_runtime.py` adds source HMI integration through real security, SQL
+activity and HTTP routes with spawned children. It covers authenticated context,
+binding/group/condition/revision denial, journal-before-dispatch failure, overload,
+crash uncertainty, results treated as data, Apply and logout while a worker waits,
+stale-result discard, startup conflicts/holds and cleanup after lifespan failure.
+Project-lock contention and a control rebind between dispatch selections are
+rejected without executing the worker; the rebind rejection is journaled.
+The parent's dispatch guard holds the Apply lock through send and releases it
+before waiting for Python; a rejected guard leaves the worker ready.
+
+This is source API evidence, not launcher/workspace, frozen-process, browser UI,
+OS sandbox or hardware acceptance. Existing `--handlers` still execute in-process.
+The default HTTP request schemas remain unchanged; actual browser-helper receipt
+contracts continue to run in `test_http_context.py`. See
+[scope and remaining integration](python-workers.md).
 
 ## Delivered query contracts
 

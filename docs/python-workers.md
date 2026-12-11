@@ -1,8 +1,9 @@
 # Supervised Python computation workers
 
-The first increment of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
-provides a source-level process host for trusted named JSON functions. It is not
-yet connected to designer actions, the launcher, HTTP diagnostics or PLC writes.
+The first increments of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
+provide a source-level process host for trusted named JSON functions and opt-in
+HMI action/lifecycle integration. Launcher/workspace configuration, diagnostics UI,
+packaged qualification and a parent-authorized write bridge remain open.
 Existing `--handlers` modules still use `register(app)` inside the HMI process;
 they are not automatically isolated by this change.
 
@@ -42,7 +43,7 @@ failures are marked uncertain: trusted code may have performed side effects
 before failing. Never automatically replay the call, even after a restart.
 Cancellation detected before dispatch reports `uncertain=False`.
 
-`start()` is explicit, including after a fault. The default lifetime budget is
+`ScriptHost.start()` is explicit, including after a fault. The default lifetime budget is
 one initial attempt plus two restarts, with exponential backoff from 0.25 seconds
 to at most 30 seconds. Both budget and backoff are enforced; reading `status()`
 does not restart or perform IPC. Restart re-executes module initialization, so
@@ -76,15 +77,71 @@ CPU/memory quota. Code still runs with the user's OS permissions, may import
 third-party libraries, and could itself open files or network connections.
 Imports/backups never opt a project into execution. No IDE or hot reload is added.
 
+## Source HMI opt-in
+
+Trusted source launch code can pass `worker_handlers=Path(...)` and an optional
+`worker_timeout=5.0` to `openhmi.server.create_app`. This is a local Python API,
+not a browser/project setting or a new launcher flag. Worker startup happens in
+the app lifespan on a background thread. Startup errors or catalog-name conflicts
+are logged and reported as unavailable without preventing the rest of the HMI
+from starting. Shutdown closes the owned worker before other runtime resources.
+Connection-hold mode omits worker loading entirely. Imported projects do not opt
+into workers, and existing backup formats/configuration are unchanged.
+
+Registered worker actions appear in the normal designer Action list after startup.
+The existing Python-action and button-activation endpoints dispatch them through
+the parent activity journal. The parent validates the active binding, supplied
+revision, `runtime.operate`, required HMI groups and enable/visibility conditions.
+The request's authenticated principal supplies the worker context; the browser
+cannot submit its own identity, arbitrary payload or Python source.
+
+A parent-only dispatch guard rechecks the revision/identity and records the
+durable dispatch marker plus worker request ID while holding the project apply
+lock through the socket send. That lock is released before waiting for Python.
+Additional calls are rejected without a dispatch marker or a queue. Journal
+failure prevents dispatch and leaves the worker usable.
+Project-lock acquisition waits at most 100 ms for normal short critical sections;
+continued contention is rejected rather than waiting behind a blocked command or
+Apply. If contention occurs at completion, the result is
+discarded and the dispatched journal entry remains uncertain.
+
+On completion the parent checks the revision, identity and control conditions
+again. Changed/expired identity or a changed project discards the result. Failures
+after dispatch remain uncertain in the journal and are never replayed. Success
+returns `{"ok": true, "result": ...}` and records `worker_returned`; this proves
+the callback returned, not that any machine effect occurred. JSON that resembles
+a tag write or command is ordinary data and is never executed. The browser's
+standard action button does not render the returned JSON as a display.
+
+When opted in, `GET /api/python-worker` exposes cached lifecycle/catalog/error
+state with the existing diagnostics permission (or security-administrator access).
+It omits the module path, user callback exception text and result data. The HTTP
+status endpoint never starts/restarts a worker. The standard Diagnostics page is
+not yet wired to it. Faulted actions retain their catalog entries and fail before
+dispatch on subsequent attempts; restart the source runtime for recovery for now.
+
+To try a disposable, in-memory HMI with no PLC connection, from the source repo:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn examples.worker_hmi:create_worker_app --factory --host 127.0.0.1 --port 8011
+```
+
+Open `http://127.0.0.1:8011`, choose **Describe current operator** on a Python
+action button and Apply live. A click is recorded in Activity. The
+[example](../examples/worker_hmi.py) is ephemeral; stopping it discards its project.
+Do not point tests at an existing project library or infer packaged support from
+these source instructions.
+
 ## Remaining integration
 
-Keep #17 open until the HMI opt-in configuration, lifecycle/diagnostics and
-legacy-handler compatibility policy are delivered. A parent-side action bridge
-must retain authenticated user/group, active project/revision, audit and existing
-transaction/write authority. It must fence stale replies and uncertain effects;
-do not pass the current `Application` object or create worker PLC clients.
-Qualify source and frozen startup/shutdown with deterministic local faults before
-enabling that integration. Controller, target-station and endurance acceptance
+Keep #17 open for launcher/workspace configuration and external-module backup
+semantics, visible diagnostics/recovery controls and frozen-process qualification.
+The compatibility policy remains explicit opt-in: `register(app)` is in-process;
+`register_worker(registry)` receives only JSON/context in the child. There is no
+automatic migration or hot reload. Any future tag/command API must keep writes
+in the parent's existing authorization, audit and transaction paths, without an
+`Application` proxy or replacement PLC clients. Qualify the packaged boundary
+with deterministic local faults before advertising it. Controller, target-station and endurance acceptance
 remain separate; no soak or PLC access is part of this increment.
 
 ## Design credit
@@ -94,5 +151,7 @@ reference, specifically [host.rs](https://github.com/sergiogallegos/OpenWebHMI/b
 and [worker.rs](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs),
 reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`. This implementation is
 independently written Python with a private framed-socket protocol; no Rust code
-or external protocol implementation was copied. See the
+or external protocol implementation was copied. The source HMI action/lifecycle
+adapter is also independently implemented against OpenHMI's existing security,
+revision and journal contracts. See the
 [source-credit policy](contributor-workflow.md#source-credit).

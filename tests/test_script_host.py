@@ -1,5 +1,6 @@
 """Bounded real spawn-process faults on local JSON-only fixtures; no PLC access."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -278,6 +279,19 @@ class ScriptHostTests(unittest.TestCase):
                         dict(restart_limit=True), dict(restart_limit=11)]:
             with self.subTest(options=options), self.assertRaises(ValueError):
                 ScriptHost(self.path, **options)
+
+    def test_parent_guard_rejection_keeps_worker_ready_without_dispatch(self):
+        host = self.host()
+        host.start()
+        @contextmanager
+        def denied(request_id):
+            self.assertEqual(len(request_id), 32)
+            raise ValueError('Parent rejected the dispatch')
+            yield
+        with self.assertRaisesRegex(ValueError, 'Parent rejected'):
+            host.invoke('echo', None, CONTEXT, dispatch_guard=denied)
+        self.assertEqual(host.status()['phase'], 'ready')
+        self.assertEqual(host.invoke('echo', 1, CONTEXT)['value'], 1)
 
     def test_worker_crash_does_not_stop_independent_hmi_service(self):
         from fastapi.testclient import TestClient
