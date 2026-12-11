@@ -1423,6 +1423,15 @@ not close hardware or operator acceptance gates.
      bounded/complete CSV. README/ownership/coverage updated. Alpha 2 unchanged;
      no PLC or soak.
 
+139. Delivered [#35](https://github.com/votecoffee/OpenHMI/issues/35)'s tag manager
+     and pure catalog separation. Browsing/filtering, selection guards, local
+     scalar/UDT creation and tag rows have a focused owner; faceplates share the
+     member editor. Runtime/source snapshots import the pure catalog directly,
+     with legacy export identity retained. Eight focused contracts and four
+     browser workflows pass, including saved false/zero/Unicode/nested UDT values,
+     delayed browse, faceplate/runtime and source snapshots. Docs updated; source
+     only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

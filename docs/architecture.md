@@ -207,9 +207,16 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/tag-manager.jsx` owns PLC browsing/filtering, per-selection request
+  guards, local scalar/UDT initialization and draft tag rows. `engineering.jsx`
+  composes it in the existing keyed tab; connection diagnostics remain in the
+  shell. `udt-members.jsx` shares the unchanged member editor with faceplates.
+  `engineering-catalog.mjs` is a pure helper used directly by app/source snapshots;
+  the shell keeps its compatible catalog export. Tag defaults, backend validation,
+  project save/Apply and actual PLC transport ownership stay unchanged.
 - `frontend/history-export.jsx` owns recorded-tag search/selection, time-window
   entry and CSV download UI. `engineering.jsx` composes it with historian settings
-  and retains PLC browsing/configuration. The panel imports `history-api.mjs`
+  and connection/screen/faceplate configuration. The panel imports `history-api.mjs`
   directly; its standalone graph excludes PLC engineering and canvas modules.
   Existing download helpers retain project-instance checks, response validation
   and timeout ownership; backend history staging/cleanup is unchanged.

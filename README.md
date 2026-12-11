@@ -809,15 +809,13 @@ The integrated Python IDE remains deferred.
 
 ## Contributing
 
-Grid authoring/presentation and focused readout/annotation modules retain
-compatible legacy exports. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
-when extending controls; saved-project and operator behavior remain unchanged.
-Scaled progress rendering now shares the existing process-control family.
-Canvas rendering also has an independent surface module with explicit editor callbacks.
-Historian export UI is separate from PLC engineering settings, with shared
-project-pinned search and download helpers.
-The server composition root also delegates browser-page and static-asset routes
-to a focused registrar, retaining lifecycle and resource ownership.
+Controls, canvas rendering, tag authoring and historian exports have focused
+modules. Tag and faceplate editors share the UDT member editor; runtime and source
+previews use a pure catalog helper. Existing compatibility exports and saved
+project behavior remain supported. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
+and [contract coverage](docs/contract-coverage.md) when extending the application.
+The server composition root delegates API, browser-page and static-asset routes
+while retaining lifecycle and resource ownership.
 
 Thank you to [Sergio Gallegos](https://github.com/sergiogallegos) and
 [OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI) for architectural and

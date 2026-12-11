@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createConfig } from './controls.jsx';
-import { engineeringCatalog } from './engineering.jsx';
+import { engineeringCatalog } from './engineering-catalog.mjs';
 import { ScreenControls, ScreenFrame } from './screen-frame.jsx';
 import { CanvasSurface } from './canvas-surface.jsx';
 import { toEditor, scopedScreen, controlTypes } from './model.mjs';
