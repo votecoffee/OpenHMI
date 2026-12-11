@@ -192,8 +192,9 @@ open in another tab while editing.
 5. In the runtime tab, **Toggle simulated motor** invokes a built-in Python action.
    The indicator changes in both tabs. Editor preview buttons do not execute actions.
 
-Use **Theme** for saved Standard, Dense or Touch presentation, text scale and a
-station brand. **Apply live** publishes it across project screens. Alarm, quality
+Use **Theme** for saved Standard, Dense or Touch density, Standard gray or Light
+gray surfaces, text scale and a station brand. **Apply live** publishes it across
+project screens. Alarm, quality
 and security colors remain fixed; freeform positions and sizes stay unchanged.
 See [project presentation profiles](docs/project-themes.md).
 

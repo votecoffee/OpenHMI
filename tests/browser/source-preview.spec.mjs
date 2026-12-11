@@ -29,6 +29,7 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
     const state = await (await page.request.get('/api/project')).json();
     const candidate = structuredClone(state.draft);
     candidate.title = 'Authored preview';
+    candidate.theme = { version: 1, density: 'touch', surface: 'light', text_scale: 1.1, station_name: 'Preview station' };
     candidate.controls = [
       { kind: 'stepper', id: 'entry', label: 'Preview dose', tag: 'Dose', decimals: 2 },
       { kind: 'button', id: 'action', label: 'Never invoke', action: 'toggle_motor' },
@@ -52,6 +53,9 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
     await expect(page.getByRole('status', { name: 'Source preview status' })).toContainText('Validated read-only preview');
     const frame = page.frameLocator('iframe[title="Read-only source screen preview"]');
     await expect(frame.getByText('Authored preview', { exact: true })).toBeVisible();
+    await expect(frame.locator('.hmi-screen')).toHaveAttribute('data-hmi-surface', 'light');
+    await expect(frame.locator('.hmi-screen')).toHaveCSS('background-color', 'rgb(232, 232, 232)');
+    await expect(frame.locator('.station-identity strong')).toHaveText('Preview station');
     await expect(page.getByText('Destination-only initial values:', { exact: false })).toContainText('CameraToken');
     await expect(frame.locator('body')).not.toContainText('SYNTHETIC_PRIVATE_PREVIEW_INITIAL');
     await expect(frame.locator('[data-control="stepper"] .hmi-value')).toHaveText('12.50');

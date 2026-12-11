@@ -49,7 +49,7 @@ extensions; deliver new controls individually rather than as one palette rewrite
 | 3 (delivered) | Portable control/group/UDT faceplate packages | [Data-only fragments](control-packages.md) provide dependency review, fresh identities and atomic draft/image staging. Source/browser and recorded Windows ZIP/standalone checks cover typed UDT/group/connection mapping, images/translations, restart persistence and atomic rejection. No Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 (delivered) | Versioned control-extension contract | Numeric Stepper and LED Display use reviewed descriptors, strict schemas, public factories, version requirements, legacy migration and Python/JavaScript conformance. Incompatible controls fail locally; opening/import never installs code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 (delivered) | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
-| 6 (in progress) | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
+| 6 (delivered) | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
 | 7 | Data grid, tab containers and guided workflows | Bounded typed data, stable panel/step identity, hidden-panel demand and protected actions pass shared contracts. Choose the dataset contract first. | [#22](https://github.com/votecoffee/OpenHMI/issues/22), M5 |
 | Alongside driver work | Explicit workload/capacity profiles | Short offline profiles separate configured/scanned tags, value changes, viewer overlap, deliveries and history; report latency, quality and resource budgets without claiming PLC throughput. | [#12](https://github.com/votecoffee/OpenHMI/issues/12), M2 |
 
@@ -1131,6 +1131,14 @@ not close hardware or operator acceptance gates.
      themes persist through full project/source saves. Status colors remain
      host-owned; freeform geometry stays fixed. Neutral surface packs and broader
      branding/fallback coverage remain open.
+
+106. Added bounded Standard/Light neutral surfaces to #21 and verified real
+     translated labels, source snapshots, and partial/unknown presentation
+     fallbacks. Standard surfaces are omitted from canonical output even in
+     existing nondefault themes, preserving earlier base hashes. Status colors,
+     lock cues and authored canvas geometry/images remain unchanged. The built-in
+     profile contract is delivered; external CSS packs and arbitrary branding/
+     font/palette edits are outside this scope.
 
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,

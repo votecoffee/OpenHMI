@@ -8,6 +8,9 @@ export function ThemeSettings({ settings, onChange }) {
     <label>Layout density<select value={theme.density} onChange={event => change({ density: event.target.value })}>
       <option value="standard">Standard</option><option value="dense">Dense</option><option value="touch">Touch</option>
     </select></label>
+    <label>Neutral surfaces<select value={theme.surface} onChange={event => change({ surface: event.target.value })}>
+      <option value="standard">Standard gray</option><option value="light">Light gray</option>
+    </select></label>
     <label>Text scale<input type="number" min="0.9" max="1.5" step="0.05" value={theme.text_scale} onChange={event => {
       const value = Number(event.target.value);
       if (value >= .9 && value <= 1.5) change({ text_scale: value });

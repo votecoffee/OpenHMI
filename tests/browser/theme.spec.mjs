@@ -14,7 +14,8 @@ test('theme settings retain default rendering, save without Apply, and preserve 
   }
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   try {
-    await save({ title: 'Theme station', connections: [{ id: 'offline', name: 'Offline fixture', path: '192.0.2.1', enabled: false }],
+    await save({ title: 'Theme station', languages: [{ code: 'zh', name: '简体中文', flag: 'cn', translations: { 'control.dose.label': '加长的剂量显示和状态说明' } }], default_language: 'zh',
+      connections: [{ id: 'offline', name: 'Offline fixture', path: '192.0.2.1', enabled: false }],
       tags: [{ name: 'Dose', type: 'number', initial: 12.5 }, { name: 'BadSense', type: 'number', connection: 'offline', address: 'Missing' }], controls: [
       { kind: 'numeric', id: 'dose', label: 'Long translated 剂量 readout', tag: 'Dose' },
       { kind: 'button', id: 'action', label: 'Protected action', action: 'toggle_motor', security_groups: ['Administrators'] },
@@ -23,6 +24,8 @@ test('theme settings retain default rendering, save without Apply, and preserve 
     await page.goto('/runtime');
     const screen = page.locator('.hmi-screen');
     await expect(screen).toHaveAttribute('data-hmi-density', 'standard');
+    await expect(screen).toHaveCSS('background-color', 'rgb(221, 221, 221)');
+    await expect(screen.getByText('加长的剂量显示和状态说明', { exact: true })).toBeVisible();
     await expect(screen.locator('.hmi-value').first()).toHaveCSS('font-size', '24.83px');
     const semantic = await screen.locator('.hmi-action').evaluate(node => ({ color: getComputedStyle(node).color, background: getComputedStyle(node).backgroundColor }));
     const quality = screen.locator('[data-control="numeric"]').filter({ hasText: 'Unavailable binding' }).locator('.hmi-quality').first();
@@ -32,6 +35,7 @@ test('theme settings retain default rendering, save without Apply, and preserve 
     await page.goto('/');
     await page.getByRole('button', { name: 'Theme', exact: true }).click();
     await page.getByRole('combobox', { name: 'Layout density', exact: true }).selectOption('touch', { timeout: 5000 });
+    await page.getByRole('combobox', { name: 'Neutral surfaces', exact: true }).selectOption('light');
     await page.getByLabel('Text scale', { exact: true }).fill('1.25');
     await page.getByLabel('Station brand', { exact: true }).fill('Line 剂量');
     await expect.poll(async () => (await (await page.request.get('/api/project')).json()).draft.theme?.station_name).toBe('Line 剂量');
@@ -42,6 +46,8 @@ test('theme settings retain default rendering, save without Apply, and preserve 
     await expect(page.getByRole('status', { name: 'Draft status' })).toContainText('Applied live');
     await page.goto('/runtime');
     await expect(screen).toHaveAttribute('data-hmi-density', 'touch');
+    await expect(screen).toHaveAttribute('data-hmi-surface', 'light');
+    await expect(screen).toHaveCSS('background-color', 'rgb(232, 232, 232)');
     await expect(screen.locator('.station-identity strong')).toHaveText('Line 剂量');
     await expect(screen.locator('.hmi-action')).toHaveCSS('min-height', '56px');
     await expect(screen.locator('.hmi-value').first()).toHaveCSS('font-size', '31.0375px');
@@ -55,13 +61,36 @@ test('theme settings retain default rendering, save without Apply, and preserve 
     await page.reload();
     await expect(screen).toHaveAttribute('data-hmi-density', 'dense');
     await expect(page.locator('.hmi-canvas')).toHaveCSS('width', '800px');
-    const object = page.locator('.canvas-object').filter({ has: page.locator('[data-control="numeric"]').filter({ hasText: 'Long translated' }) });
+    await expect(page.locator('.hmi-canvas')).toHaveCSS('background-color', 'rgb(232, 232, 232)');
+    const object = page.locator('.canvas-object').filter({ has: page.locator('[data-control="numeric"]').filter({ hasText: '加长的剂量显示和状态说明' }) });
     await expect(object).toHaveCSS('left', '80px');
     await expect(object).toHaveCSS('width', '180px');
     await expect(object.locator('.hmi-value')).toHaveCSS('font-size', '23.75px');
     await page.request.post('/api/security/logout');
     await expect(screen.locator('.hmi-action')).toBeDisabled();
     await expect(screen.getByRole('button', { name: 'Locked: Protected action', exact: true })).toBeVisible();
+    const stored = await (await page.request.get('/api/project')).json();
+    let presentation = { version: 1, density: 'dense', surface: 'unknown', station_name: 'Fallback station' };
+    await page.route(/\/api\/project$/, async route => {
+      const response = await route.fetch(), data = await response.json();
+      data.active.theme = presentation;
+      await route.fulfill({ response, json: data });
+    });
+    await page.reload();
+    await expect(screen).toHaveAttribute('data-hmi-density', 'dense');
+    await expect(screen).toHaveAttribute('data-hmi-surface', 'standard');
+    await expect(screen.locator('.station-identity strong')).toHaveText('Fallback station');
+    await expect(screen.getByText('加长的剂量显示和状态说明', { exact: true })).toBeVisible();
+    presentation = { version: 99, surface: 'light', station_name: 'Unsupported pack' };
+    await page.reload();
+    await expect(screen).toHaveAttribute('data-hmi-density', 'standard');
+    await expect(screen).toHaveAttribute('data-hmi-surface', 'standard');
+    await expect(screen.locator('.station-identity strong')).toHaveText('OpenHMI');
+    await page.unroute(/\/api\/project$/);
+    const afterFallback = await (await page.request.get('/api/project')).json();
+    expect(afterFallback.draft_revision).toBe(stored.draft_revision);
+    expect(afterFallback.active_revision).toBe(stored.active_revision);
+    expect(afterFallback.active.theme).toEqual(stored.active.theme);
     expect(errors).toEqual([]);
   } finally {
     await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });

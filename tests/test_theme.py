@@ -16,17 +16,18 @@ class ThemeTests(unittest.TestCase):
         project = Project(title='Theme 剂量', controls=[])
         self.assertNotIn('theme', project.model_dump())
         actual = frontend('theme', project=project.model_dump(), edits={
-            'Layout density': 'touch', 'Text scale': '1.25', 'Station brand': 'Line 剂量'},
-            themes=[None, {'version': 99}, {'version': 1, 'density': 'bad', 'text_scale': 20}, {'version': 1, 'density': 'dense'}])
-        self.assertEqual(actual['defaults'], ThemeProfile().model_dump())
+            'Layout density': 'touch', 'Neutral surfaces': 'light', 'Text scale': '1.25', 'Station brand': 'Line 剂量'},
+            themes=[None, {'version': 99}, {'version': 1, 'density': 'bad', 'text_scale': 20}, {'version': 1, 'density': 'dense', 'surface': 'unknown'}])
+        self.assertEqual(ThemeProfile.model_validate(actual['defaults']), ThemeProfile())
         self.assertEqual(actual['normalized'][0], actual['defaults'])
         self.assertEqual(actual['normalized'][1], actual['defaults'])
         self.assertEqual(actual['normalized'][2], actual['defaults'])
         self.assertEqual(actual['normalized'][3]['density'], 'dense')
+        self.assertEqual(actual['normalized'][3]['surface'], 'standard')
         unicode = frontend('theme', project=project.model_dump(), edits={'Station brand': '🔧' * 60})
         self.assertEqual(Project.model_validate(unicode['project']).theme.station_name, '🔧' * 60)
         saved = Project.model_validate(actual['project'])
-        self.assertEqual(saved.theme.model_dump(), dict(version=1, density='touch', text_scale=1.25, station_name='Line 剂量'))
+        self.assertEqual(saved.theme.model_dump(), dict(version=1, density='touch', surface='light', text_scale=1.25, station_name='Line 剂量'))
         with TemporaryDirectory() as folder:
             path = Path(folder) / 'theme.sqlite3'
             store = ProjectStore(path)
@@ -44,7 +45,11 @@ class ThemeTests(unittest.TestCase):
         source = ProjectSource(format='openhmi.source', version=2, project_id='a' * 32,
             base_revision=1, base_hash=digest(legacy), project=project, base_project=Project.model_validate(legacy))
         self.assertEqual(source.base_hash, digest(source.base_project.model_dump()))
+        legacy['theme'] = dict(version=1, density='dense', text_scale=1.25, station_name='Old station')
+        old = ProjectSource.model_validate({**source.model_dump(), 'project': legacy,
+            'base_project': legacy, 'base_hash': digest(legacy)})
+        self.assertEqual(old.base_hash, digest(old.base_project.model_dump()))
         for patch in [dict(version=2), dict(density='arbitrary'), dict(text_scale=0),
-                      dict(text_scale=float('nan')), dict(station_name=''), dict(alarm_color='#000')]:
+                      dict(text_scale=float('nan')), dict(station_name=''), dict(surface='black'), dict(alarm_color='#000')]:
             with self.assertRaises(ValidationError):
                 ThemeProfile.model_validate(patch)

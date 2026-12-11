@@ -1,4 +1,10 @@
 /* Presentation only: never override alarm/quality/security semantic colors. */
+.hmi-screen[data-hmi-surface="light"] { --hmi-background: #e8e8e8; }
+.hmi-screen[data-hmi-surface="light"] .station-header { background: #eee; }
+.hmi-screen[data-hmi-surface="light"] .station-sidebar,
+.hmi-screen[data-hmi-surface="light"] .hmi-faceplate { background: #ddd; }
+.hmi-screen[data-hmi-surface="light"] .hmi-canvas,
+.hmi-screen[data-hmi-surface="light"] .canvas-container { background-color: #e8e8e8; }
 .hmi-screen[data-hmi-density="dense"] .station-workspace .hmi-grid { gap: 6px; padding: 8px 6px; }
 .hmi-screen[data-hmi-density="dense"] .station-workspace .hmi-control { min-height: 64px; padding: 4px; gap: 4px; }
 .hmi-screen[data-hmi-density="touch"] .station-workspace .hmi-grid { gap: 16px; padding: 16px; }

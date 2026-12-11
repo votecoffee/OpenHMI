@@ -25,7 +25,7 @@ export function ScreenFrame({ children, canvas, title, columns, puck, screen_id 
     : <a className="hmi-quality" href="/alarms">
       <span aria-hidden="true">×</span> {ui('alarmUnavailableTriggersCount', { count: unavailableCount })}
     </a>);
-  return <section className="hmi-screen" data-hmi-density={theme.density} style={{ '--hmi-font-scale': theme.text_scale }}>
+  return <section className="hmi-screen" data-hmi-density={theme.density} data-hmi-surface={theme.surface} style={{ '--hmi-font-scale': theme.text_scale }}>
     <header className="station-header">
       <div className="station-identity"><strong>{theme.station_name}</strong><span>{ui('localStation')}</span></div>
       <div className="station-title"><div className={`screen-alarm-banner ${headline ? 'has-alarm' : ''}`} aria-label="Screen alarm status">
