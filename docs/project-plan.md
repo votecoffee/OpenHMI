@@ -1523,6 +1523,15 @@ not close hardware or operator acceptance gates.
      identity station behavior. Fixed duplicate test collection. Docs updated;
      source only, Alpha 2 unchanged, no PLC or soak.
 
+150. Delivered [#46](https://github.com/votecoffee/OpenHMI/issues/46)'s recovery
+     review separation: merge dialog, cached change presentation and local JSON
+     download have focused owners with compatible old exports. Moved bodies,
+     remaining history listing and app caller match baseline. Nine focused tests
+     and four browser workflows pass for values/table limits/export cleanup, SQL
+     preview/comparison/imports, malformed previews, conflict recovery after reload,
+     review-only imports and staged rollback/Apply. Docs updated; source only,
+     Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

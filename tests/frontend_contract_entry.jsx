@@ -10,6 +10,7 @@ import { projectMetadataContract } from './project_metadata_contract.jsx';
 import { projectTranslationsContract } from './project_translations_contract.jsx';
 import { localizationCoreContract } from './localization_core_contract.jsx';
 import { securityModulesContract } from './security_modules_contract.jsx';
+import { mergeReviewContract } from './merge_review_contract.jsx';
 import { projectDownloadPath } from '../frontend/project-download.mjs';
 import { sourcePreviewContract } from './source_preview_contract.jsx';
 import { themeContract } from './theme_contract.jsx';
@@ -69,6 +70,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'merge_review') return mergeReviewContract(request);
   if (request.operation === 'security_modules') return securityModulesContract(request);
   if (request.operation === 'localization_core') return localizationCoreContract(request);
   if (request.operation === 'project_translations') return projectTranslationsContract(request);

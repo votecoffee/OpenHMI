@@ -207,6 +207,14 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/project-history.jsx` owns listing/comparison/import/staging state.
+  `merge-review.jsx` owns the existing preview/choice/preserve/merge lifecycle;
+  `project-changes.jsx` owns cached value/table rendering with its original limits.
+  `recovery-export.mjs` owns the explicit local JSON download and object-URL cleanup.
+  App imports canonical review/export owners; history retains compatible exports.
+  Read guards, project identity, explicit mutations, server permission/revision
+  checks and Apply ownership are unchanged. Presentation/export do not import
+  the listing; review imports the existing API owner and shared stylesheet.
 - `frontend/security-access.mjs` owns pure permission/group and inspection rules.
   `security-controls.jsx` owns the singleton security context, login event and
   current-user/lock legend controls. `security-login.jsx` owns login/logout UI and
