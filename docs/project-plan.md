@@ -1359,6 +1359,14 @@ not close hardware or operator acceptance gates.
      headless workflows pass, plus live-edit/dialog teardown checks. README/guide
      updated; source only, Alpha 2 unchanged, no PLC or soak acceptance.
 
+131. Continued #27's frontend separation: grid row/option editors now have a
+     canonical module with identical compatibility exports, while focused hooks
+     own search/sort/page and local CSV-feedback lifetimes. Renderer composes these
+     without saved/API/default changes. Field bodies compare unchanged; 39 focused
+     contracts and five headless grid workflows pass, plus explicit stale CSV-
+     feedback clearing after search changes. README/architecture/authoring guide
+     updated. Alpha 2 unchanged; pilot offline, no PLC or soak qualification.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

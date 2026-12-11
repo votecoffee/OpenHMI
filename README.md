@@ -809,6 +809,10 @@ The integrated Python IDE remains deferred.
 
 ## Contributing
 
+Grid authoring fields, presentation state and CSV feedback now have focused
+modules with compatible legacy exports. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
+when extending controls; saved-project and operator behavior remain unchanged.
+
 Thank you to [Sergio Gallegos](https://github.com/sergiogallegos) and
 [OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI) for architectural and
 engineering-workflow references, particularly portable widget exchange, isolated

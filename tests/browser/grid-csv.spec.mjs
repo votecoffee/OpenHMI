@@ -73,6 +73,7 @@ test('grid CSV exports matching cached rows with quality and recovers from prepa
     const recovered = await downloadCsv(); expect(recovered).toContain('"0.00","Pump 10","Good","bar"');
     await expect(grid.getByText('CSV prepared: 4 matching rows', { exact: true })).toBeVisible();
     await search.fill('nothing matches'); await expect(button).toBeDisabled();
+    await expect(grid.getByText('CSV prepared: 4 matching rows', { exact: true })).toHaveCount(0);
     expect(writes).toEqual([]); expect(remoteExports).toEqual([]); expect(errors).toEqual([]);
   } finally {
     await page.unroute('**/api/tags');

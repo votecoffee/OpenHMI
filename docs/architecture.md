@@ -173,6 +173,12 @@ paths, authorization, revision guards and lock ownership.
   duplicate/missing-component guards and preserves the established control order.
   Faceplate rendering receives a deferred lookup of the completed configuration
   so nested child renderers still use the shared conditional wrappers.
+  The live grid renderer in `tag-grid.jsx` composes focused owners:
+  `grid-view-state.jsx` handles search/sort/page lifetimes and `grid-snapshot.jsx`
+  handles deliberate local CSV preparation/feedback. `grid-fields.jsx` owns row
+  and option editors; the palette imports it directly, while `tag-grid.jsx`
+  preserves compatibility exports of those same functions. Cached reading,
+  quality review and CSV formatting remain separate from presentation state.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and

@@ -1,5 +1,6 @@
 import React from 'react';
-import { TagGrid, TagGridFields, GridSearchField, GridSortField, GridExportField } from './tag-grid.jsx';
+import { TagGrid } from './tag-grid.jsx';
+import { TagGridFields, GridSearchField, GridSortField, GridExportField } from './grid-fields.jsx';
 import { GridColumnFields } from './grid-column-fields.jsx';
 import { createLedDisplay } from './extensions/led-display.jsx';
 import { PlcConnectionStatus } from './live-quality.jsx';

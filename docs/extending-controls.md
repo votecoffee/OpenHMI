@@ -40,6 +40,11 @@ editors/defaults belong in `chart-fields.jsx`; import it directly from palette
 code instead of pulling fields from the runtime chart module. Preserve the
 legacy `charts.jsx` exports for existing callers. `test_chart_fields_contract.py`
 exercises the actual Puck callbacks through saved-control models and serializers.
+Grid row/option editors live in `grid-fields.jsx`; import them there from palette
+code and retain compatibility exports in `tag-grid.jsx`. Grid search/sort/page
+lifetimes belong to `grid-view-state.jsx`, local CSV preparation/feedback to
+`grid-snapshot.jsx`, and all-row quality review to `grid-quality.jsx`. These
+modules consume cached data; none should acquire tags or dispatch value writes.
 Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
 controls own sample quality and scale validation; graphics receive the resulting
 position/validity rather than reading live tags or importing palette code.

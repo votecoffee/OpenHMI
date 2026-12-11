@@ -73,6 +73,7 @@ class TagGridTests(unittest.TestCase):
         self.assertTrue(all(row[1] == '' and row[2] == 'commLoss' for row in tables[5][1:]))
         self.assertEqual(tables[6][3][1:3], ['', 'Good'])
         self.assertIs(result['exportEdited'], True)
+        self.assertTrue(result['fieldsCompatible'])
         self.assertEqual(Project.model_validate(result['project']).controls[0], configured)
         self.assertTrue(result['resolved']['export_enabled'])
         self.assertEqual(referenced_tags(configured.model_dump()), referenced_tags(legacy.model_dump()))
