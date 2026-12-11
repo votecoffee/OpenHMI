@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator, model_serializer
 from .theme_models import ThemeProfile
 from .control_models_workflow import WorkflowControl, WorkflowStep
+from .control_models_grid import TagGridControl, TagGridRow
 from .runtime_models import MAX_PLC_CONNECTIONS, Connection, TagDefinition, HistorianSettings
 from .runtime_models import CommandDefinition, RecipeTransferDefinition
 from .identity_models import IdentityPublication
@@ -74,7 +75,7 @@ class AlarmDefinition(StrictModel):
         return self
 
 
-Control = Annotated[NumericControl | NumericInputControl | NumericStepperControl | LedDisplayControl | TagQualityControl | ConnectionStatusControl | DateTimeControl | DateTimeDisplayControl | DurationDisplayControl | LabelControl | StaticImageControl | StateImageControl | MultiStateImageControl | SymbolControl | SparklineControl | TextDisplayControl | TextInputControl | ChoiceInputControl | BooleanInputControl | CurrentUserControl | IndicatorControl | AnalogControl | SetpointComparisonControl | ProgressControl | PositionImageControl | RotationImageControl | TankControl | GaugeControl | BarGraphControl | PieControl | RadarControl | XYControl | AlarmControl | ButtonControl | RecipeSelectionControl | FaceplateControl | TrendControl | WebBrowserControl | MultiStateControl | ModeSelectorControl | PermissiveControl | StackLightControl | BitfieldControl | WorkflowControl, Field(discriminator="kind")]
+Control = Annotated[NumericControl | NumericInputControl | NumericStepperControl | LedDisplayControl | TagQualityControl | ConnectionStatusControl | DateTimeControl | DateTimeDisplayControl | DurationDisplayControl | LabelControl | StaticImageControl | StateImageControl | MultiStateImageControl | SymbolControl | SparklineControl | TextDisplayControl | TextInputControl | ChoiceInputControl | BooleanInputControl | CurrentUserControl | IndicatorControl | AnalogControl | SetpointComparisonControl | ProgressControl | PositionImageControl | RotationImageControl | TankControl | GaugeControl | BarGraphControl | PieControl | RadarControl | XYControl | AlarmControl | ButtonControl | RecipeSelectionControl | FaceplateControl | TrendControl | WebBrowserControl | MultiStateControl | ModeSelectorControl | PermissiveControl | StackLightControl | BitfieldControl | WorkflowControl | TagGridControl, Field(discriminator="kind")]
 
 
 class Screen(StrictModel):

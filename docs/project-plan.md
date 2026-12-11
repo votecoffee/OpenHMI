@@ -1147,6 +1147,14 @@ not close hardware or operator acceptance gates.
      process command or tag write is introduced. Tabs/hidden-panel demand and a
      bounded grid data-source contract remain open; no grid SQL access added.
 
+108. Added #22's first grid dataset: 1–200 typed scalar HMI tag rows with stable
+     identities, 1–50 rows per page, per-row formatting/quality and localization.
+     All configured rows share screen-rate acquisition; paging bounds rendering
+     without new polls or writes. UDT expansion, source serialization/redaction
+     and protected-route rejection are covered. Fixed Name/Value/Quality columns
+     avoid unrestricted SQL/JSON query access. Tabs and broader dataset/column
+     contracts remain open; existing live transport is unchanged.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

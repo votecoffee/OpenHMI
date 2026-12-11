@@ -9,7 +9,7 @@ export const controlTypes = {
   text_input: 'TextInput', text_area: 'TextArea', barcode_input: 'BarcodeInput', current_user: 'CurrentUser',
   dropdown: 'Dropdown', radio_group: 'RadioGroup', checkbox: 'Checkbox', toggle_switch: 'ToggleSwitch',
   faceplate: 'Faceplate', trend: 'Trend', text: 'TextDisplay', date_time_display: 'DateTimeDisplay', duration: 'DurationDisplay', web_browser: 'WebBrowser',
-  multi_state: 'MultiState', mode_selector: 'ModeSelector', permissives: 'PermissiveList', stack_light: 'StackLight', bitfield: 'Bitfield', workflow: 'Workflow',
+  multi_state: 'MultiState', mode_selector: 'ModeSelector', permissives: 'PermissiveList', stack_light: 'StackLight', bitfield: 'Bitfield', workflow: 'Workflow', tag_grid: 'TagGrid',
 };
 const kinds = Object.fromEntries(Object.entries(controlTypes).map(([kind, type]) => [type, kind]));
 
@@ -69,6 +69,7 @@ export function toProject(data, settings = {}) {
       if (type === 'PlcConnectionStatus') return { ...base, connection: props.connection || '' };
       if (type === 'TagQuality') return { ...base, tag: props.tag, show_age: props.show_age ?? true };
       if (type === 'Workflow') return { ...base, tag: props.tag, orientation: props.orientation, steps: props.steps };
+      if (type === 'TagGrid') return { ...base, page_size: Number(props.page_size), rows: props.rows };
       if (type === 'TextDisplay' || type === 'DateTimeDisplay') return { ...base, tag: props.tag };
       if (type === 'DurationDisplay') return { ...base, tag: props.tag, source_unit: props.source_unit, decimals: Number(props.decimals) };
       if (type === 'Dropdown' || type === 'RadioGroup') return { ...base, tag: props.tag, options: props.options, security_groups: props.security_groups || [] };

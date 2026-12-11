@@ -4,6 +4,12 @@ from fastapi import HTTPException
 
 
 def validate_display_control(control, kinds, sources, routes):
+    if control['kind'] == 'tag_grid':
+        for row in control['rows']:
+            allowed = ('number', 'integer') if row['value_type'] == 'number' else (row['value_type'],)
+            if kinds.get(row['tag']) not in allowed:
+                raise HTTPException(422, 'Grid row type must match an existing tag')
+        return True
     if control['kind'] == 'connection_status':
         if control['connection'] and control['connection'] not in routes:
             raise HTTPException(422, 'PLC connection status requires an existing connection')

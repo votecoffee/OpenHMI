@@ -14,7 +14,7 @@ export const paletteFactories = [
 
 // Preserve the established designer order when composing independent families.
 const componentOrder = [
-  'Trend', 'WebBrowser', 'Faceplate', 'MultiState', 'Workflow',
+  'Trend', 'WebBrowser', 'Faceplate', 'MultiState', 'Workflow', 'TagGrid',
   'ModeSelector', 'Bitfield', 'StackLight', 'PermissiveList',
   'NumericInput', 'NumericStepper', 'Slider', 'StaticImage',
   'StateImage', 'PositionImage', 'RotationImage', 'MultiStateImage',

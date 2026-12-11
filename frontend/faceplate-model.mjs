@@ -5,7 +5,7 @@ export function resolveFaceplateControl(control, { id, root_tag, puck, enabled_t
     'minimum_tag', 'maximum_tag', 'min_length_tag', 'max_length_tag', 'address_tag', 'refresh_tag', 'confirmed_tag', 'setpoint_tag', 'tolerance_tag']) {
     if (resolved[field]?.startsWith('$.')) resolved[field] = root_tag + resolved[field].slice(1);
   }
-  for (const field of ['checks', 'lamps']) {
+  for (const field of ['checks', 'lamps', 'rows']) {
     if (resolved[field]) resolved[field] = resolved[field].map(row =>
       row.tag.startsWith('$.') ? { ...row, tag: root_tag + row.tag.slice(1) } : row);
   }

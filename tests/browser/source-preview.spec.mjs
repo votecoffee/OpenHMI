@@ -36,6 +36,10 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
       { kind: 'trend', id: 'history', label: 'No history polling', tags: ['Dose'] },
       { kind: 'web_browser', id: 'camera', label: 'No camera navigation', hosts: '192.0.2.99', port: 443 },
       { kind: 'text', id: 'secret_readout', label: 'Destination reference', tag: 'CameraToken' },
+      { kind: 'tag_grid', id: 'grid', label: 'Grid preview', rows: [
+        { id: 'dose', label: 'Grid dose', tag: 'Dose', value_type: 'number', decimals: 2 },
+        { id: 'private', label: 'Private withheld', tag: 'CameraToken', value_type: 'string' },
+      ] },
     ];
     const body = sourceRequest(state, candidate, true, ['CameraToken']);
     expect(JSON.stringify(body)).not.toContain('SYNTHETIC_PRIVATE_PREVIEW_INITIAL');
@@ -59,6 +63,8 @@ test('rendered source snapshot keeps last valid view and cannot start control wo
     await expect(page.getByText('Destination-only initial values:', { exact: false })).toContainText('CameraToken');
     await expect(frame.locator('body')).not.toContainText('SYNTHETIC_PRIVATE_PREVIEW_INITIAL');
     await expect(frame.locator('[data-control="stepper"] .hmi-value')).toHaveText('12.50');
+    await expect(frame.locator('[data-control="tag_grid"] [data-row-id="dose"] .tag-grid-value')).toHaveText('12.50');
+    await expect(frame.locator('[data-control="tag_grid"] [data-row-id="private"] .tag-grid-value')).toHaveText('—');
     await expect(frame.locator('[data-control="image"] img')).toHaveAttribute('src', /^blob:/);
     await expect(frame.locator('[data-control="button"] button')).toBeDisabled();
     await expect(frame.locator('[data-control="stepper"] button').first()).toBeDisabled();

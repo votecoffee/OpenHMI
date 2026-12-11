@@ -35,6 +35,7 @@ export function ProjectSettings({ tab, settings, controls, title, catalog, onCha
       ...(['indicator', 'state_image'].includes(control.kind) ? [[key + '.on_text', control.on_text || 'ON'], [key + '.off_text', control.off_text || 'OFF']] : []),
       ...(control.states || []).map(state => [`${key}.state.${state.value}`, state.label]),
       ...(control.steps || []).map(step => [`${key}.step.${step.id}`, step.label]),
+      ...(control.rows || []).flatMap(row => [[`${key}.row.${row.id}.label`, row.label], [`${key}.row.${row.id}.unit`, row.unit]]),
       ...(control.options || []).map((option, index) => [`${key}.choice.${index}`, option.label]),
       ...(control.bits || []).map(bit => [`${key}.bit.${bit.bit}`, bit.label]),
       ...(control.lamps || []).map((lamp, index) => [`${key}.lamp.${index}`, lamp.label]),

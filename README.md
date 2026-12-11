@@ -203,6 +203,10 @@ Configure labeled step codes and orientation; unknown or stale data clears the
 current highlight. It issues no commands and does not infer completion. See
 [workflow steps](docs/workflow-steps.md).
 
+**Tag data grid** pages a configured list of typed tags, with per-row formatting,
+units and quality. A bad tag leaves healthy rows visible. It is read-only and
+uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
+
 For an analog range, select scale endpoints and a normal band. The band supplies
 context and does not generate alarms. Alarm indicators require an explicit
 Boolean alarm tag and a priority. These legacy graphics remain indicators.
@@ -833,6 +837,13 @@ reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: stable step identities a
 orientation in a dedicated process indicator. Independently written; no external
 code/text copied. OpenHMI adds explicit PLC codes and quality handling, with no
 inferred completion or automatic first-step fallback.
+
+The [tag grid](docs/tag-grid.md) draws on Sergio's
+[DataGrid](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/components/DataGrid.tsx),
+reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: typed read-only presentation
+and page rendering. Independently written; no external code/text copied. OpenHMI's
+initial dataset is scalar HMI tag rows with individual quality, without JSON/SQL
+datasets or generic query access.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent
