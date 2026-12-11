@@ -2,7 +2,9 @@ import React from 'react';
 import { Sparkline, LiveTrend } from './trend.jsx';
 import { TrendFields } from './trend-fields.jsx';
 import { TrendRecordingFields } from './trend-recording.jsx';
-import { PieChart, LiveChart, XYChart } from './charts.jsx';
+import { PieChart } from './pie-chart.jsx';
+import { LiveChart } from './process-chart.jsx';
+import { XYChart } from './xy-chart.jsx';
 import { XYFields, chartSeries } from './chart-fields.jsx';
 import { SetpointComparison, AnalogRange, ProgressBar } from './process-controls.jsx';
 

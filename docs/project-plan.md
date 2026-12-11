@@ -1460,6 +1460,15 @@ not close hardware or operator acceptance gates.
      revisions and feedback. Corrected an older synthetic tag response to include
      required project identity. Docs updated; Alpha 2 unchanged, no PLC or soak.
 
+143. Delivered [#39](https://github.com/votecoffee/OpenHMI/issues/39)'s chart
+     runtime separation: pie, XY and bar/radar have focused modules with pure
+     shared formatting/range/color helpers. Legacy renderer/editor/graphic exports
+     and stylesheet behavior remain supported; moved bodies match baseline. Nine
+     focused contracts and the complete chart drag/drop/save/Apply/bad-data browser
+     workflow pass. Cases include saved axes/precision, mixed quality, negative
+     bars, invalid ranges and zero/negative/large pie totals. Docs updated; source
+     only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

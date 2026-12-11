@@ -809,14 +809,10 @@ The integrated Python IDE remains deferred.
 
 ## Contributing
 
-Controls, canvas rendering, tag authoring and historian exports have focused
-modules. Commands, screens, connections, faceplates and history settings each own
-their panel state, with shared draft validation/update callbacks. Tag and faceplate
-editors share the UDT member editor; runtime and source previews use a pure catalog
-helper. Trend pen editing, sample calculations and SVG plotting also have separate
-owners. Machine readouts and palette fields are separate from protected mode
-selection. Existing compatibility exports and saved project behavior remain supported.
-See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
+Controls, chart families, canvas rendering and engineering settings use focused
+modules. Shared editors, cached readouts and protected operator actions have
+separate owners. Existing imports and saved projects remain compatible. See the
+[module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes
 while retaining lifecycle and resource ownership.

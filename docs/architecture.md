@@ -154,8 +154,8 @@ paths, authorization, revision guards and lock ownership.
   behavior. Input, chart, machine-state and image families retain their focused
   modules. `chart-fields.jsx` owns bar/radar/pie/XY series editing and defaults
   without importing live quality, localization or plot code. Palette factories
-  import it directly; `charts.jsx` retains compatibility re-exports while owning
-  the runtime charts. Contract tests drive actual field callbacks into Pydantic
+  import it directly; `charts.jsx` retains compatibility re-exports for the editor
+  and runtime charts. Contract tests drive actual field callbacks into Pydantic
   and editor/project round trips, and check the editor's bundle dependencies.
   `process-graphics.jsx` and its stylesheet own tank/gauge geometry and appearance;
   `process-controls.jsx` imports them directly and retains quality, range and
@@ -207,6 +207,13 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/charts.jsx` forwards the existing public exports. `pie-chart.jsx`,
+  `xy-chart.jsx` and `process-chart.jsx` own pie, XY and bar/radar runtime rendering
+  respectively; the process palette imports them directly. `chart-values.mjs`
+  shares pure formatting, range/clamping and color values. Each family imports the
+  same unchanged chart stylesheet. Direct family graphs exclude the facade,
+  series editor, other runtime chart families and audited write/security helpers.
+  Cached tag reads and per-binding quality/legend decisions stay in the renderers.
 - `frontend/machine-state.jsx` is a compatibility facade. The machine palette
   imports `machine-readouts.jsx`, `machine-fields.jsx` and `mode-selector.jsx`
   directly. Readouts own state/bitfield/stack/permissive rendering and shared
