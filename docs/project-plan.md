@@ -1505,6 +1505,15 @@ not close hardware or operator acceptance gates.
      shared tab state, localized login/keypad/Unicode entry and alarm guidance.
      Docs updated; source only, Alpha 2 unchanged, no PLC or soak.
 
+148. Delivered [#44](https://github.com/votecoffee/OpenHMI/issues/44)'s localization
+     core/selector separation. Canonical consumers share one provider context;
+     facade preserves all seven exports. Core/selector bodies and 36 production
+     callers match baseline apart from imports. Seven focused contracts and four
+     browser workflows pass, including mixed legacy/canonical context, fallbacks/
+     interpolation, flags/focus/persistence, localized entry, alarm guidance and
+     RTL direction across reload. Core/readout graph excludes the menu. Docs
+     updated; source only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { alarmMessage, formatLocalDateTime, useLocalization } from './localization.jsx';
+import { alarmMessage, formatLocalDateTime, useLocalization } from './localization-core.jsx';
 import { useAlarmRead } from './alarm-read.mjs';
 import { isShelfPage } from './alarm-responses.mjs';
 import { alarmShelvesPath } from './alarm-api.mjs';

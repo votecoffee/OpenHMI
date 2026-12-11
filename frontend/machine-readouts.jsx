@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Live, Quality, tagValue } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { symbols } from './machine-symbols.mjs';
 
 export function Bitfield({ id, label, tag, bits = [] }) {

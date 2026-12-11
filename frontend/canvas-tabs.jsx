@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { GridPageScope } from './grid-page-state.jsx';
 import './canvas-tabs.css';
 

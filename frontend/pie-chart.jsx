@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Live, tagValue, Quality } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { readout, chartColors } from './chart-values.mjs';
 import './charts.css';
 

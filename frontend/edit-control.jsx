@@ -1,7 +1,7 @@
 import React, { useContext, useRef, useState } from 'react';
 import { Live, tagValue, Quality } from './live-quality.jsx';
 import { SecurityContext, allowed, SecurityLock } from './security.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { TouchEntry } from './touch-entry.jsx';
 import { writeControlValue } from './runtime-api.mjs';
 

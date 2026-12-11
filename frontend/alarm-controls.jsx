@@ -1,6 +1,6 @@
 import React from 'react';
 import { useValue, Quality } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { TagReference } from './control-common.jsx';
 
 export function PrioritySymbol({ priority }) {

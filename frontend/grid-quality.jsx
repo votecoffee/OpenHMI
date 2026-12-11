@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Live, Quality } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { Popup } from './touch-entry.jsx';
 import { gridRowProblems } from './grid-reading.jsx';
 

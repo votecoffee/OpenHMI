@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Live, tagValue, Quality } from './live-quality.jsx';
-import { useUi } from './localization.jsx';
+import { useUi } from './localization-core.jsx';
 
 export function Conditional({ children, visible_tag, enabled_tag, color_tag, active_color, puck }) {
   const live = useContext(Live);

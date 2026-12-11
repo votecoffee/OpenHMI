@@ -4,7 +4,7 @@ import { readLatestCommand } from './command-api.mjs';
 import { activateControl } from './runtime-api.mjs';
 import { isCommandActivation, isCommandPage } from './command-status.mjs';
 import { SecurityContext, allowed, SecurityLock } from './security.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 
 export function ActionButton({ id, label, action, mode = 'python', command = '', target = '', security_groups = [], puck, enabled_tag = '' }) {
   const live = useContext(Live);

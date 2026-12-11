@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Live, Quality, ConnectionStatus, alarmMonitorProblem, alarmEvaluationPending, unavailableAlarmTriggers } from './live-quality.jsx';
-import { useLocalization, LanguageSelector, alarmMessage } from './localization.jsx';
+import { useLocalization, alarmMessage } from './localization-core.jsx';
+import { LanguageSelector } from './language-selector.jsx';
 import { PrioritySymbol } from './alarm-controls.jsx';
 import { projectTheme } from './theme.mjs';
 import './theme.css';

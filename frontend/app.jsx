@@ -33,7 +33,7 @@ import { api, json, readRuntimeSnapshot } from './api.mjs';
 import { requireIdentitySnapshot, securitySessionPath } from './security-session.mjs';
 import { isRecipeSelection, recipeSelectionPath } from './recipe-selection.mjs';
 import { isAlarmSnapshot, alarmSnapshotPath } from './alarm-api.mjs';
-import { Localization, useUi } from './localization.jsx';
+import { Localization, useUi } from './localization-core.jsx';
 import { IdentitySettings } from './identity-settings.jsx';
 import { ProjectSettings } from './project-settings.jsx';
 import { getSettings } from './project-metadata.mjs';

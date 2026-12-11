@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
-import { formatLocalDateTime, useLocalization, useUi } from './localization.jsx';
+import { formatLocalDateTime, useLocalization, useUi } from './localization-core.jsx';
 import { Popup } from './touch-entry.jsx';
 
 export const Live = createContext({ values: {}, connected: false });

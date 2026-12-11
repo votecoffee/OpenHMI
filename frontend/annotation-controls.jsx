@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 
 export const annotationSymbols = {
   arrow: { label: 'Arrow', path: 'M4 12h15m-6-6 6 6-6 6' },

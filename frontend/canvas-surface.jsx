@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { projectImagePath } from './project-image-ref.mjs';
 import { lookup, decorationEntries, topObjects } from './canvas-objects.mjs';
 import { CanvasTabs } from './canvas-tabs.jsx';

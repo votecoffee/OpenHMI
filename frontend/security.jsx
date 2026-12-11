@@ -3,7 +3,7 @@ import { api, json } from './api.mjs';
 import { readSecurityAdminSnapshot } from './security-admin-api.mjs';
 import { PublicationStation } from './publication-station.jsx';
 import { Popup, TouchEntry } from './touch-entry.jsx';
-import { useUi } from './localization.jsx';
+import { useUi } from './localization-core.jsx';
 
 export const SecurityContext = createContext(null);
 export function openLogin() { window.dispatchEvent(new Event('openhmi-login')); }

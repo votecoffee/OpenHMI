@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { writeControlValue } from './runtime-api.mjs';
 import { Live, tagValue } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { SecurityContext, SecurityLock, allowed } from './security.jsx';
 import { readState, StateReadout } from './machine-readouts.jsx';
 

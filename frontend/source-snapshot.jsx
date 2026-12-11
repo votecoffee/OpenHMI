@@ -7,7 +7,7 @@ import { CanvasSurface } from './canvas-surface.jsx';
 import { toEditor, scopedScreen, controlTypes } from './model.mjs';
 import { Live } from './live-quality.jsx';
 import { SecurityContext } from './security.jsx';
-import { Localization } from './localization.jsx';
+import { Localization } from './localization-core.jsx';
 import { previewLiveSnapshot } from './source-preview-model.mjs';
 
 function SnapshotScreen({ project, screenId, catalog }) {

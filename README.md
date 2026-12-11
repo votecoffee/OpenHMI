@@ -816,7 +816,8 @@ library selection remain in their editor module. Existing imports and saved
 projects remain compatible. Choice and UTC limit editors are independent of runtime
 input handlers. Alarm setup has a focused panel; shared language-tab draft state
 is retained. Project metadata, translation-key enumeration and UI message catalogs
-have pure owners. See the
+have pure owners. Localization context and the flag selector are separate modules
+with compatible legacy imports. See the
 [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes

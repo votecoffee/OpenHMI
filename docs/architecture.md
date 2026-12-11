@@ -207,12 +207,18 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/localization-core.jsx` owns the single shared context, provider, hooks,
+  formatting and alarm message fallback. `language-selector.jsx` owns flag-menu
+  focus, keyboard and dismissal behavior. Production callers import these owners
+  directly; `localization.jsx` preserves all seven legacy exports, including the
+  pure UI catalog. Legacy and canonical providers/hooks reference the same context
+  and functions. Core/readout graphs exclude the selector; only screen/alarm
+  headings import it. Language persistence/document direction remain provider-owned.
 - `frontend/ui-text.mjs` owns the unchanged English UI catalog; localization
   imports it and keeps the identical legacy export. `project-translations.mjs`
   enumerates existing control/screen/tab/alarm/UI text keys in the original order,
   using only the pure catalog and grid-column defaults. Language settings imports
-  this helper without importing the localization runtime. Provider/selector state,
-  formatting and language editor handlers remain in their existing owners.
+  this helper without importing the localization runtime. Provider/selector bodies and language editor handlers remain unchanged.
 - `frontend/project-metadata.mjs` owns pure `getSettings` extraction/theme
   normalization; app imports it directly and `project-settings.jsx` retains its
   compatible export. `alarm-settings.jsx` owns alarm definition fields and row

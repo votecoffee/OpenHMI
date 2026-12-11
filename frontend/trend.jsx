@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { sparklineHistoryPath, trendReadPaths, isTrendHistory, readTrendHistory } from './history-api.mjs';
 import { Live, tagValue, Quality } from './live-quality.jsx';
-import { formatLocalDateTime, useLocalization } from './localization.jsx';
+import { formatLocalDateTime, useLocalization } from './localization-core.jsx';
 import './trend.css';
 import { CaptureTools, useTrendCaptures } from './trend-recording.jsx';
 import { isFixed, scale, goodSample, holdChangeSamples, cursorValue } from './trend-samples.mjs';

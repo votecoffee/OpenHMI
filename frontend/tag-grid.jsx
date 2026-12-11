@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Live, Quality } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { gridRowReading } from './grid-reading.jsx';
 import { GridQualitySummary } from './grid-quality.jsx';
 import { useGridSnapshot } from './grid-snapshot.jsx';

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useUi } from './localization.jsx';
+import { useUi } from './localization-core.jsx';
 import './touch-entry.css';
 
 export function Popup({ title, close, closeLabel, opener, children }) {

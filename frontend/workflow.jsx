@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Live, Quality, tagValue } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { TagReference } from './control-common.jsx';
 import './workflow.css';
 

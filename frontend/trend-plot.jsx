@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { goodSample, yPosition } from './trend-samples.mjs';
 
 const gridTimes = [0, 150, 300, 450, 600];

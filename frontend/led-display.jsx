@@ -1,6 +1,6 @@
 import React from 'react';
 import { useValue, Quality } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { TagReference } from './control-common.jsx';
 
 const ledSegments = ['M4 3h8', 'M13 4v7', 'M13 14v7', 'M4 22h8', 'M3 14v7', 'M3 4v7', 'M4 12.5h8'];

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Live } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 
 export function RecipePicture({ content }) {
   const { ui } = useLocalization();

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Quality, useValue } from './live-quality.jsx';
-import { useLocalization } from './localization.jsx';
+import { useLocalization } from './localization-core.jsx';
 import { formatNumeric } from './control-common.jsx';
 import { projectImagePath as imagePath } from './project-image-ref.mjs';
 
