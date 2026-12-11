@@ -3,8 +3,9 @@
 The first increments of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
 provide a source-level process host for trusted named JSON functions and opt-in
 HMI action/lifecycle integration, source-launcher configuration and versioned
-project-library backups, plus protected Diagnostics recovery. Packaged qualification and a
-parent-authorized write bridge remain open.
+project-library backups, protected Diagnostics recovery and declared read-only tag
+snapshots. Packaged computation qualification passes on the recorded candidate;
+a parent-authorized write bridge remains open.
 Existing `--handlers` modules still use `register(app)` inside the HMI process;
 they are not automatically isolated by this change.
 
@@ -16,7 +17,8 @@ in that child. Registered synchronous functions receive `(payload, context)` and
 return JSON values. The worker endpoint neither constructs nor receives an HMI
 driver, security service or project store. Spawn may import the launch module;
 that does not transfer its live service instances. There is no app/driver proxy,
-tag RPC or write capability in this protocol.
+interactive tag RPC or write capability in this protocol. Declared cached tag
+inputs are copied into the invocation payload by the parent runtime.
 
 `script_protocol.py` defines version-one strict messages, ready/action catalog,
 request correlation and context snapshots. Context contains project-instance ID,
@@ -72,13 +74,63 @@ After the documented source installation, from the repository root:
 The [example](../examples/worker_calculations.py) calculates a value from supplied
 JSON. It creates no HMI project or PLC connection. Put host startup behind
 `if __name__ == '__main__':` in standalone programs, as the example does, because
-Windows uses spawn rather than fork. Frozen executable launch is not qualified
-for this feature yet.
+Windows uses spawn rather than fork. Frozen computation qualification is recorded
+below; that candidate predates the new tag-snapshot extension.
 
 This is failure containment for trusted Python, not an OS security sandbox or a
 CPU/memory quota. Code still runs with the user's OS permissions, may import
 third-party libraries, and could itself open files or network connections.
 Imports/backups never opt a project into execution. No IDE or hot reload is added.
+
+## Declared read-only tag inputs
+
+An action can declare up to 32 distinct logical tag aliases when registering:
+
+```python
+def describe_tank(payload, context):
+    sample = payload['tag_snapshot']['samples']['TankLevel']
+    return {'level': sample['value'] if sample['quality'] == 'good' else None,
+            'quality': sample['quality']}
+
+def register_worker(registry):
+    registry.register_action('describe_tank', 'Describe tank', describe_tank,
+                             read_tags=['TankLevel'])
+```
+
+The runnable [HMI example](../examples/worker_hmi.py) includes this action. Select
+it on an applied Python-action button. The parent checks the binding, permissions,
+groups and enabled state before capturing an independent request-time copy. It
+uses the existing runtime cache and freshness rules; it adds no PLC reads,
+subscriptions, retries or clients. A PLC tag without existing acquisition demand
+may therefore be pending or stale. Declare logical aliases, including configured
+UDT members such as `Machine.Running`, rather than physical PLC addresses. A
+declared structure root includes its complete cached JSON value.
+
+`payload['tag_snapshot']` contains `captured_at` and a `samples` map of only the
+declared aliases. Each sample has `value`, `quality` and `timestamp`, plus available
+`age_seconds`, `quality_reason` and bounded `error`. Good values preserve exact
+JSON types, including zero, false, strings and structures. Bad, pending and stale
+samples retain quality metadata but have a null value. An unknown alias is bad
+with `quality_reason='unknown'`; it does not hide healthy declared inputs. Tag
+values are not copied into the action journal; dispatch records alias names and
+capture time. A callback may return values to its
+authorized caller, so review what it returns.
+
+Tags can have different acquisition timestamps; this is not an atomic PLC scan.
+Snapshots describe the capture time, not the value at callback completion. Tag
+changes alone do not cancel computation. Project/revision/operator changes still
+discard the result through existing completion checks. Snapshots are not PLC
+interlocks or write authorization. Input structure/frame limits apply before
+dispatch; rejected oversized input leaves the worker ready. The browser cannot
+select extra tag inputs. Existing callbacks without `read_tags` retain their
+original payload. Recovery pins read declarations as part of the action catalog;
+changing declarations requires reviewed runtime relaunch.
+
+Source HTTP/SQL/spawn tests cover cached local scalar/UDT inputs, injected quality
+faults, permission denial, oversized input, concurrent Apply and changed-catalog
+recovery. Actual browser validators accept valid descriptors and reject malformed
+declarations. No new frozen build, controller or target-station proof is implied
+by these snapshot tests; the recorded Windows candidate below is unchanged.
 
 ## Source HMI opt-in
 
@@ -267,9 +319,9 @@ clean-station, Windows/domain, controller or endurance acceptance.
 
 ## Remaining integration
 
-Keep #17 open for a narrowly scoped parent-owned tag/command interface. The
-current worker interface provides JSON computation only and cannot read or write
-HMI tags. Frozen qualification above applies to its recorded build.
+Keep #17 open for a narrowly scoped parent-owned command/write interface.
+Workers receive declared cached tag snapshots but cannot request live reads or
+write HMI tags. Frozen qualification above applies to its recorded build.
 The compatibility policy remains explicit opt-in: `register(app)` is in-process;
 `register_worker(registry)` receives only JSON/context in the child. There is no
 automatic migration or hot reload. Any future tag/command API must keep writes

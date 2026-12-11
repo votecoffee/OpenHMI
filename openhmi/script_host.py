@@ -1,6 +1,7 @@
 """Single-flight computation worker ownership; no automatic request replay."""
 
 import math
+from copy import deepcopy
 from contextlib import nullcontext
 import re
 import multiprocessing
@@ -54,7 +55,7 @@ class ScriptHost:
     def status(self):
         """Cached host state only; status viewing performs no I/O or restart."""
         with self._state_lock:
-            return {**self._state, 'actions': [dict(item) for item in self._state['actions']]}
+            return {**self._state, 'actions': deepcopy(self._state['actions'])}
 
     def _update(self, **values):
         with self._state_lock:

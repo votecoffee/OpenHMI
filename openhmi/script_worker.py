@@ -15,8 +15,8 @@ class WorkerRegistry:
     def __init__(self):
         self._actions = {}
 
-    def register_action(self, name, label, callback):
-        action = ActionDefinition(name=name, label=label)
+    def register_action(self, name, label, callback, *, read_tags=None):
+        action = ActionDefinition(name=name, label=label, read_tags=[] if read_tags is None else read_tags)
         if name in self._actions or len(self._actions) >= 100 or not callable(callback):
             raise ValueError('Invalid or duplicate worker action')
         self._actions[name] = (action, callback)

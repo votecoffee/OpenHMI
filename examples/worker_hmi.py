@@ -8,8 +8,16 @@ def describe_operator(payload, context):
             'controls': payload['control_ids']}
 
 
+def describe_tank(payload, context):
+    sample = payload['tag_snapshot']['samples']['TankLevel']
+    return {'level': sample['value'] if sample['quality'] == 'good' else None,
+            'quality': sample['quality']}
+
+
 def register_worker(registry):
     registry.register_action('describe_operator', 'Describe current operator', describe_operator)
+    registry.register_action('describe_tank', 'Describe cached tank level', describe_tank,
+                             read_tags=['TankLevel'])
 
 
 def create_worker_app():

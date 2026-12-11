@@ -45,7 +45,7 @@ extensions; deliver new controls individually rather than as one palette rewrite
 | Order | Planned increment | Exit gate | Tracking |
 | --- | --- | --- | --- |
 | 1 (delivered) | Focused contributor skills and acceptance-based review | [Workflow and repository skills](contributor-workflow.md) cover authoring contracts, evidence, compatibility and both Windows release formats; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
-| 2 (packaged computation delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore and protected Diagnostics recovery. Windows ZIP/standalone and managed watchdog qualification pass on the recorded candidate. Parent-owned tag/command access remains open; no worker write API. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
+| 2 (snapshots delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore, Diagnostics recovery and declared read-only cached tag inputs. Windows computation qualification passes on its recorded earlier candidate; snapshot tests are source-level. Parent-owned command/write access remains open. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
 | 3 | Portable control/group/UDT faceplate packages | Validated draft-only import remaps instance references and dependencies; rejected imports change nothing. No credentials, execution, Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
 | 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
@@ -989,12 +989,21 @@ not close hardware or operator acceptance gates.
     Alpha 1 is unchanged; parent-owned tag/command RPC remains open in #17.
     No PLC access, target-station acceptance or soak.
 
+90. Added declared read-only worker tag snapshots through the existing authorized
+    action path. Cached scalar/UDT inputs preserve types and quality metadata;
+    missing, bad, pending and stale inputs have null values. Capture adds no scan
+    demand or direct reads. Bounded inputs reject before dispatch; completion
+    still fences project/operator identity. Recovery pins tag declarations and
+    Python/browser descriptor checks agree. Existing no-input callbacks retain
+    their payloads. Parent-owned commands/writes remain open in #17. Source-only
+    snapshot proof; no new binary release, PLC access or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
 The offline candidate acceptance handoff is delivered. The pilot remains offline.
 The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
-Next define and deliver narrowly scoped parent-owned tag/command access under
+Next define and deliver narrowly scoped parent-owned command/write access under
 [#17](https://github.com/votecoffee/OpenHMI/issues/17),
 then portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18).
 Follow the planned-extension sequence above for the remaining contract and palette work.

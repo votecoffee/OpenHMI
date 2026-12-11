@@ -6,10 +6,14 @@ const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min
 const text = (value, max) => typeof value === 'string' && [...value].length <= max;
 const nullableText = value => value === null || text(value, 500);
 const id = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
+const readTags = value => value === undefined || (Array.isArray(value) && value.length <= 32
+  && new Set(value).size === value.length
+  && value.every(tag => typeof tag === 'string' && !/[\r\n]/.test(tag)
+    && /^[A-Za-z][A-Za-z0-9_.\[\]:-]{0,360}$/.test(tag)));
 const catalog = value => Array.isArray(value) && value.length <= 100
   && new Set(value.map(item => item?.name)).size === value.length
   && value.every(item => record(item) && typeof item.name === 'string' && /^[a-z][a-z0-9_]{0,99}$/.test(item.name)
-    && text(item.label, 100) && [...item.label].length > 0);
+    && text(item.label, 100) && [...item.label].length > 0 && readTags(item.read_tags));
 
 export function isPythonWorkerStatus(data) {
   return record(data) && id(data.project_instance) && integer(data.active_revision, 1, Number.MAX_SAFE_INTEGER)

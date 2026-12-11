@@ -109,6 +109,8 @@ class ScriptHostTests(unittest.TestCase):
         status = host.status()
         status['actions'][0]['name'] = 'changed'
         self.assertEqual(host.status()['actions'][0]['name'], 'echo')
+        status['actions'][0]['read_tags'].append('Changed')
+        self.assertEqual(host.status()['actions'][0]['read_tags'], [])
         host.close()
         self.assertEqual(host.status()['phase'], 'closed')
         self.assertIsNone(host._process)

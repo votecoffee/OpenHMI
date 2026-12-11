@@ -12,6 +12,7 @@ MAX_DEPTH = 16
 SAFE_INTEGER = 2 ** 53 - 1
 ActionName = Annotated[str, Field(pattern=r'^[a-z][a-z0-9_]{0,99}$')]
 RequestId = Annotated[str, Field(pattern=r'^[0-9a-f]{32}$')]
+TagAlias = Annotated[str, Field(pattern=r'^[A-Za-z][A-Za-z0-9_.\[\]:-]{0,360}$')]
 
 
 class ProtocolError(ValueError):
@@ -72,6 +73,14 @@ class ActionDefinition(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     name: ActionName
     label: str = Field(min_length=1, max_length=100)
+    read_tags: list[TagAlias] = Field(default_factory=list, max_length=32)
+
+    @field_validator('read_tags')
+    @classmethod
+    def unique_tags(cls, tags):
+        if len(set(tags)) != len(tags):
+            raise ValueError('Duplicate worker tag aliases')
+        return tags
 
 
 class WorkerContext(BaseModel):

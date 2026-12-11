@@ -664,6 +664,9 @@ cancellation, bounded restarts and fault reporting. The source launcher accepts
 `create_app(worker_handlers=...)`, to expose worker actions in the designer,
 with parent-side permissions/audit and stale-result checks. Existing `--handlers`
 callbacks remain in-process; worker results never cause implicit tag writes.
+Actions may now declare read-only logical tag inputs with `read_tags=[...]`.
+The parent supplies cached values with quality/timestamps; missing or unusable
+tags have null values. This adds no PLC traffic or worker write capability.
 Worker backups use format version 2 and restore Python for review without
 executing it. Project switches retire the worker; recovery launches suppress
 startup Python. Windows ZIP/standalone worker qualification now passes on the
@@ -745,7 +748,7 @@ guidance inspired by his [review skill](https://github.com/sergiogallegos/OpenWe
 and [review template](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/agents/review-template.md);
 no external code or template text was copied.
 
-The [Python worker host, launcher and recovery controls](docs/python-workers.md#design-credit) also use
+The [Python worker host, launcher, snapshots and recovery controls](docs/python-workers.md#design-credit) also use
 design inspiration from Sergio's supervised scripting
 [host](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/host.rs)
 and [worker](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs).

@@ -654,6 +654,18 @@ than an assumed runtime count. See the [failure record](pilot-acceptance.md#watc
 
 ## Next bounded work
 
+### Declared worker tag snapshots
+
+Source HTTP/SQL/spawn checks cover declared local scalar/UDT values, alias
+filtering, unknown and injected unusable samples, request-time isolation,
+permission denial, rejected oversized input and Apply during computation.
+Recovery rejects changed read declarations with unchanged action names. Actual
+browser validators and `WorkerStatus` agree on valid/invalid bounded declarations.
+Existing callbacks retain their payloads, and nested host status metadata cannot
+mutate the accepted catalog. The source HMI example exercises a quality-aware
+cached tank action. No direct reads, writes or scan demand are added; snapshots
+do not establish frozen/hardware acceptance for this extension.
+
 ### Packaged computation-worker boundary
 
 The [recorded worker candidate](python-workers.md#windows-candidate-qualification)

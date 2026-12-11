@@ -7,9 +7,12 @@ from threading import Lock
 import time
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from .screens import enabled, expanded_controls
 from .script_host import ScriptHost, WorkerBusy, WorkerCallFailed, WorkerUnavailable
+from .script_protocol import ProtocolError
+from .script_samples import capture_samples
 
 
 class ScriptActions:
@@ -29,7 +32,8 @@ class ScriptActions:
             return hashlib.file_digest(source, 'sha256').hexdigest()
 
     def _accept_catalog(self):
-        catalog = tuple((item['name'], item['label']) for item in self.host.status()['actions'])
+        catalog = tuple((item['name'], item['label'], tuple(item.get('read_tags', [])))
+                        for item in self.host.status()['actions'])
         if {item[0] for item in catalog}.intersection(item['name'] for item in self.application.actions(include_workers=False)):
             raise ValueError('Worker action conflicts with an existing action')
         if self._catalog and sorted(self._catalog) != sorted(catalog):
@@ -51,16 +55,20 @@ class ScriptActions:
 
     def actions(self):
         # Retain the configured catalog after a fault so bindings stay identifiable.
-        return [dict(name=name, label=label) for name, label in self._catalog]
+        return [dict(name=name, label=label) for name, label, _ in self._catalog]
+
+    def read_tags(self, name):
+        return next((tags for action, _, tags in self._catalog if action == name), ())
 
     def has_action(self, name):
-        return any(action == name for action, _ in self._catalog)
+        return any(action == name for action, _, _ in self._catalog)
 
     def status(self):
         state = self.host.status()
         remaining = max(0, self.host.restart_limit + 1 - state['attempts'])
         delay = max(0.0, min(30.0, state['retry_at'] - time.monotonic()))
-        return {**state, 'catalog': self.actions(), 'startup_error': self._error,
+        catalog = [dict(name=name, label=label, read_tags=list(tags)) for name, label, tags in self._catalog]
+        return {**state, 'catalog': catalog, 'startup_error': self._error,
                 'source_sha256': self._source_sha256, 'recovery_error': self._recovery_error,
                 'restart_limit': self.host.restart_limit, 'remaining_attempts': remaining,
                 'retry_after_seconds': delay,
@@ -136,9 +144,10 @@ def run_script_action(app, name, request, http, store, application, security,
         if not matches:
             raise HTTPException(404, 'Action is not bound to this active control')
         principal = None
-        values = application.driver.snapshot()
         for control in matches:
             principal = security.require(http, 'runtime.operate', control.get('security_groups', []))
+        values = application.driver.snapshot()
+        for control in matches:
             if not enabled(control, values):
                 raise HTTPException(423, 'Control is disabled by its tag bindings')
         context = dict(project_instance=app.state.project_instance, active_revision=state['active_revision'],
@@ -151,6 +160,11 @@ def run_script_action(app, name, request, http, store, application, security,
     def execute(ticket):
         with project_guard():
             identity, controls = authorize()
+            # A request-time cached copy, not a worker-owned subscription or PLC read.
+            # Keep values out of identity equality: they may legitimately change
+            # while a computation is running. Project/operator fences still apply.
+            tags = scripts.read_tags(name)
+            snapshot = capture_samples(application.driver, tags) if tags else None
         if not scripts.has_action(name):
             raise HTTPException(404, 'Python computation action is unavailable')
 
@@ -160,13 +174,20 @@ def run_script_action(app, name, request, http, store, application, security,
                 current, current_controls = authorize()
                 if current != identity or current_controls != controls:
                     raise HTTPException(409, 'Project or operator identity changed before worker dispatch')
+                inputs = ({'read_tags': list(tags), 'snapshot_captured_at': snapshot['captured_at']}
+                          if snapshot is not None else {})
                 ticket.dispatch(worker_request_id=worker_request_id,
-                                active_revision=identity[0]['active_revision'], control_ids=controls)
+                                active_revision=identity[0]['active_revision'], control_ids=controls, **inputs)
                 yield
 
         try:
-            result = scripts.invoke(name, {'control_ids': controls, 'operation_id': ticket.id},
+            payload = {'control_ids': controls, 'operation_id': ticket.id}
+            if snapshot is not None:
+                payload['tag_snapshot'] = snapshot
+            result = scripts.invoke(name, payload,
                                          identity[0], dispatch_guard=dispatch_guard)
+        except (ProtocolError, ValidationError) as error:
+            raise HTTPException(413, 'Python worker input exceeds the bounded JSON contract; no action was dispatched') from error
         except WorkerBusy as error:
             raise HTTPException(409, 'Python worker is busy; no additional action was queued') from error
         except WorkerUnavailable as error:
