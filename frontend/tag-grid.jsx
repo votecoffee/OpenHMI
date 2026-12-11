@@ -3,26 +3,32 @@ import { Live, Quality, tagValue } from './live-quality.jsx';
 import { useLocalization } from './localization.jsx';
 import { formatNumeric } from './control-common.jsx';
 import { useGridPage } from './grid-page-state.jsx';
+import { gridColumns, gridColumnNames } from './grid-columns.mjs';
 import './tag-grid.css';
 
-export function TagGrid({ id, label, rows = [], page_size = 10 }) {
+export function TagGrid({ id, label, rows = [], page_size = 10, columns: configuredColumns }) {
   const live = useContext(Live), { text, ui, language } = useLocalization();
   const size = Number.isInteger(page_size) && page_size >= 1 && page_size <= 50 ? page_size : 10;
   const [selected, setPage] = useGridPage(id, JSON.stringify([size, rows.map(row => row.id)]));
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const page = Math.min(selected, pages - 1);
+  const columns = gridColumns(configuredColumns), unitColumn = columns.some(column => column.key === 'unit');
+  const heading = column => text(`control.${id}.column.${column.key}`, column.label === gridColumnNames[column.key]
+    ? ui({ name: 'gridName', value: 'gridValue', quality: 'gridQuality', unit: 'gridUnits', tag: 'gridTag' }[column.key]) : column.label);
   return <article className="hmi-control hmi-tag-grid" data-control="tag_grid">
     <div className="tag-grid-scroll"><table><caption className="hmi-label">{text(`control.${id}.label`, label)}</caption>
-      <thead><tr><th scope="col">{ui('gridName')}</th><th scope="col">{ui('gridValue')}</th><th scope="col">{ui('gridQuality')}</th></tr></thead>
+      <thead><tr>{columns.map(column => <th key={column.key} scope="col">{heading(column)}</th>)}</tr></thead>
       <tbody>{rows.slice(page * size, (page + 1) * size).map(row => {
         const sample = tagValue(live, row.tag, row.value_type);
         const clipped = sample.valid && row.value_type === 'string' && sample.value.length > 2000;
         const value = !sample.valid ? '—' : row.value_type === 'number' ? formatNumeric(sample.value, row.decimals, language.code)
           : row.value_type === 'boolean' ? ui(sample.value ? 'on' : 'off')
             : sample.value.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, '') + (clipped ? '…' : '');
-        return <tr key={row.id} data-row-id={row.id}><th scope="row">{text(`control.${id}.row.${row.id}.label`, row.label)}</th>
-          <td><span className="tag-grid-value">{value}</span> {sample.valid && text(`control.${id}.row.${row.id}.unit`, row.unit)}{clipped && <small> ({ui('gridTruncated')})</small>}</td>
-          <td>{sample.valid ? ui('gridGood') : <Quality problem={sample.problem} tag={row.tag} />}</td></tr>;
+        return <tr key={row.id} data-row-id={row.id}>{columns.map(column => column.key === 'name'
+          ? <th key={column.key} scope="row">{text(`control.${id}.row.${row.id}.label`, row.label)}</th>
+          : <td key={column.key} data-column={column.key}>{column.key === 'value' ? <><span className="tag-grid-value">{value}</span> {sample.valid && !unitColumn && text(`control.${id}.row.${row.id}.unit`, row.unit)}{clipped && <small> ({ui('gridTruncated')})</small>}</>
+            : column.key === 'quality' ? sample.valid ? ui('gridGood') : <Quality problem={sample.problem} tag={row.tag} />
+              : column.key === 'unit' ? text(`control.${id}.row.${row.id}.unit`, row.unit) : row.tag}</td>)}</tr>;
       })}</tbody></table></div>
     <nav aria-label={text(`control.${id}.label`, label)}><button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>{ui('gridPrevious')}</button>
       <span>{ui('gridPage', { page: page + 1, count: pages })}</span>

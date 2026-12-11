@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { uiText } from './localization.jsx';
 import { projectTheme } from './theme.mjs';
+import { defaultGridColumns } from './grid-columns.mjs';
 
 export function getSettings(project) {
   return { identity_publication: project.identity_publication || { enabled: false, username_tag: '', privileges_tag: '', username_bytes: 82, bits: [] }, languages: project.languages || [{ code: 'en', name: 'English', flag: 'us', direction: 'ltr', translations: {} }],
@@ -36,6 +37,7 @@ export function ProjectSettings({ tab, settings, controls, title, catalog, onCha
       ...(control.states || []).map(state => [`${key}.state.${state.value}`, state.label]),
       ...(control.steps || []).map(step => [`${key}.step.${step.id}`, step.label]),
       ...(control.rows || []).flatMap(row => [[`${key}.row.${row.id}.label`, row.label], [`${key}.row.${row.id}.unit`, row.unit]]),
+      ...(control.kind === 'tag_grid' ? control.columns ?? defaultGridColumns : []).map(column => [`${key}.column.${column.key}`, column.label]),
       ...(control.options || []).map((option, index) => [`${key}.choice.${index}`, option.label]),
       ...(control.bits || []).map(bit => [`${key}.bit.${bit.bit}`, bit.label]),
       ...(control.lamps || []).map((lamp, index) => [`${key}.lamp.${index}`, lamp.label]),

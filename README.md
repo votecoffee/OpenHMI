@@ -203,8 +203,9 @@ Configure labeled step codes and orientation; unknown or stale data clears the
 current highlight. It issues no commands and does not infer completion. See
 [workflow steps](docs/workflow-steps.md).
 
-**Tag data grid** pages a configured list of typed tags, with per-row formatting,
-units and quality. A bad tag leaves healthy rows visible. It is read-only and
+**Tag data grid** pages typed tags with saved column labels/order, optional Units
+and Tag columns, per-row formatting and mandatory quality. A bad tag leaves
+healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
 
 In freeform layout, **Pack into tabs** groups selected controls into named panels.

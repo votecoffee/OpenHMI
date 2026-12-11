@@ -50,7 +50,7 @@ extensions; deliver new controls individually rather than as one palette rewrite
 | 4 (delivered) | Versioned control-extension contract | Numeric Stepper and LED Display use reviewed descriptors, strict schemas, public factories, version requirements, legacy migration and Python/JavaScript conformance. Incompatible controls fail locally; opening/import never installs code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 (delivered) | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
 | 6 (delivered) | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
-| 7 (in progress) | Data grid, tab containers and guided workflows | Bounded typed data, stable panel/step identity, hidden-panel demand and protected actions pass shared contracts. Choose the dataset contract first. | [#22](https://github.com/votecoffee/OpenHMI/issues/22), M5 |
+| 7 (delivered) | Data grid, tab containers and guided workflows | Bounded typed data, stable panel/step identity, hidden-panel demand and protected actions pass shared contracts. Choose the dataset contract first. | [#22](https://github.com/votecoffee/OpenHMI/issues/22), M5 |
 | Alongside driver work | Explicit workload/capacity profiles | Short offline profiles separate configured/scanned tags, value changes, viewer overlap, deliveries and history; report latency, quality and resource budgets without claiming PLC throughput. | [#12](https://github.com/votecoffee/OpenHMI/issues/12), M2 |
 
 The pilot remains offline. No soak is scheduled. Hardware/station acceptance
@@ -1169,6 +1169,13 @@ not close hardware or operator acceptance gates.
      structural changes/reload, and has a fixed entry bound. Same-named containers
      on different screens reset independently. No schema, acquisition or process
      action state is persisted. Broader widget-state/grid contracts remain in #22.
+
+111. Completed #22's scoped built-in grid/tab/workflow contract with saved grid
+     column labels/order and optional Units/Tag columns. Name/Value/Quality remain
+     mandatory; unknown or missing-core definitions reject, with safe renderer
+     fallback. Default column omission preserves existing source hashes. Typed
+     scalar-tag datasets remain bounded and read-only; generic JSON/SQL providers,
+     arbitrary types/sorting and retained unsent edits are separate future work.
 
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,

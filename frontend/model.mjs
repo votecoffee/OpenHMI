@@ -69,7 +69,7 @@ export function toProject(data, settings = {}) {
       if (type === 'PlcConnectionStatus') return { ...base, connection: props.connection || '' };
       if (type === 'TagQuality') return { ...base, tag: props.tag, show_age: props.show_age ?? true };
       if (type === 'Workflow') return { ...base, tag: props.tag, orientation: props.orientation, steps: props.steps };
-      if (type === 'TagGrid') return { ...base, page_size: Number(props.page_size), rows: props.rows };
+      if (type === 'TagGrid') return { ...base, page_size: Number(props.page_size), rows: props.rows, ...(props.columns ? { columns: props.columns } : {}) };
       if (type === 'TextDisplay' || type === 'DateTimeDisplay') return { ...base, tag: props.tag };
       if (type === 'DurationDisplay') return { ...base, tag: props.tag, source_unit: props.source_unit, decimals: Number(props.decimals) };
       if (type === 'Dropdown' || type === 'RadioGroup') return { ...base, tag: props.tag, options: props.options, security_groups: props.security_groups || [] };

@@ -1,6 +1,6 @@
 """A bounded, typed live-tag dataset; no query language or mutable cells."""
 from typing import Literal
-from pydantic import Field, model_validator
+from pydantic import Field, model_validator, model_serializer
 from .control_models_base import StrictModel, ControlBase
 
 
@@ -13,13 +13,33 @@ class TagGridRow(StrictModel):
     unit: str = Field(default='', max_length=30)
 
 
+class TagGridColumn(StrictModel):
+    key: Literal['name', 'value', 'quality', 'unit', 'tag']
+    label: str = Field(min_length=1, max_length=60)
+
+
+def default_columns():
+    return [TagGridColumn(key=key, label=label) for key, label in [('name', 'Name'), ('value', 'Value'), ('quality', 'Quality')]]
+
+
 class TagGridControl(ControlBase):
     kind: Literal['tag_grid']
     page_size: int = Field(default=10, ge=1, le=50)
     rows: list[TagGridRow] = Field(min_length=1, max_length=200)
+    columns: list[TagGridColumn] = Field(default_factory=default_columns, min_length=3, max_length=5)
+
+    @model_serializer(mode='wrap')
+    def serialize(self, handler):
+        data = handler(self)
+        if self.columns == default_columns():
+            data.pop('columns', None)  # Preserve existing grid source hashes.
+        return data
 
     @model_validator(mode='after')
     def unique_rows(self):
         if len({row.id for row in self.rows}) != len(self.rows):
             raise ValueError('Grid row identities must be unique')
+        keys = [column.key for column in self.columns]
+        if len(set(keys)) != len(keys) or not {'name', 'value', 'quality'} <= set(keys):
+            raise ValueError('Grid columns require unique Name, Value and Quality keys')
         return self

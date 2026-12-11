@@ -2,11 +2,15 @@
 
 Drag **Tag data grid** from the Display palette. Configure named rows by choosing
 logical HMI tags; the selected tag determines the saved number, Boolean or text
-type. Numeric rows have independent decimal places (0–6) and units. The fixed
-columns are Name, Value and Quality. No HTML, SQL or code is required.
+type. Numeric rows have independent decimal places (0–6) and units. Rename or
+reorder columns in **Grid columns**, and optionally show Units and Tag. Name,
+Value and Quality remain required. No HTML, SQL or code is required.
 
 This first dataset contract is an ordered list of 1–200 typed tag rows with stable
-IDs. Page size is 1–50; paging bounds rendered rows and uses the already cached
+IDs and 3–5 typed built-in columns. Name/Tag/Units are text, Value uses its row's
+declared scalar type, and Quality uses the shared status service. Optional Units
+moves units out of the value cell instead of duplicating them. Page size is 1–50;
+paging bounds rendered rows and uses the already cached
 screen data. All configured row tags remain in the shared screen subscription,
 including rows on other pages. There is no per-row polling or direct PLC transport
 inside the control. Acquisition retains normal screen update rates and grouping.
@@ -26,12 +30,17 @@ leaving the screen/container clears this presentation-only cache. The designer
 and static source preview show the first page initially; source snapshot paging
 buttons remain inert. Review dense canvas fit and display dimensions normally.
 Row labels/units use localization keys `control.<id>.row.<row-id>.label` and `.unit`.
+Headers use `control.<id>.column.<column-key>`, listed in the Languages tool.
 Configuration/source serialization and faceplate expansion preserve row IDs/types.
-Older runtimes without this control kind reject it explicitly.
+Default columns are omitted from canonical data to preserve existing grid source
+hashes. Nondefault columns require a current runtime; older strict readers reject
+the new field rather than dropping it. Unknown, duplicate, missing-core or invalid
+saved columns reject; malformed renderer input falls back to the three core columns.
 
-General JSON/SQL datasets, configurable columns, sorting, exports and editable
+General JSON/SQL datasets, arbitrary column types, sorting, exports and editable
 tables remain separate features. This control does not expose HMI internal tables
-or create a general query API. #22 remains open for tabs and dataset expansion.
+or create a general query API. These features are outside the scoped built-in
+grid/tab/workflow contract delivered in #22.
 
 Design inspiration: Sergio Gallegos's OpenWebHMI
 [DataGrid](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/components/DataGrid.tsx),

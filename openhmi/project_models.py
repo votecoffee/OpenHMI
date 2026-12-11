@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator, model_serializer
 from .theme_models import ThemeProfile
 from .control_models_workflow import WorkflowControl, WorkflowStep
-from .control_models_grid import TagGridControl, TagGridRow
+from .control_models_grid import TagGridControl, TagGridRow, TagGridColumn
 from .runtime_models import MAX_PLC_CONNECTIONS, Connection, TagDefinition, HistorianSettings
 from .runtime_models import CommandDefinition, RecipeTransferDefinition
 from .identity_models import IdentityPublication

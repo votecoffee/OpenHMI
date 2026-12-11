@@ -5,7 +5,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from pydantic import ValidationError
-from openhmi.project_models import Project, TagGridControl
+from openhmi.project_models import Project, TagGridControl, TagGridColumn
+from openhmi.project_source import ProjectSource
+from openhmi.project_diff import digest
 from openhmi.projects import TagGridControl as LegacyGrid
 from openhmi.screens import expanded_controls, referenced_tags
 from openhmi.project_source import export_source, read_source
@@ -21,6 +23,25 @@ TAGS = [dict(name='Value', type='number', initial=12.5), dict(name='Ready', type
 
 class TagGridTests(unittest.TestCase):
     fixture = fixtures.SourceReconciliationTests.fixture
+
+    def test_column_contract_callbacks_fallback_and_legacy_hash(self):
+        control = TagGridControl.model_validate(CONTROL)
+        self.assertNotIn('columns', control.model_dump())
+        project = Project(title='Old grid', tags=TAGS, controls=[control])
+        old = project.model_dump()
+        source = ProjectSource(format='openhmi.source', version=2, project_id='a' * 32, base_revision=1,
+            base_hash=digest(old), base_project=Project.model_validate(old), project=project)
+        self.assertEqual(source.base_hash, digest(source.base_project.model_dump()))
+        actual = frontend('tag_grid', control=control.model_dump(), project=old, lives=[dict(connected=True, values={'Value': 12.5, 'Ready': False, 'Code': '0012'})],
+            catalog=dict(tags=[dict(name=item['name'], type=item['type']) for item in TAGS]), editColumns=True,
+            columnCases=[[], [dict(key='sql', label='Query')]])
+        self.assertEqual([column['key'] for column in actual['columns']], ['value', 'name', 'quality', 'tag'])
+        for normalized in actual['normalizedColumns']:
+            self.assertEqual([column['key'] for column in normalized], ['name', 'value', 'quality'])
+        configured = TagGridControl.model_validate({**CONTROL, 'columns': actual['columns']})
+        self.assertEqual(configured.columns[-1], TagGridColumn(key='tag', label='Tag'))
+        for columns in ([dict(key='name', label='Name')] * 3, [dict(key=key, label=key) for key in ['name', 'value', 'tag']]):
+            with self.assertRaises(ValidationError): TagGridControl.model_validate({**CONTROL, 'columns': columns})
 
     def test_actual_fields_serializers_types_quality_and_udt_references(self):
         self.assertIs(TagGridControl, LegacyGrid)
@@ -53,12 +74,14 @@ class TagGridTests(unittest.TestCase):
     def test_sql_http_binding_source_and_readonly_boundary(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         app, client, _, _, _, _ = self.fixture(root)
-        project = dict(title='Grid', controls=[CONTROL], tags=TAGS)
+        configured = {**CONTROL, 'columns': [dict(key=key, label=label) for key, label in
+            [('value', 'Reading'), ('name', 'Name'), ('quality', '状态'), ('unit', 'Units'), ('tag', 'Tag')]]}
+        project = dict(title='Grid', controls=[configured], tags=TAGS)
         before = app.state.store.snapshot()
         reply = client.put('/api/project/draft', json=dict(project=project, expected_revision=before['draft_revision']))
         self.assertEqual(reply.status_code, 200, reply.text)
         export_source(root / 'source.sqlite3', root / 'grid-source')
-        self.assertEqual(read_source(root / 'grid-source').project.controls[0], TagGridControl.model_validate(CONTROL))
+        self.assertEqual(read_source(root / 'grid-source').project.controls[0], TagGridControl.model_validate(configured))
         state = app.state.store.snapshot()
         for changes in ({'value_type': 'boolean'}, {'tag': 'Missing'}):
             bad = deepcopy(project); bad['controls'][0]['rows'][0].update(changes)

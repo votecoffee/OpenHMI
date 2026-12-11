@@ -22,6 +22,11 @@ test('typed tag grid pages cached values and isolates a stale row without writes
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Tag data grid', exact: true })).toBeVisible();
     await page.locator('[data-control="tag_grid"] caption').click();
+    await page.getByRole('checkbox', { name: 'Show Units column', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Show Tag column', exact: true }).check();
+    await page.getByRole('button', { name: 'Move column down', exact: true }).first().click();
+    await page.getByRole('textbox', { name: 'Column label', exact: true }).first().fill('Reading');
+    await expect.poll(async () => (await (await page.request.get('/api/project')).json()).draft.controls[0].columns?.[0]?.label).toBe('Reading');
     await page.getByRole('button', { name: 'Add row', exact: true }).click();
     await page.getByRole('combobox', { name: 'Row tag', exact: true }).last().selectOption('Code');
     await expect.poll(async () => (await (await page.request.get('/api/project')).json()).draft.controls[0].rows.at(-1).value_type).toBe('string');
@@ -32,9 +37,13 @@ test('typed tag grid pages cached values and isolates a stale row without writes
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/runtime');
     const grid = page.locator('[data-control="tag_grid"]');
+    await expect(grid.locator('thead th')).toHaveText(['Reading', 'Name', 'Quality', 'Units', 'Tag']);
     await expect(grid.locator('tbody tr')).toHaveCount(2);
     await expect(grid.locator('[data-row-id="value"]')).toContainText('压力');
     await expect(grid.locator('[data-row-id="value"] .tag-grid-value')).toHaveText('12.50');
+    await expect(grid.locator('[data-row-id="value"] [data-column="value"]')).not.toContainText('bar');
+    await expect(grid.locator('[data-row-id="value"] [data-column="unit"]')).toHaveText('bar');
+    await expect(grid.locator('[data-row-id="value"] [data-column="tag"]')).toHaveText('Value');
     await expect(grid.locator('[data-row-id="ready"] .tag-grid-value')).toHaveText('OFF');
     await grid.getByRole('button', { name: 'Next page', exact: true }).tap();
     await expect(grid.locator('[data-row-id="code"] .tag-grid-value')).toHaveText('0012');
