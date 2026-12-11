@@ -814,7 +814,8 @@ modules. Shared editors, cached readouts and protected operator actions have
 separate owners. Runtime image controls use pure asset references; uploads and
 library selection remain in their editor module. Existing imports and saved
 projects remain compatible. Choice and UTC limit editors are independent of runtime
-input handlers. See the
+input handlers. Alarm setup has a focused panel; shared language-tab draft state
+is retained, and project metadata has a pure helper. See the
 [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes

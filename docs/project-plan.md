@@ -1487,6 +1487,15 @@ not close hardware or operator acceptance gates.
      endpoints and backend allowlist/date/rebound checks. Existing date parsing
      policy retained. Docs updated; source only, Alpha 2 unchanged, no PLC or soak.
 
+146. Delivered [#42](https://github.com/votecoffee/OpenHMI/issues/42)'s alarm
+     settings and pure project metadata separation. The legacy metadata helper
+     export remains identical; app imports its canonical owner. Alarm fields have
+     a focused panel while the wrapper retains language state/translation work
+     across tab visits. Moved and remaining language bodies match baseline. Eight
+     focused tests and both language/alarm browser workflows pass, including
+     unfinished-language retention, configured flags, guidance and acknowledgement.
+     Docs updated; source only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

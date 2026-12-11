@@ -207,6 +207,14 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/project-metadata.mjs` owns pure `getSettings` extraction/theme
+  normalization; app imports it directly and `project-settings.jsx` retains its
+  compatible export. `alarm-settings.jsx` owns alarm definition fields and row
+  changes without translation/runtime dependencies. `ProjectSettings` keeps the
+  language form state, translation enumeration and conditional lifecycle: it is
+  intentionally not a keyed stateless tab dispatcher, so unfinished language
+  entries survive visiting Alarm setup. Draft save/Apply and alarm service/storage
+  ownership are unchanged.
 - `frontend/input-fields.jsx` owns choice-list and UTC limit authoring without
   importing runtime inputs, permissions or API helpers. Palette factories import
   the canonical fields; `discrete-input.jsx` and `edit-control.jsx` preserve their

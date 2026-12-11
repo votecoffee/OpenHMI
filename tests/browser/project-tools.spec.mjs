@@ -6,6 +6,12 @@ test('add project languages, translate controls and show only configured flags',
   await page.getByLabel('New language code').fill('zh-CN');
   await page.getByLabel('New language name').fill('简体中文');
   await page.getByLabel('New language flag').selectOption('cn');
+  // These tabs share a language draft; alarm authoring must not discard it.
+  await page.getByRole('button', { name: 'Alarm setup', exact: true }).click();
+  await page.getByRole('button', { name: 'Languages', exact: true }).click();
+  await expect(page.getByLabel('New language code')).toHaveValue('zh-CN');
+  await expect(page.getByLabel('New language name')).toHaveValue('简体中文');
+  await expect(page.getByLabel('New language flag')).toHaveValue('cn');
   await page.getByRole('button', { name: 'Add language', exact: true }).click();
   await page.getByLabel('screen.title translation', { exact: true }).fill('站点总览');
   await page.getByLabel('control.level.label translation', { exact: true }).fill('液位');
