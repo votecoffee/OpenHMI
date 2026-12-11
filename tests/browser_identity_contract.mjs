@@ -1,5 +1,55 @@
 import { randomUUID } from '../frontend/browser-identity.mjs';
-import { editorIdentity, readCandidate, readCandidateState, retainCandidate } from '../frontend/recovery-cache.mjs';
+import { editorIdentity, readCandidate, readCandidateState, readEditorRecovery, retainCandidate } from '../frontend/recovery-cache.mjs';
+
+function editorRecoveryContract() {
+  const descriptors = ['localStorage', 'sessionStorage'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  const local = new Map(), session = new Map();
+  let denied = false;
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: key => { if (denied) throw new Error('Storage denied'); return local.get(key) ?? null; },
+      setItem: (key, value) => local.set(key, value), removeItem: key => local.delete(key),
+    } });
+    Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: {
+      getItem: key => session.get(key) ?? null, setItem: (key, value) => session.set(key, value),
+    } });
+    const key = 'openhmi-recovery:project:local:admin:tab', selectionKey = 'openhmi-recovery-key:' + key;
+    const normal = readEditorRecovery(key);
+    const candidate = title => ({ format: 'OpenHMI-recovery', version: 1, base_revision: 3, base: { controls: [] }, local: { controls: [], title } });
+    const older = JSON.stringify(candidate('Unread original'));
+    local.set(key, older);
+    denied = true;
+    const first = readEditorRecovery(key);
+    denied = false;
+    const pending = candidate('Pending edits');
+    retainCandidate(first.key, pending, true);
+    const reloaded = readEditorRecovery(key);
+    const isolated = ['openhmi-recovery:other:local:admin:tab', 'openhmi-recovery:project:local:operator:tab', 'openhmi-recovery:project:local:admin:other'].map(other => {
+      const result = readEditorRecovery(other);
+      return result.key === other && result.available && result.candidate === null;
+    });
+    const invalid = [first.key.replace(':project:', ':other:'), key + ':unread:invalid', first.key + ':unread:00000000-0000-4000-8000-000000000000'].map(value => {
+      session.set(selectionKey, value);
+      const result = readEditorRecovery(key);
+      return result.key === key && result.candidate.local.title === 'Unread original';
+    });
+    session.set(selectionKey, first.key);
+    denied = true;
+    const second = readEditorRecovery(key);
+    denied = false;
+    const untouched = local.get(key) === older && JSON.parse(local.get(first.key)).local.title === 'Pending edits';
+    const emptySelected = readEditorRecovery(key);
+    sessionStorage.getItem = () => { throw new Error('Session denied'); };
+    sessionStorage.setItem = () => { throw new Error('Session denied'); };
+    denied = true;
+    const sessionDenied = readEditorRecovery(key);
+    return { key, normal, first, reloaded, isolated, invalid, second, untouched, emptySelected, sessionDenied };
+  } finally {
+    for (const [name, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name];
+    }
+  }
+}
 
 function recoveryStorageContract() {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -39,7 +89,7 @@ export function browserIdentityContract() {
     globalThis.sessionStorage.getItem = () => { throw new Error('Storage denied'); };
     const denied = editorIdentity();
     try { randomUUID({}); } catch (error) { unavailable = error.message; }
-    return { fixed, first, second, preserved, denied, unavailable, recovery: recoveryStorageContract() };
+    return { fixed, first, second, preserved, denied, unavailable, recovery: recoveryStorageContract(), editorRecovery: editorRecoveryContract() };
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor); else delete globalThis.sessionStorage;
   }

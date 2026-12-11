@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 test.use({ baseURL: 'http://127.0.0.1:8766' });
 
-test('storage denial and quota keep a persistent warning, export and local-only retry', async ({ page }) => {
+test('storage faults preserve unread copies and reopen pending edits for explicit review after reload', async ({ page }) => {
   await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });
   const original = await (await page.request.get('/api/project')).json();
   async function save(project, apply = true) {
@@ -25,8 +25,12 @@ test('storage denial and quota keep a persistent warning, export and local-only 
     const unreadCopy = JSON.stringify({ format: 'OpenHMI-recovery', version: 1, base_revision: 1, base: { controls: [] }, local: { controls: [], title: 'Preserve this unread copy' } });
     await page.addInitScript(({ editor, unreadKey, unreadCopy }) => {
       sessionStorage.setItem('openhmi-editor-id', editor);
-      localStorage.setItem(unreadKey, unreadCopy);
-      window.__recoveryStorageFault = 'denied';
+      const firstLoad = !sessionStorage.getItem('fixture:' + unreadKey);
+      if (firstLoad) {
+        localStorage.setItem(unreadKey, unreadCopy);
+        sessionStorage.setItem('fixture:' + unreadKey, 'ready');
+      }
+      window.__recoveryStorageFault = firstLoad ? 'denied' : false;
       for (const operation of ['getItem', 'setItem', 'removeItem']) {
         const original = Storage.prototype[operation];
         Storage.prototype[operation] = function (key, ...args) {
@@ -67,9 +71,30 @@ test('storage denial and quota keep a persistent warning, export and local-only 
     expect(stored.copies[0].local.theme.station_name).toBe('Unsaved recovery candidate');
     expect(saves).toBe(beforeRetry);
     await expect(page.getByRole('status', { name: 'Draft status', exact: true })).toContainText('Not saved');
+    const beforeReload = await (await page.request.get('/api/project')).json();
+    await page.reload();
+    const review = page.getByRole('dialog', { name: 'Recover editor changes', exact: true });
+    await expect(review).toBeVisible();
+    const reloadDownload = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Export local recovery JSON', exact: true }).click();
+    const reloaded = JSON.parse(await readFile(await (await reloadDownload).path(), 'utf8'));
+    expect(reloaded.local.theme?.station_name).toBe('Unsaved recovery candidate');
+    expect(saves).toBe(beforeRetry);
+    const beforeMerge = await (await page.request.get('/api/project')).json();
+    expect(beforeMerge.draft_revision).toBe(beforeReload.draft_revision);
+    expect(beforeMerge.active_revision).toBe(beforeReload.active_revision);
+    expect(beforeMerge.draft.theme.station_name).toBe('Server saved despite storage denial');
     await page.unroute('**/api/project/draft');
-    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await review.getByRole('button', { name: 'Save reviewed merged draft', exact: true }).click();
+    await expect(review).toHaveCount(0);
     await expect.poll(async () => (await (await page.request.get('/api/project')).json()).draft.theme?.station_name).toBe('Unsaved recovery candidate');
+    expect((await (await page.request.get('/api/project')).json()).active_revision).toBe(beforeReload.active_revision);
+    expect(await page.evaluate(key => localStorage.getItem(key), unreadKey)).toBe(unreadCopy);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Theme', exact: true })).toBeVisible();
+    await expect(review).toHaveCount(0);
+    await page.getByRole('button', { name: 'Theme', exact: true }).click();
+    await expect(page.getByLabel('Station brand', { exact: true })).toHaveValue('Unsaved recovery candidate');
     expect(errors).toEqual([]); expect(writes).toEqual([]);
   } finally {
     await page.unroute('**/api/project/draft');

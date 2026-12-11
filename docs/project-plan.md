@@ -1193,6 +1193,16 @@ not close hardware or operator acceptance gates.
      preserve existing record compatibility. #15 stays open for remaining
      runtime/station qualification; no PLC or endurance test was performed.
 
+114. Reproduced the fresh recovery key's reload gap after a browser storage fault.
+     Added a scoped tab-session reference so pending retained edits reopen in
+     review, without automatic draft save or live Apply. Completed merge clears
+     the selected copy without reopening or deleting the older unread original.
+     Contracts reject foreign/malformed references and cover repeated denial and
+     unavailable session storage; authenticated browser coverage proves reload,
+     unchanged draft/active counters before review and explicit merge behavior.
+     Copies remain discoverable in Revisions when session storage is unavailable.
+     #15 remains open; pilot stays offline with no PLC or soak testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

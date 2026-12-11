@@ -22,7 +22,7 @@ import { toEditor, toProject, projectScreens, scopedScreen } from './model.mjs';
 import { EngineeringSettings, engineeringCatalog } from './engineering.jsx';
 import { RecipeTransferSettings } from './recipe-transfer-settings.jsx';
 import { ProjectHistory, MergeReview, exportCandidate } from './project-history.jsx';
-import { readCandidateState, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
+import { readEditorRecovery, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
 import { WorkspacePage } from './workspace.jsx';
 import { ControlPackages } from './control-packages.jsx';
 import { SourcePreview } from './source-preview.jsx';
@@ -62,12 +62,7 @@ function Builder({ initial, catalog }) {
   const { session } = useContext(SecurityContext);
   const canEdit = allowed(session, 'project.edit');
   const [editorId] = useState(editorIdentity);
-  const [recoveryRead] = useState(() => {
-    const key = recoveryPrefix(initial.project_id, session?.user) + editorId;
-    const state = readCandidateState(key);
-    // A later successful write must not replace a copy we could not inspect.
-    return { ...state, key: state.available ? key : key + ':unread:' + randomUUID() };
-  });
+  const [recoveryRead] = useState(() => readEditorRecovery(recoveryPrefix(initial.project_id, session?.user) + editorId));
   const recoveryKey = recoveryRead.key, cached = recoveryRead.candidate;
   const [browserRecoveryAvailable, setBrowserRecoveryAvailable] = useState(recoveryRead.available);
   const starting = cached?.local || initial.draft;

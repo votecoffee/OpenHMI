@@ -24,6 +24,24 @@ export function readCandidateState(key) {
 
 export function readCandidate(key) { return readCandidateState(key).candidate; }
 
+export function readEditorRecovery(key) {
+  const selectionKey = 'openhmi-recovery-key:' + key;
+  const unreadPrefix = key + ':unread:';
+  let selected = key;
+  try {
+    const remembered = sessionStorage.getItem(selectionKey);
+    if (remembered?.startsWith(unreadPrefix)
+      && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(remembered.slice(unreadPrefix.length))) selected = remembered;
+  } catch { /* Without session storage, copies remain discoverable in Revisions. */ }
+  const state = readCandidateState(selected);
+  if (!state.available) {
+    // Never replace a copy we could not inspect, including a previous fallback.
+    selected = unreadPrefix + randomUUID();
+    try { sessionStorage.setItem(selectionKey, selected); } catch { /* Export and Revisions remain available. */ }
+  }
+  return { ...state, key: selected };
+}
+
 export function editorIdentity() {
   try {
     let id = sessionStorage.getItem('openhmi-editor-id');

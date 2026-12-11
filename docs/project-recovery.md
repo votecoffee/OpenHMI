@@ -71,10 +71,18 @@ visible through draft-saving feedback. **Export local recovery JSON** works from
 the in-memory candidate. **Retry browser recovery** retries only local retention;
 it does not retry a server save, apply a project or execute a control action.
 If the initial recovery read fails, the editor uses a fresh recovery key so a
-later save cannot overwrite or remove an unread older copy. Once accessible,
-these separate copies can be found under **Revisions**; a fresh-key copy is not
-automatically reopened by the original tab key after a reload. Export pending
-work before closing when browser recovery is unavailable.
+later save cannot overwrite or remove an unread older copy. A tab-session
+reference remembers that separate key for the same project/account/editor. If
+session storage is available and the copy can be read, reloading opens the pending
+candidate in recovery review without saving or applying it. Completing a reviewed
+merge clears that candidate; subsequent reloads do not reopen the older unread
+copy. The older copy stays available under **Revisions**.
+
+References to another project/account/tab or malformed fallback keys are ignored.
+If session storage is also unavailable, the reference cannot be remembered across
+reloads; accessible separate copies remain discoverable under **Revisions**.
+Repeated read failures preserve prior copies and select another fresh key.
+Export pending work before closing when browser recovery is unavailable.
 
 The status describes browser retention separately from server draft saves;
 unsaved memory/browser candidates are not part of a server backup until retained

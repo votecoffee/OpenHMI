@@ -24,3 +24,19 @@ class BrowserIdentityTests(unittest.TestCase):
         self.assertEqual(actual['compatible']['local']['title'], 'Pending')
         self.assertEqual(actual['compatible']['base_revision'], 3)
         self.assertEqual(actual['quota'], 'Storage full')
+
+    def test_recovery_selection_survives_reload_and_rejects_foreign_or_malformed_keys(self):
+        actual = frontend('browser_identity')['editorRecovery']
+        self.assertEqual(actual['normal'], {'candidate': None, 'available': True, 'key': actual['key']})
+        suffix = r':unread:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$'
+        for name in ('first', 'second', 'sessionDenied'):
+            self.assertRegex(actual[name]['key'], '^' + actual['key'] + suffix)
+            self.assertFalse(actual[name]['available'])
+            self.assertIsNone(actual[name]['candidate'])
+        self.assertEqual(actual['reloaded']['key'], actual['first']['key'])
+        self.assertEqual(actual['reloaded']['candidate']['local']['title'], 'Pending edits')
+        self.assertNotEqual(actual['first']['key'], actual['second']['key'])
+        self.assertTrue(actual['untouched'])
+        self.assertEqual(actual['emptySelected'], {'candidate': None, 'available': True, 'key': actual['second']['key']})
+        self.assertEqual(actual['isolated'], [True, True, True])
+        self.assertEqual(actual['invalid'], [True, True, True])
