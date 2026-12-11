@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { api, readRuntimeSnapshot } from './api.mjs';
-import { SecurityContext, allowed } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 import { packageExportRequest, packageImportRequest, isControlPackage, exportControls, previewControls, importControls } from './control-package-api.mjs';
 
 export function ControlPackages() {

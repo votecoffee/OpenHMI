@@ -2,7 +2,8 @@ import React, { useContext, useId, useState } from 'react';
 import { writeControlValue } from './runtime-api.mjs';
 import { Live, Quality, tagValue } from './live-quality.jsx';
 import { useLocalization } from './localization-core.jsx';
-import { SecurityContext, SecurityLock, allowed } from './security.jsx';
+import { SecurityContext, SecurityLock } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 
 export { ChoiceFields } from './input-fields.jsx';
 

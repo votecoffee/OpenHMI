@@ -4,7 +4,8 @@ import { acknowledgeAlarms, alarmOccurrencesPath, alarmEventsPath, alarmDetailPa
 import { Live, Quality, sampleQualityProblem, tagQuality, alarmMonitorProblem, alarmEvaluationPending, unavailableAlarmTriggers } from './live-quality.jsx';
 import { useLocalization, alarmMessage } from './localization-core.jsx';
 import { LanguageSelector } from './language-selector.jsx';
-import { SecurityContext, allowed } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 import './alarm-workflows.css';
 import { AlarmShelving } from './alarm-shelving.jsx';
 import { useAlarmRead } from './alarm-read.mjs';

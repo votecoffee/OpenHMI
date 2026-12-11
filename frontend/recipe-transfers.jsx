@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { recipeTransferPaths, recipeTransferPath, readRecipeTransferStatus, dispatchRecipeTransfer } from './recipe-transfer-api.mjs';
 import { isRecipeTransferPage, requireRecipeTransferReceipt, recipeTransferFailureMessage } from './recipe-transfer-responses.mjs';
-import { SecurityContext, allowed as hasPermission } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed as hasPermission } from './security-access.mjs';
 
 export function RecipeTransferPanel({ source, session, reason, dirty, busy, setBusy, loadingAllowed, setMessage }) {
   const { session: hmiSession } = useContext(SecurityContext);

@@ -7,7 +7,7 @@ import { TimeDisplay } from './time-display.jsx';
 import { createLedDisplay } from './extensions/led-display.jsx';
 import { PlcConnectionStatus } from './live-quality.jsx';
 import { SelectedRecipe } from './recipe-controls.jsx';
-import { CurrentUser } from './security.jsx';
+import { CurrentUser } from './security-controls.jsx';
 import { TagQuality, NumericDisplay, TextDisplay } from './display-controls.jsx';
 
 export function createReadoutsPalette(catalog, fields) {

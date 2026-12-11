@@ -32,6 +32,7 @@ const groupedEntries = {
   project_metadata: { metadata: '../frontend/project-metadata.mjs', alarms: '../frontend/alarm-settings.jsx' },
   project_translations: { entries: '../frontend/project-translations.mjs', catalog: '../frontend/ui-text.mjs' },
   localization_core: { core: '../frontend/localization-core.jsx', selector: '../frontend/language-selector.jsx', readout: '../frontend/time-display.jsx' },
+  security_modules: { access: '../frontend/security-access.mjs', controls: '../frontend/security-controls.jsx', mode: '../frontend/mode-selector.jsx' },
 };
 if (Object.hasOwn(groupedEntries, request.operation)) {
   const entries = groupedEntries[request.operation];

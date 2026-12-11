@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { isDiagnosticsSnapshot, diagnosticsExportPath, readDiagnostics } from './diagnostics-api.mjs';
-import { SecurityContext, canInspect } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { canInspect } from './security-access.mjs';
 import { PythonWorkerPanel } from './python-worker-panel.jsx';
 
 const scanTimingLabels = [

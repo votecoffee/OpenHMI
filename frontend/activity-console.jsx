@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { activityOutcomes, isActivityPage, activityHistoryPath, activityCsvPath, readActivity } from './activity-api.mjs';
-import { SecurityContext, canInspect } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { canInspect } from './security-access.mjs';
 
 export function ActivityConsole() {
   const { session } = useContext(SecurityContext);

@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { SecurityContext, allowed, canInspect } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed, canInspect } from './security-access.mjs';
 import { readPythonWorker, restartPythonWorker } from './python-worker-api.mjs';
 
 const labels = { stopped: 'Stopped', starting: 'Starting', ready: 'Ready', busy: 'Running an action',

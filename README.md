@@ -817,7 +817,8 @@ projects remain compatible. Choice and UTC limit editors are independent of runt
 input handlers. Alarm setup has a focused panel; shared language-tab draft state
 is retained. Project metadata, translation-key enumeration and UI message catalogs
 have pure owners. Localization context and the flag selector are separate modules
-with compatible legacy imports. See the
+with compatible legacy imports. Permission checks and security controls are also
+separate from login and administration. See the
 [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes

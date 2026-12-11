@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { trendCapturePath, readCaptureStatus, sendCaptureCommand, captureCsvPath, isCaptureStatus } from './trend-api.mjs';
-import { SecurityContext, allowed } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 import { formatLocalDateTime, useLocalization } from './localization-core.jsx';
 
 const defaults = { sample_ms: 250, max_samples: 4000, start_tag: '', stop_tag: '' };

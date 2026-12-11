@@ -2,7 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import { readRuntimeSnapshot } from './api.mjs';
 import { commandHistoryPath, commandTransactionPath } from './command-api.mjs';
 import { commandStates, isCommandPage, isCommandRecord } from './command-status.mjs';
-import { SecurityContext, allowed } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 
 export function CommandConsole() {
   const { session } = useContext(SecurityContext);

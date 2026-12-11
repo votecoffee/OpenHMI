@@ -6,7 +6,7 @@ import { ScreenControls, ScreenFrame } from './screen-frame.jsx';
 import { CanvasSurface } from './canvas-surface.jsx';
 import { toEditor, scopedScreen, controlTypes } from './model.mjs';
 import { Live } from './live-quality.jsx';
-import { SecurityContext } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
 import { Localization } from './localization-core.jsx';
 import { previewLiveSnapshot } from './source-preview-model.mjs';
 

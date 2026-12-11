@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { api, json } from './api.mjs';
 import { readProjectHistorySnapshot, readRevisionComparison, readMergePreview } from './project-history-api.mjs';
-import { SecurityContext, allowed } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 import { scanBrowserRecoveries, removeReviewedRecovery, recoveryPrefix } from './recovery-cache.mjs';
 import { BrowserRecoveryCleanup } from './recovery-cleanup.jsx';
 import { createRecoveryReviewLoader } from './recovery-review-loader.mjs';

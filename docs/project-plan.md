@@ -1514,6 +1514,15 @@ not close hardware or operator acceptance gates.
      RTL direction across reload. Core/readout graph excludes the menu. Docs
      updated; source only, Alpha 2 unchanged, no PLC or soak.
 
+149. Delivered [#45](https://github.com/votecoffee/OpenHMI/issues/45)'s security
+     separation: pure access rules, shared context/current-user/locks, login and
+     administration have focused owners. Eight legacy exports, rule/UI bodies and
+     18 caller bodies remain compatible. Seven distinct focused tests and four
+     browser workflows pass for actual sessions, groups/inspection, context/
+     events, admin reads, revocation/recovery, login/lock legends and synthetic PLC
+     identity station behavior. Fixed duplicate test collection. Docs updated;
+     source only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

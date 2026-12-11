@@ -207,6 +207,13 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/security-access.mjs` owns pure permission/group and inspection rules.
+  `security-controls.jsx` owns the singleton security context, login event and
+  current-user/lock legend controls. `security-login.jsx` owns login/logout UI and
+  PLC publication station composition; `security-admin.jsx` owns administration.
+  Production callers import canonical owners; `security.jsx` preserves all eight
+  legacy exports. Protected controls exclude admin/login/publication dependencies.
+  UI hints remain separate from authoritative backend authorization and revocation.
 - `frontend/localization-core.jsx` owns the single shared context, provider, hooks,
   formatting and alarm message fallback. `language-selector.jsx` owns flag-menu
   focus, keyboard and dismissal behavior. Production callers import these owners

@@ -6,7 +6,7 @@ import { readRecipeLibrary } from './recipe-library.mjs';
 import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRecipeRevision, selectRecipeRevision, saveRecipePolicy, uploadRecipeImage } from './recipe-api.mjs';
 import { Live } from './live-quality.jsx';
 import { useLocalization } from './localization-core.jsx';
-import { SecurityContext } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
 import { RecipeTransferPanel } from './recipe-transfers.jsx';
 import { RecipePicture, LoadedRecipe, ParameterValues } from './recipe-controls.jsx';
 import { ParameterEditor } from './recipe-parameters.jsx';

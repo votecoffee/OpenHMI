@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { readRuntimeSnapshot } from './api.mjs';
-import { SecurityContext, allowed } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { allowed } from './security-access.mjs';
 import { Live } from './live-quality.jsx';
 import { projectScreens } from './model.mjs';
 import { previewSource, isSourcePreviewContext, MAX_SOURCE_REQUEST_BYTES } from './source-preview-api.mjs';

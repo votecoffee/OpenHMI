@@ -41,7 +41,10 @@ import { ThemeSettings } from './theme-settings.jsx';
 import { randomUUID } from './browser-identity.mjs';
 import { AlarmConsole } from './alarm-console.jsx';
 import { RecipeWorkspace } from './recipes.jsx';
-import { SecurityContext, SecurityBar, SecurityAdmin, allowed, canInspect } from './security.jsx';
+import { SecurityContext } from './security-controls.jsx';
+import { SecurityBar } from './security-login.jsx';
+import { SecurityAdmin } from './security-admin.jsx';
+import { allowed, canInspect } from './security-access.mjs';
 import { Popup } from './touch-entry.jsx';
 
 const editorOverrides = { headerActions: () => null };
