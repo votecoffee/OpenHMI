@@ -22,7 +22,8 @@ import { toEditor, toProject, projectScreens, scopedScreen } from './model.mjs';
 import { EngineeringSettings, engineeringCatalog } from './engineering.jsx';
 import { RecipeTransferSettings } from './recipe-transfer-settings.jsx';
 import { ProjectHistory, MergeReview, exportCandidate } from './project-history.jsx';
-import { readEditorRecovery, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
+import { readCandidateState, readEditorRecovery, reserveEditorRecoveryKey, removeReviewedRecovery, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
+import { BrowserRecoveryCleanup } from './recovery-cleanup.jsx';
 import { WorkspacePage } from './workspace.jsx';
 import { ControlPackages } from './control-packages.jsx';
 import { SourcePreview } from './source-preview.jsx';
@@ -62,9 +63,11 @@ function Builder({ initial, catalog }) {
   const { session } = useContext(SecurityContext);
   const canEdit = allowed(session, 'project.edit');
   const [editorId] = useState(editorIdentity);
-  const [recoveryRead] = useState(() => readEditorRecovery(recoveryPrefix(initial.project_id, session?.user) + editorId));
-  const recoveryKey = recoveryRead.key, cached = recoveryRead.candidate;
+  const [recoveryRoot] = useState(() => recoveryPrefix(initial.project_id, session?.user) + editorId);
+  const [recoveryRead] = useState(() => readEditorRecovery(recoveryRoot));
+  const recoveryKey = useRef(recoveryRead.key), cached = recoveryRead.candidate;
   const [browserRecoveryAvailable, setBrowserRecoveryAvailable] = useState(recoveryRead.available);
+  const [browserCleanup, setBrowserCleanup] = useState(null);
   const starting = cached?.local || initial.draft;
   const base = useRef(cached?.base || initial.draft);
   const [recovery, setRecovery] = useState(cached);
@@ -113,17 +116,24 @@ function Builder({ initial, catalog }) {
 
   function recoveryCandidate() { return { project_id: initial.project_id, base: base.current, local: compose(latest.current), base_revision: revision.current }; }
   function cache() {
-    try { retainCandidate(recoveryKey, recoveryCandidate(), blocked.current); setBrowserRecoveryAvailable(true); }
+    try { retainCandidate(recoveryKey.current, recoveryCandidate(), blocked.current); setBrowserRecoveryAvailable(true); }
     catch { setBrowserRecoveryAvailable(false); }
   }
   function accepted(state) {
     clearTimeout(timer.current);
+    const reviewed = { format: 'OpenHMI-recovery', version: 1, ...recovery };
+    const key = recoveryKey.current, status = removeReviewedRecovery(key, reviewed);
+    if (status === 'changed' || status === 'unavailable') {
+      setBrowserCleanup({ key, candidate: reviewed, status });
+      // Future edits must not overwrite a copy retained after failed cleanup.
+      recoveryKey.current = reserveEditorRecoveryKey(recoveryRoot);
+    }
     base.current = state.draft; document.current = state.draft; revision.current = state.draft_revision;
     metadata.current = getSettings(state.draft); latest.current = toEditor(state.draft);
     scopeRef.current = 'overview'; setScope('overview'); setSettings(metadata.current); setInitialData(latest.current); setCanvasData(latest.current);
     setPreviewControls(state.draft.controls); setPreviewProject(state.draft); setGeneration(value => value + 1);
     blocked.current = false; setRecovery(null); setTab('screen');
-    try { localStorage.removeItem(recoveryKey); setBrowserRecoveryAvailable(true); } catch { setBrowserRecoveryAvailable(false); }
+    setBrowserRecoveryAvailable(readCandidateState(recoveryKey.current).available);
     setMessage(`Merged draft ${state.draft_revision} saved. Review and Apply live separately.`);
   }
 
@@ -223,6 +233,10 @@ function Builder({ initial, catalog }) {
         </button>}</div>
       <label>Apply reason<input aria-label="Apply reason" value={applyReason} maxLength={1000} onChange={event => setApplyReason(event.target.value)} placeholder="Optional description of this live change" /></label></div>
     <p role="status" aria-label="Draft status" className="save-status">{message}</p>
+    <BrowserRecoveryCleanup cleanup={browserCleanup} onRetry={() => {
+      const status = removeReviewedRecovery(browserCleanup.key, browserCleanup.candidate);
+      setBrowserCleanup(status === 'removed' || status === 'missing' ? null : { ...browserCleanup, status });
+    }} />
     {!browserRecoveryAvailable && <div role="status" aria-label="Browser recovery status" className="save-status">
       Browser recovery storage is unavailable. Export your local recovery JSON before closing this editor.
       <button type="button" onClick={cache}>Retry browser recovery</button>

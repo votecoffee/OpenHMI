@@ -603,8 +603,10 @@ When tab session storage is available, a separate recovery copy retained after a
 storage fault reopens for review on reload, without automatically saving or applying.
 Revisions distinguishes incomplete browser-copy reads from an empty list and
 keeps readable copies available for review while reporting storage failures.
-After a reviewed merge, failed browser-copy cleanup has a separate retry; copies
-changed since review are preserved rather than removed.
+After a reviewed merge in the editor or Revisions, failed browser-copy cleanup
+has a separate retry; copies changed since review are preserved rather than
+removed. The editor gives subsequent edits a separate recovery key while an
+older copy is preserved.
 Revisions supports comparison, screen-only/full-project
 draft staging and rollback into a new applied revision. See
 [project history, migration and recovery](docs/project-recovery.md). Previous browser-local GrapesJS prototype saves are

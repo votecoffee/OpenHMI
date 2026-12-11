@@ -1221,6 +1221,15 @@ not close hardware or operator acceptance gates.
      browser comparison is best effort across tabs; #15 remains open, pilot
      offline, with no PLC or endurance testing.
 
+117. Applied guarded cleanup to the main editor and extracted shared recovery
+     cleanup feedback for editor/Revisions. Reproduced the editor's missing
+     cleanup-specific warning after merge. When an older copy must be preserved,
+     subsequent edits use a separate key and tab-session reference rather than
+     overwriting it. Browser tests verify removal denial and changed-copy
+     preservation, pending edits after merge, local-only retry, reload/export,
+     one merge and unchanged live revision. Existing recovery contracts remain
+     compatible. #15 stays open; pilot offline, no PLC or soak testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

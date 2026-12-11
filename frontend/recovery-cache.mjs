@@ -52,6 +52,12 @@ export function scanBrowserRecoveries(prefix) {
   return { copies, available };
 }
 
+export function reserveEditorRecoveryKey(key) {
+  const selected = key + ':unread:' + randomUUID();
+  try { sessionStorage.setItem('openhmi-recovery-key:' + key, selected); } catch { /* Export and Revisions remain available. */ }
+  return selected;
+}
+
 export function readEditorRecovery(key) {
   const selectionKey = 'openhmi-recovery-key:' + key;
   const unreadPrefix = key + ':unread:';
@@ -64,8 +70,7 @@ export function readEditorRecovery(key) {
   const state = readCandidateState(selected);
   if (!state.available) {
     // Never replace a copy we could not inspect, including a previous fallback.
-    selected = unreadPrefix + randomUUID();
-    try { sessionStorage.setItem(selectionKey, selected); } catch { /* Export and Revisions remain available. */ }
+    selected = reserveEditorRecoveryKey(key);
   }
   return { ...state, key: selected };
 }

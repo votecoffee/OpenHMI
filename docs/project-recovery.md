@@ -90,13 +90,20 @@ enumeration or reads do not produce the normal “No retained browser candidates
 message. **Refresh project history** retries the scan and clears its warning when
 all reads succeed. Server recovery copies remain independent of browser storage.
 
-After merging a browser copy from Revisions, **Browser recovery cleanup status**
+After merging a browser copy in the editor or Revisions, **Browser recovery cleanup status**
 reports a failed local removal separately from the successful draft save.
 **Retry browser copy cleanup** retries local removal and refreshes history; it
 does not submit another merge or Apply. Cleanup rereads and compares the current
 record to the reviewed snapshot. A changed or malformed record is preserved and
 requires review of the current copy. This comparison is a best-effort check, not
 an atomic transaction with other browser tabs. Refresh alone does not retry removal.
+
+When editor cleanup cannot remove an older copy, subsequent edits use a fresh
+recovery key. This protects the older copy from ordinary autosave/cache activity.
+The same tab-session reference reopens the new pending edits on reload when
+session storage is available. Cleanup retry targets only the previously reviewed
+copy and leaves subsequent pending edits intact. A preserved changed copy can be
+reviewed separately under **Revisions**.
 
 The status describes browser retention separately from server draft saves;
 unsaved memory/browser candidates are not part of a server backup until retained
