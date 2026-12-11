@@ -160,6 +160,12 @@ context or leaving the page invalidates pending selection results. Already-issue
 reads may finish, but their results are ignored; this does not cancel or replay a
 server merge. The file picker resets immediately, so choosing the same filename
 again creates a new selection rather than waiting for an older read to finish.
+
+History/recovery list refreshes publish only the most recent request's results.
+An older successful response cannot replace a newer list, and an older failure
+cannot post an availability alert after a newer refresh succeeds. Current-request
+failures still retain the last received lists and disable staging until recovery.
+Account/permission changes and page unmount invalidate pending refresh results.
 Exported applied revision JSON is for inspection; use history staging or a
 complete backup for restoration.
 

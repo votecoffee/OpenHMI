@@ -1248,6 +1248,14 @@ not close hardware or operator acceptance gates.
      verify latest selection/export, closed-review behavior and unchanged revisions.
      This governs read results, not merge cancellation; #15 stays open, pilot offline.
 
+120. Reproduced older history refresh success/error replacing or blocking a newer
+     healthy view. Added request ownership for the combined history/recovery/project
+     read; stale success and failure cannot update lists, comparison generation or
+     availability feedback. Context changes/unmount invalidate pending results.
+     Browser regressions preserve newest rows, restore reason, staging availability
+     and revision counters without writes; current failures still retain data and
+     block staging. #15 remains open and pilot offline; no PLC or soak testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
