@@ -50,3 +50,9 @@ class BrowserIdentityTests(unittest.TestCase):
         self.assertEqual(actual['empty'], {'copies': [], 'available': True})
         self.assertEqual(actual['unavailable'], {'copies': [], 'available': False})
         self.assertTrue(actual['scopedReads'])
+
+    def test_recovery_cleanup_preserves_changed_records_and_contains_storage_errors(self):
+        actual = frontend('browser_identity')['cleanup']
+        self.assertEqual(actual, dict(removed='removed', missing='missing', changed='changed', preserved=True,
+                                     malformed='changed', malformedPreserved=True, unavailableRead='unavailable',
+                                     unavailableRemove='unavailable', retained=True, retried='removed', attempts=3))

@@ -1,5 +1,32 @@
 import { randomUUID } from '../frontend/browser-identity.mjs';
-import { editorIdentity, readCandidate, readCandidateState, readEditorRecovery, retainCandidate, scanBrowserRecoveries } from '../frontend/recovery-cache.mjs';
+import { editorIdentity, readCandidate, readCandidateState, readEditorRecovery, retainCandidate, scanBrowserRecoveries, removeReviewedRecovery } from '../frontend/recovery-cache.mjs';
+
+function recoveryCleanupContract() {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const candidate = { format: 'OpenHMI-recovery', version: 1, base_revision: 2, base: { controls: [] }, local: { controls: [], title: 'Reviewed' } };
+  const reviewed = { ...candidate, browser_key: 'key' };
+  let raw = JSON.stringify(Object.fromEntries(Object.entries(candidate).reverse())), readDenied = false, removeDenied = false, attempts = 0;
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: () => { if (readDenied) throw new Error('Read denied'); return raw; },
+      removeItem: () => { attempts++; if (removeDenied) throw new Error('Removal denied'); raw = null; },
+    } });
+    const removed = removeReviewedRecovery('key', reviewed), missing = removeReviewedRecovery('key', reviewed);
+    raw = JSON.stringify({ ...candidate, local: { controls: [], title: 'Newer edits' } });
+    const newer = raw, changed = removeReviewedRecovery('key', reviewed), preserved = raw === newer;
+    raw = '{broken';
+    const malformed = removeReviewedRecovery('key', reviewed), malformedPreserved = raw === '{broken';
+    raw = JSON.stringify(candidate); readDenied = true;
+    const unavailableRead = removeReviewedRecovery('key', reviewed);
+    readDenied = false; removeDenied = true;
+    const unavailableRemove = removeReviewedRecovery('key', reviewed), retained = raw === JSON.stringify(candidate);
+    removeDenied = false;
+    const retried = removeReviewedRecovery('key', reviewed);
+    return { removed, missing, changed, preserved, malformed, malformedPreserved, unavailableRead, unavailableRemove, retained, retried, attempts };
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor); else delete globalThis.localStorage;
+  }
+}
 
 function recoveryListingContract() {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -116,7 +143,7 @@ export function browserIdentityContract() {
     globalThis.sessionStorage.getItem = () => { throw new Error('Storage denied'); };
     const denied = editorIdentity();
     try { randomUUID({}); } catch (error) { unavailable = error.message; }
-    return { fixed, first, second, preserved, denied, unavailable, recovery: recoveryStorageContract(), editorRecovery: editorRecoveryContract(), listing: recoveryListingContract() };
+    return { fixed, first, second, preserved, denied, unavailable, recovery: recoveryStorageContract(), editorRecovery: editorRecoveryContract(), listing: recoveryListingContract(), cleanup: recoveryCleanupContract() };
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor); else delete globalThis.sessionStorage;
   }

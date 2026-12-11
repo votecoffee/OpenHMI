@@ -1212,6 +1212,15 @@ not close hardware or operator acceptance gates.
      reload/merge/history workflows remain compatible; #15 stays open and pilot
      remains offline. Corrupt-record repair and station acceptance are deferred.
 
+116. Reproduced silent browser-copy cleanup failure after a successful Revisions
+     merge. Added separate saved-draft/cleanup feedback and explicit local retry
+     without replaying merge or Apply. Cleanup compares the current record with
+     the reviewed snapshot, preserving changed/malformed copies. Unit/browser
+     coverage verifies read/remove denial, persistent feedback, no repeated merge,
+     unchanged live revision and preservation of edits made during review. The
+     browser comparison is best effort across tabs; #15 remains open, pilot
+     offline, with no PLC or endurance testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

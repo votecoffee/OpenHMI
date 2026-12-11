@@ -24,6 +24,20 @@ export function readCandidateState(key) {
 
 export function readCandidate(key) { return readCandidateState(key).candidate; }
 
+export function removeReviewedRecovery(key, candidate) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return 'missing';
+    let current;
+    try { current = JSON.parse(raw); } catch { return 'changed'; }
+    const expected = { ...candidate };
+    delete expected.browser_key;
+    if (JSON.stringify(ordered(current)) !== JSON.stringify(ordered(expected))) return 'changed';
+    localStorage.removeItem(key);
+    return 'removed';
+  } catch { return 'unavailable'; }
+}
+
 export function scanBrowserRecoveries(prefix) {
   let keys;
   try { keys = Object.keys(localStorage).filter(key => key.startsWith(prefix)); }
