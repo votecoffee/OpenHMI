@@ -160,6 +160,9 @@ same analysis and dependency set; the standalone EXE embeds the package notices.
 Worker-capable candidate builds advertise `python-workers-v1` in their manifest.
 Run `scripts/verify-packaged-worker.py --help` for the bounded offline worker
 qualification drill; enabling a build capability alone is not runtime evidence.
+Add `--extensions` to that verifier for declared tag snapshots and parent command
+proposals, using a candidate advertising both extension capabilities. Run both
+executable formats and repeat with `--managed` in separate new fixture folders.
 Run the packaged-process drill against the extracted folder:
 
 ```powershell

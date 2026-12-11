@@ -14,6 +14,7 @@ import http.cookiejar
 
 from runtime_drill_http import wait_until
 from windows_console_drill import api, check, run_controller, runtime_handle
+from packaged_worker_extensions import CAPABILITIES, WORKER_SOURCE, add_project_fixture, check_retained_command, check_snapshot, exercise
 
 PASSWORD = 'PackagedWorkerTestOnly-2026!'
 
@@ -78,6 +79,8 @@ def worker(config_path):
             assert probe[0] == 200 and probe[2]['result']['user'] == 'admin', probe
             original_worker = probe[2]['result']['pid']
             handle = runtime_handle(kernel, original_worker, Path(config['runtime'])); handles.append(handle)
+            transaction = exercise(request) if config['extensions'] else None
+            expected_events = ['start', 'command', 'call', 'start'] if config['extensions'] else ['start', 'call', 'start']
             failure = request('/api/actions/fixture_crash', {'control_id': 'toggle'})
             assert failure[0] == 503 and failure[1]['x-openhmi-audit-status'] == 'uncertain', failure
             assert kernel.WaitForSingleObject(handle, 5000) == 0
@@ -92,7 +95,14 @@ def worker(config_path):
             probe = request('/api/actions/fixture_probe', {'control_id': 'probe'})
             assert probe[0] == 200 and probe[2]['result']['pid'] != original_worker
             replacement = runtime_handle(kernel, probe[2]['result']['pid'], Path(config['runtime'])); handles.append(replacement)
-            assert [event['event'] for event in events()] == ['start', 'call', 'start']
+            assert [event['event'] for event in events()] == expected_events
+            if transaction is not None:
+                check_snapshot(request)
+                check_retained_command(request, transaction)
+                report.update(typed_cached_snapshots=True, unknown_tag_quality=True,
+                              plain_json_inert=True, parent_command_submitted=True,
+                              command_transaction=transaction['id'], command_sequence=transaction['sequence'],
+                              command_survived_worker_recovery=True)
             rows = request('/api/activity')[2]['items']
             assert any(row['operation'] == 'python_worker_restart' and row['status'] == 'succeeded' for row in rows)
             assert any(row['operation'] == 'python_action' and row['status'] == 'uncertain' for row in rows)
@@ -115,7 +125,11 @@ def worker(config_path):
                 assert request('/api/python-worker')[0] == 404
                 assert 'fixture_crash' not in {item['name'] for item in request('/api/catalog')[2]['actions']}
                 assert int(Path(config['runtime_pid']).read_text()) == runtime_pid
-                assert [event['event'] for event in events()] == ['start', 'call', 'start']
+                assert [event['event'] for event in events()] == expected_events
+                if transaction is not None:
+                    check_retained_command(request, transaction, restarted=True)
+                    assert 'fixture_command' not in {item['name'] for item in request('/api/catalog')[2]['actions']}
+                    report.update(command_retained_uncertain_after_restart=True, command_not_replayed=True)
                 report.update(watchdog_recovery_held=True, startup_modules_omitted=True,
                               worker_exited_after_parent_loss=True)
             check(kernel.GenerateConsoleCtrlEvent(0, 0))
@@ -137,6 +151,7 @@ def main():
     parser.add_argument('--archive', type=Path, required=True, help='Matching clean-source ZIP, also used for managed installation')
     parser.add_argument('--work', type=Path, required=True, help='New owned retained folder, never a live library')
     parser.add_argument('--managed', action='store_true')
+    parser.add_argument('--extensions', action='store_true', help='Also qualify declared snapshots and parent command proposals')
     args = parser.parse_args()
     executable, archive, work = args.executable.resolve(), args.archive.resolve(), args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
@@ -145,6 +160,8 @@ def main():
     identity = verify_candidate(bundle, archive, True)
     if not (bundle / 'manifest.json').is_file() or 'python-workers-v1' not in json.loads((bundle / 'manifest.json').read_text())['capabilities']:
         raise RuntimeError('Candidate does not advertise Python workers')
+    if args.extensions and not CAPABILITIES <= set(json.loads((bundle / 'manifest.json').read_text())['capabilities']):
+        raise RuntimeError('Candidate does not advertise worker snapshot/command extensions')
     if executable.parent != bundle:
         from PyInstaller.archive.readers import CArchiveReader
         from windows_standalone_spec import NOTICE_FILES
@@ -163,6 +180,8 @@ def main():
     data = default_project().model_dump()
     data['controls'][2]['action'] = 'fixture_crash'
     data['controls'].append({'id': 'probe', 'kind': 'button', 'label': 'Probe worker', 'action': 'fixture_probe'})
+    if args.extensions:
+        add_project_fixture(data)
     store = ProjectStore(project, initial_project=Project.model_validate(data))
     try:
         security = Security(store)
@@ -179,11 +198,27 @@ def main():
                         'def crash(payload,context):\n    record("call")\n    os._exit(23)\n'
                         'def probe(payload,context):\n    return {"pid":os.getpid(),"user":context["user"]}\n'
                         'def register_worker(r):\n    r.register_action("fixture_crash","Crash fixture",crash)\n    r.register_action("fixture_probe","Probe fixture",probe)\n', encoding='utf-8')
+    if args.extensions:
+        with selected.open('a', encoding='utf-8') as output:
+            output.write(WORKER_SOURCE)
     legacy.write_text('from pathlib import Path\nimport os\ndef register(app):\n'
                       f'    Path({str(runtime_pid)!r}).write_text(str(os.getpid()))\n', encoding='utf-8')
     environment = dict(os.environ)
     environment['PATH'] = str(Path(os.environ['SystemRoot']) / 'System32')
     environment.pop('PYTHONHOME', None); environment.pop('PYTHONPATH', None)
+    (project.parent / 'logs').mkdir()
+    with socket.socket() as reservation:
+        reservation.bind(('127.0.0.1', 0)); port = reservation.getsockname()[1]
+    before_checks = hashlib.sha256(project.read_bytes()).hexdigest()
+    startup_checks = []
+    environment['TEMP'] = environment['TMP'] = str(work)
+    for mode in ('--self-check', '--preflight'):
+        checked = subprocess.run([str(executable), mode, '--project', str(project), '--port', str(port)], env=environment,
+                                 capture_output=True, text=True, timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
+        startup_checks.append(dict(mode=mode, exit=checked.returncode, report=json.loads(checked.stdout)))
+        assert checked.returncode == 0, startup_checks[-1]
+    assert hashlib.sha256(project.read_bytes()).hexdigest() == before_checks
+    (work / 'startup-checks.json').write_text(json.dumps(startup_checks, indent=2) + '\n', encoding='utf-8')
     runtime = bundle / 'OpenHMI.exe' if args.managed else executable
     applications = work / 'applications'
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -195,10 +230,8 @@ def main():
             if result.returncode:
                 raise RuntimeError('Managed fixture setup failed: ' + result.stderr)
         runtime = applications / 'releases' / digest[:24] / 'OpenHMI' / 'OpenHMI.exe'
-    with socket.socket() as reservation:
-        reservation.bind(('127.0.0.1', 0)); port = reservation.getsockname()[1]
     result = run_controller(Path(__file__), work, dict(executable=str(executable), runtime=str(runtime),
-                            managed=args.managed, applications=str(applications), project=str(project), port=port,
+                            managed=args.managed, extensions=args.extensions, applications=str(applications), project=str(project), port=port,
                             events=str(events), legacy=str(legacy), worker=str(selected), runtime_pid=str(runtime_pid),
                             sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
                             worker_sha256=hashlib.sha256(selected.read_bytes()).hexdigest()), timeout=150)
