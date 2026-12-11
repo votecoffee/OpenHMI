@@ -654,6 +654,19 @@ than an assumed runtime count. See the [failure record](pilot-acceptance.md#watc
 
 ## Next bounded work
 
+### Worker command proposals
+
+Source HTTP/SQL/spawn checks exercise a distinct typed command reply with bounded,
+pinned declarations. Ordinary JSON stays inert. The parent reuses the existing
+command service, retaining command groups, permits, freshness, transaction/sequence
+ownership and no replay. Tests cover Apply/logout/disabled state during computation,
+worker crash, undeclared/missing commands, second journal failure before physical
+write and ambiguous write/restart exclusion. A synthetic endpoint attempting an
+undeclared typed reply is also refused by the host. Command/status descriptors and
+transaction receipts pass production browser helpers; Python-button replies use
+the same transaction validation as normal command buttons. No frozen-command or
+controller proof is inferred from local UDT and injected-fault evidence.
+
 ### Declared worker tag snapshots
 
 Source HTTP/SQL/spawn checks cover declared local scalar/UDT values, alias

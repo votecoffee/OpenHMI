@@ -84,7 +84,8 @@ def register_worker(registry):
             WorkerStatus.model_validate(status)
             self.assertEqual(frontend('python_worker',projectInstance=app.state.project_instance,
                                       snapshots=[status])['valid'], [True])
-            for invalid in (None, 'TankLevel', ['TankLevel']*2, ['../x'], ['TankLevel\n'], ['T'*362],
+            for invalid in (None, 'TankLevel', ['TankLevel']*2, ['../x'], ['TankLevel\n'],
+                            ['TankLevel\u2028'], ['TankLevel\u2029'], ['T'*362],
                             ['T'+str(i) for i in range(33)], [1]):
                 changed = {**status, 'actions':[dict(name='read',label='Read',read_tags=invalid)]}
                 with self.subTest(invalid=str(invalid)[:40]), self.assertRaises(ValidationError):

@@ -11,7 +11,7 @@ from threading import Event, Lock
 import time
 import uuid
 
-from .script_protocol import (Failure, Invoke, ProtocolError, Ready, Result,
+from .script_protocol import (CommandProposal, CommandResult, Failure, Invoke, ProtocolError, Ready, Result,
                               StartupError, Stop, Stopped, encode)
 from .script_transport import WorkerCancelled, receive_message, send_message
 from .script_worker import worker_main
@@ -168,8 +168,12 @@ class ScriptHost:
                     sending = True
                     send_message(self._connection, request, deadline=deadline, cancelled=cancelled)
                 response = receive_message(self._connection, deadline=deadline, cancelled=cancelled)
-                if not isinstance(response, (Result, Failure)) or response.request_id != request.request_id:
+                if not isinstance(response, (Result, CommandResult, Failure)) or response.request_id != request.request_id:
                     raise ProtocolError('Worker reply is not correlated with request')
+                if isinstance(response, CommandResult):
+                    declaration = next(item for item in self.status()['actions'] if item['name'] == action)
+                    if response.command not in declaration.get('commands', []):
+                        raise ProtocolError('Worker proposed an undeclared command')
             except (OSError, EOFError, ValueError, TimeoutError, WorkerCancelled) as error:
                 if not sending:
                     self._update(phase='ready', request_id=None)
@@ -187,6 +191,8 @@ class ScriptHost:
             self._update(phase='ready', request_id=None)
             if isinstance(response, Failure):
                 raise WorkerCallFailed(response.code, request.request_id, uncertain=True)
+            if isinstance(response, CommandResult):
+                return CommandProposal(command=response.command, value=response.value)
             return response.value
         finally:
             self._gate.release()

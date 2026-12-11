@@ -25,7 +25,7 @@ import { readProjectHistorySnapshot } from '../frontend/project-history-api.mjs'
 import { readConnectionDiagnostics, browseConnectionTags } from '../frontend/engineering-api.mjs';
 import { readSecurityAdminSnapshot, requireSecurityAdminSnapshot } from '../frontend/security-admin-api.mjs';
 import { readLatestCommand, commandHistoryPath, commandTransactionPath } from '../frontend/command-api.mjs';
-import { commandStates, isCommandRecord, isCommandPage } from '../frontend/command-status.mjs';
+import { commandStates, isCommandRecord, isCommandPage, isCommandActivation } from '../frontend/command-status.mjs';
 import { listProjectImages, isProjectImagePage } from '../frontend/image-api.mjs';
 import { sparklineHistoryPath, trendReadPaths, readTrendHistory, recordedHistoryTags, historyExportPath, fetchHistoryCsv, isRecordedTagPage, isTrendHistory } from '../frontend/history-api.mjs';
 import { isCaptureStatus, captureCsvPath, readCaptureStatus } from '../frontend/trend-api.mjs';
@@ -41,6 +41,8 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'command_activations') return request.replies.map(item =>
+    isCommandActivation(item.data, item.expectedCommand));
   if (request.operation === 'python_worker') {
     const valid = (request.snapshots ?? []).map(isPythonWorkerStatus), calls = [], results = [];
     const instance = request.projectInstance ?? 'a'.repeat(32);

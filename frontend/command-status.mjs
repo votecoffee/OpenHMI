@@ -17,3 +17,10 @@ export function isCommandPage(page) {
     && typeof page.has_more === 'boolean'
     && (page.has_more ? page.items.length > 0 && page.next_before_id === page.items.at(-1).id : page.next_before_id === null);
 }
+
+export function isCommandActivation(result, expectedCommand) {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return false;
+  if (result.transaction === undefined) return expectedCommand === undefined;
+  return isCommandRecord(result.transaction)
+    && (expectedCommand === undefined || result.transaction.command_id === expectedCommand);
+}

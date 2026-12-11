@@ -666,7 +666,12 @@ with parent-side permissions/audit and stale-result checks. Existing `--handlers
 callbacks remain in-process; worker results never cause implicit tag writes.
 Actions may now declare read-only logical tag inputs with `read_tags=[...]`.
 The parent supplies cached values with quality/timestamps; missing or unusable
-tags have null values. This adds no PLC traffic or worker write capability.
+tags have null values. These snapshots add no extra PLC traffic or direct worker writes.
+An action may separately declare `commands=['cycle']` and explicitly return
+`propose_command('cycle')`. The parent rechecks authority and submits through the
+existing durable command service, retaining permits, channel ownership and no
+replay. Ordinary JSON results never trigger a command. See the
+[command proposal guide](docs/python-workers.md#explicit-command-proposals).
 Worker backups use format version 2 and restore Python for review without
 executing it. Project switches retire the worker; recovery launches suppress
 startup Python. Windows ZIP/standalone worker qualification now passes on the
@@ -748,7 +753,7 @@ guidance inspired by his [review skill](https://github.com/sergiogallegos/OpenWe
 and [review template](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/agents/review-template.md);
 no external code or template text was copied.
 
-The [Python worker host, launcher, snapshots and recovery controls](docs/python-workers.md#design-credit) also use
+The [Python worker host and parent adapters](docs/python-workers.md#design-credit) also use
 design inspiration from Sergio's supervised scripting
 [host](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/host.rs)
 and [worker](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs).

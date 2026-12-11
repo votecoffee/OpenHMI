@@ -8,12 +8,16 @@ const nullableText = value => value === null || text(value, 500);
 const id = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const readTags = value => value === undefined || (Array.isArray(value) && value.length <= 32
   && new Set(value).size === value.length
-  && value.every(tag => typeof tag === 'string' && !/[\r\n]/.test(tag)
+  && value.every(tag => typeof tag === 'string' && !/[\r\n\u2028\u2029]/.test(tag)
     && /^[A-Za-z][A-Za-z0-9_.\[\]:-]{0,360}$/.test(tag)));
 const catalog = value => Array.isArray(value) && value.length <= 100
   && new Set(value.map(item => item?.name)).size === value.length
   && value.every(item => record(item) && typeof item.name === 'string' && /^[a-z][a-z0-9_]{0,99}$/.test(item.name)
-    && text(item.label, 100) && [...item.label].length > 0 && readTags(item.read_tags));
+    && text(item.label, 100) && [...item.label].length > 0 && readTags(item.read_tags)
+    && (item.commands === undefined || (Array.isArray(item.commands) && item.commands.length <= 16
+      && new Set(item.commands).size === item.commands.length
+      && item.commands.every(command => typeof command === 'string' && !/[\r\n\u2028\u2029]/.test(command)
+        && /^[A-Za-z][A-Za-z0-9_-]{0,59}$/.test(command)))));
 
 export function isPythonWorkerStatus(data) {
   return record(data) && id(data.project_instance) && integer(data.active_revision, 1, Number.MAX_SAFE_INTEGER)

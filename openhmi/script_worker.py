@@ -7,16 +7,22 @@ import sys
 import time
 
 from .script_protocol import (ActionDefinition, Failure, Invoke, Ready, Result,
-                              StartupError, Stop, Stopped, encode)
+                              CommandProposal, CommandResult, StartupError, Stop, Stopped, encode)
 from .script_transport import receive_message, send_message
+
+
+def propose_command(command, value=None):
+    """Return this from a declared action; only the parent may submit the command."""
+    return CommandProposal(command=command, value=value)
 
 
 class WorkerRegistry:
     def __init__(self):
         self._actions = {}
 
-    def register_action(self, name, label, callback, *, read_tags=None):
-        action = ActionDefinition(name=name, label=label, read_tags=[] if read_tags is None else read_tags)
+    def register_action(self, name, label, callback, *, read_tags=None, commands=None):
+        action = ActionDefinition(name=name, label=label, read_tags=[] if read_tags is None else read_tags,
+                                  commands=[] if commands is None else commands)
         if name in self._actions or len(self._actions) >= 100 or not callable(callback):
             raise ValueError('Invalid or duplicate worker action')
         self._actions[name] = (action, callback)
@@ -66,7 +72,13 @@ def worker_main(connection, path, source_sha256=None):
                                        code='handler_error')
                 else:
                     try:
-                        response = Result(version=1, kind='result', request_id=request.request_id, value=value)
+                        if isinstance(value, CommandProposal):
+                            if value.command not in actions[request.action][0].commands:
+                                raise ValueError('Command was not declared for this action')
+                            response = CommandResult(version=1, kind='command_result',
+                                request_id=request.request_id, command=value.command, value=value.value)
+                        else:
+                            response = Result(version=1, kind='result', request_id=request.request_id, value=value)
                         # Include encoding/byte-size errors in the invalid-result response.
                         encode(response)
                     except (ValueError, TypeError, RecursionError, UnicodeError):

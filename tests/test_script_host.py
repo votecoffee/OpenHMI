@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from openhmi import script_host
 from openhmi.script_host import ScriptHost, WorkerBusy, WorkerCallFailed, WorkerUnavailable
-from openhmi.script_protocol import Ready, Result
+from openhmi.script_protocol import CommandResult, Ready, Result
 from openhmi.script_transport import receive_message, send_message
 from tests.test_script_protocol import CONTEXT
 
@@ -77,6 +77,18 @@ def malformed_worker(connection, path):
         connection.close()
 
 
+def undeclared_command_worker(connection, path):
+    connection.setblocking(False)
+    try:
+        send_message(connection,Ready(version=1,kind='ready',actions=[dict(name='echo',label='Echo')]),
+                     deadline=time.monotonic()+2)
+        request=receive_message(connection,deadline=time.monotonic()+2)
+        send_message(connection,CommandResult(version=1,kind='command_result',request_id=request.request_id,
+                                             command='cycle',value=None),deadline=time.monotonic()+2)
+    finally:
+        connection.close()
+
+
 class ScriptHostTests(unittest.TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
@@ -111,6 +123,8 @@ class ScriptHostTests(unittest.TestCase):
         self.assertEqual(host.status()['actions'][0]['name'], 'echo')
         status['actions'][0]['read_tags'].append('Changed')
         self.assertEqual(host.status()['actions'][0]['read_tags'], [])
+        status['actions'][0]['commands'].append('cycle')
+        self.assertEqual(host.status()['actions'][0]['commands'], [])
         host.close()
         self.assertEqual(host.status()['phase'], 'closed')
         self.assertIsNone(host._process)
@@ -205,7 +219,7 @@ class ScriptHostTests(unittest.TestCase):
         self.assertEqual(host.status()['attempts'], 1)
 
     def test_wrong_reply_id_faults_host_without_returning_value(self):
-        for target in (wrong_reply_worker, malformed_worker):
+        for target in (wrong_reply_worker, malformed_worker, undeclared_command_worker):
             with self.subTest(target=target.__name__):
                 host = self.host()
                 with patch.object(script_host, 'worker_main', target):

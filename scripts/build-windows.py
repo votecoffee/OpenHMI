@@ -87,7 +87,7 @@ def main():
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip())
     manifest = {'format': 'OpenHMI-windows-preview', 'version': metadata.version('openhmi'),
-                'capabilities': ['python-workers-v1'],
+                'capabilities': ['python-workers-v1', 'python-worker-snapshots-v1', 'python-worker-commands-v1'],
                 'source_commit': commit, 'source_dirty': dirty, 'python': platform.python_version(),
                 'platform': platform.platform(), 'dependencies': inventory,
                 'files': {path.relative_to(bundle).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()

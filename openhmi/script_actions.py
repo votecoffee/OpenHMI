@@ -11,7 +11,8 @@ from pydantic import ValidationError
 
 from .screens import enabled, expanded_controls
 from .script_host import ScriptHost, WorkerBusy, WorkerCallFailed, WorkerUnavailable
-from .script_protocol import ProtocolError
+from .script_protocol import CommandProposal, ProtocolError
+from .script_commands import submit_proposal
 from .script_samples import capture_samples
 
 
@@ -32,7 +33,7 @@ class ScriptActions:
             return hashlib.file_digest(source, 'sha256').hexdigest()
 
     def _accept_catalog(self):
-        catalog = tuple((item['name'], item['label'], tuple(item.get('read_tags', [])))
+        catalog = tuple((item['name'], item['label'], tuple(item.get('read_tags', [])), tuple(item.get('commands', [])))
                         for item in self.host.status()['actions'])
         if {item[0] for item in catalog}.intersection(item['name'] for item in self.application.actions(include_workers=False)):
             raise ValueError('Worker action conflicts with an existing action')
@@ -55,19 +56,23 @@ class ScriptActions:
 
     def actions(self):
         # Retain the configured catalog after a fault so bindings stay identifiable.
-        return [dict(name=name, label=label) for name, label, _ in self._catalog]
+        return [dict(name=name, label=label) for name, label, _, _ in self._catalog]
 
     def read_tags(self, name):
-        return next((tags for action, _, tags in self._catalog if action == name), ())
+        return next((tags for action, _, tags, _ in self._catalog if action == name), ())
+
+    def commands(self, name):
+        return next((commands for action, _, _, commands in self._catalog if action == name), ())
 
     def has_action(self, name):
-        return any(action == name for action, _, _ in self._catalog)
+        return any(action == name for action, _, _, _ in self._catalog)
 
     def status(self):
         state = self.host.status()
         remaining = max(0, self.host.restart_limit + 1 - state['attempts'])
         delay = max(0.0, min(30.0, state['retry_at'] - time.monotonic()))
-        catalog = [dict(name=name, label=label, read_tags=list(tags)) for name, label, tags in self._catalog]
+        catalog = [dict(name=name, label=label, read_tags=list(tags), commands=list(commands))
+                   for name, label, tags, commands in self._catalog]
         return {**state, 'catalog': catalog, 'startup_error': self._error,
                 'source_sha256': self._source_sha256, 'recovery_error': self._recovery_error,
                 'restart_limit': self.host.restart_limit, 'remaining_attempts': remaining,
@@ -199,7 +204,11 @@ def run_script_action(app, name, request, http, store, application, security,
             if current != identity or current_controls != controls:
                 raise HTTPException(409, 'Project or operator identity changed; worker result was discarded')
             ticket.confirm(verification='worker_returned')
-            # Returned JSON is never interpreted as a tag write or command.
+            if isinstance(result, CommandProposal):
+                submitted = submit_proposal(result, scripts.commands(name), http, security,
+                                            application.driver.project, commands, ticket)
+                return {**submitted, 'result': result.value}
+            # Ordinary returned JSON is never interpreted as a tag write or command.
             return {'ok': True, 'result': result}
 
     return activity.run(http, 'python_action', request.control_id or name,

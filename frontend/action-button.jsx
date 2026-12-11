@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Live, tagValue, Quality } from './live-quality.jsx';
 import { readLatestCommand } from './command-api.mjs';
 import { activateControl } from './runtime-api.mjs';
-import { isCommandPage, isCommandRecord } from './command-status.mjs';
+import { isCommandActivation, isCommandPage } from './command-status.mjs';
 import { SecurityContext, allowed, SecurityLock } from './security.jsx';
 import { useLocalization } from './localization.jsx';
 
@@ -66,10 +66,10 @@ export function ActionButton({ id, label, action, mode = 'python', command = '',
     setFailed(false);
     try {
       const result = await activateControl(id, live.activeRevision);
+      if (!isCommandActivation(result, mode === 'command' ? command : undefined)) {
+        throw new Error(ui('commandStatusUnavailable'));
+      }
       if (mode === 'command') {
-        if (!isCommandRecord(result?.transaction) || result.transaction.command_id !== command) {
-          throw new Error(ui('commandStatusUnavailable'));
-        }
         setCommandStatus({ command, available: null, transaction: result.transaction });
       }
       if (result.mode) window.dispatchEvent(new CustomEvent('openhmi-navigate', { detail: { ...result, opener } }));

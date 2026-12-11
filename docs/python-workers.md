@@ -4,8 +4,9 @@ The first increments of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
 provide a source-level process host for trusted named JSON functions and opt-in
 HMI action/lifecycle integration, source-launcher configuration and versioned
 project-library backups, protected Diagnostics recovery and declared read-only tag
-snapshots. Packaged computation qualification passes on the recorded candidate;
-a parent-authorized write bridge remains open.
+snapshots and explicit command proposals. Packaged computation qualification
+passes on the recorded earlier candidate; the snapshot/command extensions have
+source-level proof and still need their own frozen qualification.
 Existing `--handlers` modules still use `register(app)` inside the HMI process;
 they are not automatically isolated by this change.
 
@@ -14,11 +15,12 @@ they are not automatically isolated by this change.
 `script_host.py` owns one explicitly started spawn process and its private socket.
 `script_worker.py` loads a reviewed local file and calls `register_worker(registry)`
 in that child. Registered synchronous functions receive `(payload, context)` and
-return JSON values. The worker endpoint neither constructs nor receives an HMI
+return JSON values or an explicit command proposal. The worker endpoint neither constructs nor receives an HMI
 driver, security service or project store. Spawn may import the launch module;
 that does not transfer its live service instances. There is no app/driver proxy,
-interactive tag RPC or write capability in this protocol. Declared cached tag
-inputs are copied into the invocation payload by the parent runtime.
+interactive tag RPC or raw tag-write capability in this protocol. Declared cached
+tag inputs are copied into the invocation payload by the parent runtime; command
+proposals return to the parent for authorization and durable submission.
 
 `script_protocol.py` defines version-one strict messages, ready/action catalog,
 request correlation and context snapshots. Context contains project-instance ID,
@@ -131,6 +133,67 @@ faults, permission denial, oversized input, concurrent Apply and changed-catalog
 recovery. Actual browser validators accept valid descriptors and reject malformed
 declarations. No new frozen build, controller or target-station proof is implied
 by these snapshot tests; the recorded Windows candidate below is unchanged.
+
+## Explicit command proposals
+
+Trusted actions can declare up to 16 distinct applied command IDs and return one
+typed proposal after computation completes:
+
+```python
+from openhmi.script_worker import propose_command
+
+def request_cycle(payload, context):
+    return propose_command('cycle', {'decision': 'requested'})
+
+def register_worker(registry):
+    registry.register_action('request_cycle', 'Request cycle', request_cycle,
+                             commands=['cycle'])
+```
+
+This requires an existing applied `cycle` command and writable command UDT,
+configured through the normal HMI command workflow. Bind an applied Python-action
+button to `request_cycle`. The proposal names a logical command, never an address,
+sequence number or writable tag value. Ordinary returned dictionaries, including
+ones with `command`, `write` or `kind` keys, remain data and cannot submit anything.
+A callback can also return ordinary JSON without proposing a command.
+
+The child encodes proposals as a distinct correlated protocol reply. Both worker
+and host check the action's declared command IDs; recovery pins declarations as
+part of the action catalog. After receiving a proposal, the parent rechecks the
+original button binding, active revision, operator/provider/groups and enabled
+state while holding the project/Apply guard. It then requires the command's own
+security groups and uses the existing `CommandService.submit` path. That service
+retains freshness, PLC permit, physical channel ownership, outstanding-transaction
+exclusion, durable sequence allocation, journal-before-send and write/readback
+ownership. Recipe commit channels still require the recipe-transfer workflow.
+
+Successful HTTP replies include the normal `transaction` receipt and optional
+computation `result`. The request sequence was submitted; this does not mean the
+equipment completed. Buttons display request-dispatched feedback and validate
+command receipts even in Python mode. Use command history for subsequent PLC
+acceptance/completion. The Python action, worker request and command transaction
+share one operation ID in Activity; command dispatch updates that same journal
+before the physical send. Sample/computation values are not journaled.
+
+A callback crash/deadline or discarded stale result never submits a command.
+If a command is refused after the callback ran, Activity may remain uncertain
+because trusted Python itself could have had side effects; no command transaction
+is created for a permission/permit refusal. A journal failure at command dispatch
+interrupts the reserved transaction without writing. An ambiguous write stays
+uncertain and blocks another request, including after runtime restart. There is
+no automatic retry or replay. Another explicit operator click may run computation
+again, but existing unresolved-channel rules still prevent another command write.
+
+Current source tests use real spawned workers, SQL, HTTP and local command UDTs,
+with injected write/quality failures. They cover unchanged plain-JSON behavior,
+declaration checks, permissions, permit/freshness, Apply/logout/enabled-state
+changes, journal failure and uncertain restart behavior. These are offline
+software checks, not controller, frozen-command or target-station acceptance.
+There is no raw tag-write interface, interactive worker RPC, batch of commands,
+replacement PLC client or transfer of HMI service objects to the child.
+New builds advertise `python-worker-snapshots-v1` and `python-worker-commands-v1`
+alongside the base computation capability. Older computation candidates do not
+support these extensions; a manifest capability alone is not qualification proof.
 
 ## Source HMI opt-in
 
@@ -319,12 +382,12 @@ clean-station, Windows/domain, controller or endurance acceptance.
 
 ## Remaining integration
 
-Keep #17 open for a narrowly scoped parent-owned command/write interface.
-Workers receive declared cached tag snapshots but cannot request live reads or
-write HMI tags. Frozen qualification above applies to its recorded build.
+Keep #17 open for frozen qualification of declared snapshots and explicit command
+proposals together. Workers cannot request live reads or raw HMI tag writes.
+Frozen computation qualification above applies only to its recorded earlier build.
 The compatibility policy remains explicit opt-in: `register(app)` is in-process;
 `register_worker(registry)` receives only JSON/context in the child. There is no
-automatic migration or hot reload. Any future tag/command API must keep writes
+automatic migration or hot reload. Any further tag/command API must keep writes
 in the parent's existing authorization, audit and transaction paths, without an
 `Application` proxy or replacement PLC clients. Controller, target-station and endurance acceptance
 remain separate; no soak or PLC access is part of this increment.

@@ -13,6 +13,7 @@ SAFE_INTEGER = 2 ** 53 - 1
 ActionName = Annotated[str, Field(pattern=r'^[a-z][a-z0-9_]{0,99}$')]
 RequestId = Annotated[str, Field(pattern=r'^[0-9a-f]{32}$')]
 TagAlias = Annotated[str, Field(pattern=r'^[A-Za-z][A-Za-z0-9_.\[\]:-]{0,360}$')]
+CommandId = Annotated[str, Field(pattern=r'^[A-Za-z][A-Za-z0-9_-]{0,59}$')]
 
 
 class ProtocolError(ValueError):
@@ -74,6 +75,7 @@ class ActionDefinition(BaseModel):
     name: ActionName
     label: str = Field(min_length=1, max_length=100)
     read_tags: list[TagAlias] = Field(default_factory=list, max_length=32)
+    commands: list[CommandId] = Field(default_factory=list, max_length=16)
 
     @field_validator('read_tags')
     @classmethod
@@ -81,6 +83,13 @@ class ActionDefinition(BaseModel):
         if len(set(tags)) != len(tags):
             raise ValueError('Duplicate worker tag aliases')
         return tags
+
+    @field_validator('commands')
+    @classmethod
+    def unique_commands(cls, commands):
+        if len(set(commands)) != len(commands):
+            raise ValueError('Duplicate worker command declarations')
+        return commands
 
 
 class WorkerContext(BaseModel):
@@ -124,6 +133,22 @@ class Result(Message):
     _json_result = field_validator('value')(json_value)
 
 
+class CommandProposal(BaseModel):
+    """Explicit worker return type; a JSON dictionary never requests a command."""
+    model_config = ConfigDict(extra='forbid', strict=True, frozen=True)
+    command: CommandId
+    value: Any = None
+    _json_value = field_validator('value')(json_value)
+
+
+class CommandResult(Message):
+    kind: Literal['command_result']
+    request_id: RequestId
+    command: CommandId
+    value: Any
+    _json_value = field_validator('value')(json_value)
+
+
 class Failure(Message):
     kind: Literal['failure']
     request_id: RequestId
@@ -138,7 +163,7 @@ class Stopped(Message):
     kind: Literal['stopped']
 
 
-WireMessage = Annotated[Ready | StartupError | Invoke | Result | Failure | Stop | Stopped,
+WireMessage = Annotated[Ready | StartupError | Invoke | Result | CommandResult | Failure | Stop | Stopped,
                         Field(discriminator='kind')]
 ADAPTER = TypeAdapter(WireMessage)
 
