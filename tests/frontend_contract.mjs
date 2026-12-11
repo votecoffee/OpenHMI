@@ -30,6 +30,7 @@ const groupedEntries = {
   chart_runtime: { pie: '../frontend/pie-chart.jsx', xy: '../frontend/xy-chart.jsx', process: '../frontend/process-chart.jsx', values: '../frontend/chart-values.mjs' },
   image_controls: { fields: '../frontend/image-fields.jsx', runtime: '../frontend/image-controls.jsx' },
   project_metadata: { metadata: '../frontend/project-metadata.mjs', alarms: '../frontend/alarm-settings.jsx' },
+  project_translations: { entries: '../frontend/project-translations.mjs', catalog: '../frontend/ui-text.mjs' },
 };
 if (Object.hasOwn(groupedEntries, request.operation)) {
   const entries = groupedEntries[request.operation];

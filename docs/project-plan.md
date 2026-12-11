@@ -1496,6 +1496,15 @@ not close hardware or operator acceptance gates.
      unfinished-language retention, configured flags, guidance and acknowledgement.
      Docs updated; source only, Alpha 2 unchanged, no PLC or soak.
 
+147. Delivered [#43](https://github.com/votecoffee/OpenHMI/issues/43)'s translation
+     separation: UI messages and project text-key enumeration have pure owners.
+     Legacy catalog identity, exact text/order and editor/provider/selector bodies
+     are retained. Five focused tests pass across production palette controls on
+     overview/secondary screens, tab captions, alarm guidance, all UI keys and
+     translated saved-project round trips. Three browser workflows pass for flags,
+     shared tab state, localized login/keypad/Unicode entry and alarm guidance.
+     Docs updated; source only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
