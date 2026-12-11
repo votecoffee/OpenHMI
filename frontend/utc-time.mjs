@@ -12,4 +12,3 @@ export function readUtcField(value) {
   const epoch = Date.parse(value + 'Z') / 1000;
   return validUtcEpoch(epoch) ? epoch : null;
 }
-

@@ -27,4 +27,3 @@ export function TimeDisplay({ id, label, tag, puck, source_unit, decimals = 0, d
     <TagReference tag={tag} puck={puck} />
   </article>;
 }
-
