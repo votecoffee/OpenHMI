@@ -45,9 +45,48 @@ branch evidence is not a reproduction of the original native network trigger;
 its resource impact and default-loop remediation remain open in #15.
 The official [CPython 3.14.11 source](https://github.com/python/cpython/blob/v3.14.11/Lib/asyncio/proactor_events.py)
 contains a targeted `ConnectionError` guard around shutdown in that cleanup
-method. That interpreter has not been executed or packaged here. Qualifying a
-patched runtime with the same finite probe is the next step; source inspection
-alone does not qualify a replacement runtime or resolve the installed 3.14.3 case.
+method. The isolated candidate below has now been executed; no installed runtime
+or release package was replaced, and this does not repair the installed 3.14.3 case.
+
+## Patched Python candidate
+
+The [official Python 3.14.11 Windows x64 embeddable archive](https://www.python.org/downloads/release/python-31411/)
+was tested in an isolated directory against the existing cp314 x64 dependency
+environment. SHA-256 matches the published value:
+
+```text
+52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964
+```
+
+Both the candidate executable and Python DLL have valid Python Software Foundation
+Authenticode signatures. Its standard library comes from that candidate archive,
+while application dependencies are reused without installing or replacing packages;
+this is not a clean dependency-installation test.
+
+`scripts/inspect-python-transport.py` invokes the installed private cleanup method
+with a synthetic socket shutdown failure, without monkeypatching the runtime:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/inspect-python-transport.py --require-cleanup --output .local/transport-baseline-1.json
+```
+
+On the installed 3.14.3 this intentionally returns failure: shutdown raises before
+close/detach/closed marking. On the candidate 3.14.11, both normal and injected-reset
+cases complete cleanup. The diagnostic records runtime/method identity, writes a
+new report and refuses to overwrite existing evidence. It tests private CPython
+control flow; it is not a native network reproduction or measured leak count.
+
+The candidate's default Proactor loop also passed the same eight native disconnect
+cases: follow-up HTTP and unchanged revisions, zero callback errors/open tracked
+sockets/remaining protocols and clean loop/server exit. Fifty-five focused runtime,
+launcher, worker, recovery and schema tests passed, as did source self-check. The
+original rare browser-triggered reset was not reproduced. No PLC or soak testing.
+
+Candidate archive identity, signatures, runtime/dependency paths, reports and a
+restore procedure are retained outside disposable scratch. Next qualify a frozen
+OpenHMI build and its managed-launch path using a patched interpreter; the embed
+qualification alone is not a supported OpenHMI distribution or target-station
+acceptance. No installed Python, project environment or public binary was replaced.
 
 ## Browser origin capabilities
 

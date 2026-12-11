@@ -1290,6 +1290,16 @@ not close hardware or operator acceptance gates.
      a patched runtime against the finite probe before any package/runtime update;
      no installed interpreter was replaced in this increment.
 
+124. Qualified an isolated official Python 3.14.11 x64 candidate by published
+     archive hash and PSF signatures, without replacing installed Python/.venv.
+     Added a retained-report transport diagnostic: baseline 3.14.3 fails injected
+     reset cleanup, candidate passes. Candidate default Proactor loop passes the
+     eight-case native probe with follow-up HTTP and zero tracked open resources;
+     55 focused source/runtime/worker/schema tests and source self-check pass.
+     Archive, reports and verified restore instructions survive scratch deletion.
+     Next qualify a patched frozen/managed OpenHMI build, then target station;
+     original rare trigger not reproduced, #15 open, no PLC or soak testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
