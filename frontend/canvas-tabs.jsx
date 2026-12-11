@@ -1,5 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { useLocalization } from './localization.jsx';
+import { GridPageScope } from './grid-page-state.jsx';
 import './canvas-tabs.css';
 
 export function CanvasTabs({ id, container, renderMember, editing, preview }) {
@@ -8,7 +9,7 @@ export function CanvasTabs({ id, container, renderMember, editing, preview }) {
   const [selected, select] = useState(panels[0].id), [focused, focus] = useState(panels[0].id);
   const chosen = panels.find(panel => panel.id === (editing ? preview : selected)) ?? panels[0];
   const focusId = panels.some(panel => panel.id === focused) ? focused : chosen.id;
-  return <div className="canvas-tabs"><div role="tablist" aria-label={ui('canvasTabs')}>
+  return <GridPageScope key={JSON.stringify([id, container.members])}><div className="canvas-tabs"><div role="tablist" aria-label={ui('canvasTabs')}>
     {panels.map((panel, index) => <button key={panel.id} type="button" role="tab" id={`${prefix}-tab-${panel.id}`}
       ref={node => { refs.current[panel.id] = node; }} aria-selected={chosen.id === panel.id}
       aria-controls={`${prefix}-panel-${panel.id}`} tabIndex={focusId === panel.id ? 0 : -1} disabled={editing}
@@ -18,7 +19,7 @@ export function CanvasTabs({ id, container, renderMember, editing, preview }) {
       }}>{text(`control.${id}.panel.${panel.id}`, panel.label)}</button>)}
   </div>{panels.map(panel => <div key={panel.id} role="tabpanel" id={`${prefix}-panel-${panel.id}`} aria-labelledby={`${prefix}-tab-${panel.id}`} hidden={panel.id !== chosen.id} tabIndex={panel.id === chosen.id ? 0 : -1}>
     {panel.id === chosen.id && panel.members.map(member => <div key={member} className="canvas-member">{renderMember(member)}</div>)}
-  </div>)}</div>;
+  </div>)}</div></GridPageScope>;
 }
 
 export function CanvasTabFields({ container, change, preview, setPreview, labels }) {

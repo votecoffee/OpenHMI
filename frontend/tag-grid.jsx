@@ -1,13 +1,15 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { Live, Quality, tagValue } from './live-quality.jsx';
 import { useLocalization } from './localization.jsx';
 import { formatNumeric } from './control-common.jsx';
+import { useGridPage } from './grid-page-state.jsx';
 import './tag-grid.css';
 
 export function TagGrid({ id, label, rows = [], page_size = 10 }) {
   const live = useContext(Live), { text, ui, language } = useLocalization();
   const size = Number.isInteger(page_size) && page_size >= 1 && page_size <= 50 ? page_size : 10;
-  const [selected, setPage] = useState(0), pages = Math.max(1, Math.ceil(rows.length / size));
+  const [selected, setPage] = useGridPage(id, JSON.stringify([size, rows.map(row => row.id)]));
+  const pages = Math.max(1, Math.ceil(rows.length / size));
   const page = Math.min(selected, pages - 1);
   return <article className="hmi-control hmi-tag-grid" data-control="tag_grid">
     <div className="tag-grid-scroll"><table><caption className="hmi-label">{text(`control.${id}.label`, label)}</caption>

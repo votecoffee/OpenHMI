@@ -208,7 +208,8 @@ units and quality. A bad tag leaves healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
 
 In freeform layout, **Pack into tabs** groups selected controls into named panels.
-Hidden widgets unmount; unsent local edits reset on leaving a panel. All panel tags
+Hidden widgets unmount; unsent edits reset, while a grid's page survives panel
+switches within the same container. All panel tags
 keep the shared screen subscription. See [canvas tabs](docs/canvas-tabs.md).
 
 For an analog range, select scale endpoints and a normal band. The band supplies

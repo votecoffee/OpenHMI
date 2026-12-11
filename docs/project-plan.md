@@ -1163,6 +1163,13 @@ not close hardware or operator acceptance gates.
      stateful widgets can switch safely. Legacy container hashes remain stable.
      #22 remains open for broader grid contracts and further tab-state acceptance.
 
+110. Added presentation-only page retention for grids inside tab containers.
+     Hidden widgets still unmount and unsent value edits reset; only page numbers
+     survive panel switches. Cache scope is screen/container/control, clears on
+     structural changes/reload, and has a fixed entry bound. Same-named containers
+     on different screens reset independently. No schema, acquisition or process
+     action state is persisted. Broader widget-state/grid contracts remain in #22.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

@@ -143,7 +143,7 @@ export function CanvasSurface({ data, config, editor }) {
         const label = decoration?.label || item?.props.label || (container?.mode === 'tabs' ? 'Tabs container' : container?.mode === 'grid' ? 'Grid container' : 'Scrollable stack');
         return <div key={key} data-canvas-object={key} className={`canvas-object${selection ? ' canvas-selected' : ''}${decoration && !editing ? ' canvas-decorative' : ''}`} style={boxStyle(box)}>
           <div className="canvas-object-body" inert={editing || undefined}>
-            {decoration ? <Decoration object={decoration} /> : container?.mode === 'tabs' ? <CanvasTabs id={data.root.props.screen_id === 'overview' ? key : `${data.root.props.screen_id}__${key}`}
+            {decoration ? <Decoration object={decoration} /> : container?.mode === 'tabs' ? <CanvasTabs key={`${data.root.props.screen_id}:${key}`} id={data.root.props.screen_id === 'overview' ? key : `${data.root.props.screen_id}__${key}`}
               container={container} editing={editing} preview={editor?.tabPanels?.[key]} renderMember={member => content.has(member) && renderBlock(config, content.get(member), editing)} /> : container ? <div className={`canvas-container canvas-container-${container.mode}`}
               style={{ '--container-columns': container.columns }}>
               {container.members.map(member => content.has(member) && <div key={member} className="canvas-member">

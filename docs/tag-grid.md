@@ -20,7 +20,9 @@ UTF-16 units are visibly truncated for display, without altering stored values.
 There are no editable cells, write actions, SQL queries or backend dataset calls.
 
 Paging buttons support keyboard/touch use and are local UI state; page selection
-resets on reload. A smaller applied row list clamps the visible page. The designer
+resets on reload or row-identity/order/page-size changes. Inside a tab container,
+the selected page survives panel switches without keeping the hidden grid mounted;
+leaving the screen/container clears this presentation-only cache. The designer
 and static source preview show the first page initially; source snapshot paging
 buttons remain inert. Review dense canvas fit and display dimensions normally.
 Row labels/units use localization keys `control.<id>.row.<row-id>.label` and `.unit`.

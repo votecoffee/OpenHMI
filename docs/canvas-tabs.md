@@ -22,12 +22,19 @@ Tab then moves into the selected panel. Labels support project localization thro
 
 Only the selected panel mounts widgets. Hidden panels therefore do not keep
 camera frames, history polling, dialogs or local widget timers mounted. Unsent
-edits and local widget state, such as a grid page, reset when leaving a panel.
+value edits reset when leaving a panel. Tag-grid page selection is retained for
+the same grid while this container remains mounted. Only presentation page
+numbers are cached, never values, edit proposals, actions or credentials. Other
+widget-local state still resets.
 Already dispatched operations retain their existing server/journal ownership;
 tab changes never cancel, replay or confirm a PLC command. Tab visibility does
 not replace authorization, enable bindings or PLC interlocks. Selection persists
 through ordinary live updates while the panel ID exists; reload starts at the
 first saved panel. Removing a selected panel falls back to the first available.
+Leaving the screen or changing the container's membership clears its grid-page
+cache. Grid row identity/order or page-size changes reset that grid to the first
+page. Cache entries are scoped by screen/container/control identity and bounded
+to 256 recently selected grids; older entries fall back to the first page.
 
 All panel tag references remain in the existing shared screen subscription at
 the screen's update rate, even for hidden panels. This keeps cached values ready
