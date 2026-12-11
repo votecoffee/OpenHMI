@@ -1,9 +1,9 @@
 # Extending OpenHMI controls
 
-For the initial reviewed registration boundary and Numeric Stepper reference,
+For the reviewed registration boundary and Numeric Stepper/LED Display references,
 see the [versioned control-extension contract](control-extension-contract.md).
-It complements the canonical registration steps below. Numeric Stepper persists
-its version requirement and migrates unversioned legacy data; general custom
+It complements the canonical registration steps below. Both controls persist
+their version requirements and migrate unversioned legacy data; general custom
 plugins and migrations between numbered revisions remain work in progress.
 
 Use the [focused contributor workflow](contributor-workflow.md) for scoped briefs

@@ -778,9 +778,10 @@ The initial reviewed
 Sergio's [component types](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/types.ts)
 and [registry](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/packages/component-library/src/registry.ts)
 for combining defaults, property definitions, bindings and rendering in explicit
-registrations. Numeric Stepper is the first reference; this implementation is
-independently written, with no external code copied. Saved Numeric Stepper
-controls now pin their extension version; unversioned controls migrate without
+registrations. Numeric Stepper and the read-only LED Display now use a shared
+reviewed registry and public authoring boundary. This implementation is
+independently written, with no external code copied. Both saved controls pin
+their extension versions; unversioned controls migrate without
 changing configured values. Unsupported requirements fail save/import, and the
 runtime shows a local unavailable warning if incompatible data reaches it.
 General plugin support remains planned.

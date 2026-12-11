@@ -78,7 +78,7 @@ test('numeric stepper previews bounded decimal edits and blocks stale entry', as
   }
 });
 
-test('incompatible saved stepper shows a local warning while healthy controls remain live', async ({ page }) => {
+test('incompatible saved extensions show local warnings while healthy controls remain live', async ({ page }) => {
   const errors = [], writes = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });
@@ -94,13 +94,15 @@ test('incompatible saved stepper shows a local warning while healthy controls re
   try {
     await save({ title: 'Saved extension compatibility', tags: [{ name: 'Dose', type: 'number', writable: true, initial: 12.5 }],
       controls: [{ kind: 'stepper', id: 'dose', label: 'Dose', tag: 'Dose' },
-        { kind: 'numeric', id: 'healthy', label: 'Healthy live readout', tag: 'Dose' }] });
+        { kind: 'numeric', id: 'healthy', label: 'Healthy live readout', tag: 'Dose' },
+        { kind: 'led_display', id: 'led', label: 'Dose LED', tag: 'Dose', digits: 6, decimals: 2 }] });
     const active = await (await page.request.get('/api/project/active')).json();
-    let incompatible = true;
+    let incompatible = 'stepper';
     await page.route('**/api/project/active', route => {
       const snapshot = structuredClone(active);
-      snapshot.revision += incompatible ? 1 : 2;
-      if (incompatible) snapshot.project.controls[0].extension.revision = 2;
+      snapshot.revision += incompatible === 'stepper' ? 1 : incompatible === 'led_display' ? 2 : 3;
+      if (incompatible === 'stepper') snapshot.project.controls[0].extension.revision = 2;
+      if (incompatible === 'led_display') snapshot.project.controls[2].extension.id = 'missing.control';
       return fulfillProjectRead(route, { json: snapshot });
     });
     page.on('request', request => {
@@ -112,9 +114,17 @@ test('incompatible saved stepper shows a local warning while healthy controls re
     await expect(stepper).toContainText('saved requirement is incompatible');
     await expect(stepper.getByRole('button')).toHaveCount(0);
     await expect(page.locator('[data-control="numeric"]')).toContainText('12.5');
+    const led = page.locator('[data-control="led_display"]');
+    await expect(led.getByRole('img')).toHaveAttribute('aria-label', 'Dose LED 12.50');
+    incompatible = 'led_display';
+    await expect(led).toContainText('LED Display unavailable');
+    await expect(led.getByRole('img')).toHaveCount(0);
+    await expect(stepper.getByRole('button', { name: 'Increase Dose', exact: true })).toBeVisible();
+    await expect(page.locator('[data-control="numeric"]')).toContainText('12.5');
     incompatible = false;
     await expect(stepper).not.toContainText('unavailable');
     await expect(stepper.getByRole('button', { name: 'Increase Dose', exact: true })).toBeVisible();
+    await expect(led.getByRole('img')).toHaveAttribute('aria-label', 'Dose LED 12.50');
     expect(errors).toEqual([]);
     expect(writes).toEqual([]);
   } finally {

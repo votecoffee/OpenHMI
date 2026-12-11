@@ -1,17 +1,23 @@
 # Reviewed control-extension contract
 
-The initial contract v1 registration is Numeric Stepper. Its existing palette
-entry now comes from `frontend/extensions/numeric-stepper.jsx`, which imports only
+Contract v1 has two reviewed registrations: Numeric Stepper and LED Display.
+Their palette factories in `frontend/extensions/` import only the public
 `frontend/control-extension-sdk.jsx`. This is a build-time registration boundary
-for reviewed source, with a public Python metadata/validation interface. General
-third-party plugins remain work in progress.
+with public Python metadata/validation APIs. Saved projects contain requirements
+and properties; installation and third-party discovery are separate future policy.
 
 ## Contract and ownership
 
-`openhmi.control_extensions.numeric_stepper_contract()` returns independent
-manifest data and the actual strict Pydantic saved-property JSON schema. The
+`openhmi.control_extensions.control_extension_contracts()` lists independent
+manifest data and the actual strict Pydantic saved-property JSON schemas.
+`control_extension_contract(kind)`, `validate_control_extension(kind, properties)`
+and `control_extension_dependencies(kind, properties)` provide focused lookup,
+normalization and ordered tag dependencies. Existing Numeric Stepper helper names
+remain supported. The
 manifest identifies contract version, registration revision, saved kind,
-designer component, tag-bearing fields, write targets and required host services.
+designer component, tag-bearing fields, write targets, required host services,
+control-specific inspector fields and stable defaults. The latter are verified
+against the actual palette callbacks and canonical schema.
 `validate_numeric_stepper()` applies canonical defaults and rejects unknown
 properties. `numeric_stepper_dependencies()` lists nonempty tag references,
 deduplicated in declaration order; it creates no subscriptions or tag reads.
@@ -24,20 +30,35 @@ Its runtime adapter delegates to existing numeric editing: quality, security
 groups, localization, touch entry, tag-derived limits and protected writes retain
 their existing owners. UDT expansion and subscription demand remain host-owned.
 
-Saved Numeric Stepper controls now carry an explicit requirement:
+| Registration | Saved kind / identity | Custom field | Write target |
+| --- | --- | --- | --- |
+| Numeric Stepper | `stepper` / `openhmi.numeric-stepper` | `step`, default 1 | `tag`, through protected value writes |
+| LED Display | `led_display` / `openhmi.led-display` | `digits`, default 5 | None; read-only |
+
+Descriptors are explicitly registered in `control_extension_registry.py` and
+`control-extension-registry.mjs`. Python/browser parity tests detect drift.
+The browser registry is deeply frozen; Python callers receive independent data.
+Runtime compatibility checks and legacy normalization use shared lookup for both
+controls. Factories still register through explicit palette imports; a descriptor
+alone cannot install a control. New kinds require a reviewed canonical model,
+union/serializer registration and conformance coverage. The registry never reads
+an import path or executable factory from project data.
+
+Saved controls carry an explicit requirement, for example:
 
 ```json
 "extension": { "id": "openhmi.numeric-stepper", "contract_version": 1, "revision": 1 }
 ```
 
-The only supported migration is unversioned legacy data to this requirement.
-It preserves configured values; an omitted `step` retains its historical default
-of 1. Repeated migration is idempotent. Explicit requirements are never replaced
+Both registrations support only unversioned legacy data to their own revision 1.
+This preserves configured values; omitted `step` or `digits` retain historical
+defaults of 1 and 5 respectively. Repeated migration is idempotent. Explicit requirements are never replaced
 or downgraded: unknown IDs, future versions/revisions, null, missing requirement
 fields and extra fields fail canonical validation. No numbered-revision migration
 exists yet. Canonical validation performs the data-only migration on every
 control position, including secondary screens and faceplates. The browser's
-public `migrateNumericStepper()` enforces the same requirement. Neither mutates
+public `migrateControlExtension(kind, properties)` enforces the same requirement;
+`migrateNumericStepper()` remains supported. Neither mutates
 the supplied control.
 
 Save and package import persist the requirement. An old SQLite project can be
@@ -57,7 +78,7 @@ properties remain invalid under the canonical project schema.
 ## Conformance and remaining work
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests.test_control_extensions tests.test_frontend_contract -v
+.\.venv\Scripts\python.exe -m unittest tests.test_extension_registry tests.test_control_extensions tests.test_frontend_contract -v
 npm.cmd run build
 npx.cmd playwright test tests/browser/stepper.spec.mjs
 ```
@@ -68,14 +89,16 @@ properties; Unicode and zero decimals; independent metadata; declared dependenci
 and relative UDT expansion; invalid registrations; and saved/reopened values.
 The headless stepper scenarios exercise designer edits, live apply,
 bounded decimal entry, stale-limit feedback and signed-out write blocking with
-synthetic data. A second scenario injects an incompatible requirement into a
-same-project snapshot: healthy controls stay live, the warning recovers on a
+synthetic data. A second scenario independently injects an unsupported Stepper
+revision and a missing LED identity into same-project snapshots: healthy controls
+stay live, each warning recovers on a
 supported requirement, and no control write or browser exception occurs. HTTP
 tests verify save/export/import preservation and unchanged state on rejection;
 a SQLite test verifies an incompatible source is not rewritten when opening fails.
 
-Issue [#19](https://github.com/votecoffee/OpenHMI/issues/19) remains open. Next:
-prove a second registration and generalize the reviewed registry. Broader
+The reviewed-registry foundation in
+[#19](https://github.com/votecoffee/OpenHMI/issues/19) is delivered for these two
+controls. Broader
 property editors and arbitrary new control kinds still require reviewed changes
 to the canonical model union and serializer. Installation/discovery policy is
 separate. These source checks do not qualify a Windows executable or live PLC.

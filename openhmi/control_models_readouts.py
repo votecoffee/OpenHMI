@@ -4,11 +4,19 @@ from ipaddress import IPv4Address
 from typing import Literal
 from pydantic import Field, model_validator
 from .control_models_base import ControlBase, NumericControl
+from .control_extension_models import LedDisplayRequirement, led_display_requirement
+from .control_extension_registry import migrate_control_properties
 
 
 class LedDisplayControl(NumericControl):
     kind: Literal['led_display']
     digits: int = Field(default=5, ge=2, le=12)
+    extension: LedDisplayRequirement = Field(default_factory=led_display_requirement)
+
+    @model_validator(mode='before')
+    @classmethod
+    def migrate_legacy(cls, properties):
+        return migrate_control_properties('led_display', properties)
 
     @model_validator(mode='after')
     def room_for_integer(self):

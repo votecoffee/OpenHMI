@@ -1,8 +1,9 @@
 import React from 'react';
+import { createLedDisplay } from './extensions/led-display.jsx';
 import { PlcConnectionStatus } from './live-quality.jsx';
 import { SelectedRecipe } from './recipe-controls.jsx';
 import { CurrentUser } from './security.jsx';
-import { LedDisplay, TagQuality, NumericDisplay, StaticLabel, ScreenSymbol, TimeDisplay, TextDisplay, annotationSymbols } from './display-controls.jsx';
+import { TagQuality, NumericDisplay, StaticLabel, ScreenSymbol, TimeDisplay, TextDisplay, annotationSymbols } from './display-controls.jsx';
 
 export function createReadoutsPalette(catalog, fields) {
   const {
@@ -55,9 +56,7 @@ export function createReadoutsPalette(catalog, fields) {
         { label: 'Yes', value: true }, { label: 'No', value: false },
       ] },
     }, defaultProps: { label: 'Tag status', tag: 'TankLevel', show_age: true }, render: TagQuality },
-    LedDisplay: { label: 'Numeric LED display', fields: { ...numericFields,
-      digits: { type: 'number', label: 'Digit positions', min: 2, max: 12 },
-    }, defaultProps: { ...numericDefaults, label: 'Numeric readout', digits: 5 }, render: LedDisplay },
+    LedDisplay: createLedDisplay(catalog, fields),
     NumericDisplay: { label: 'Numeric display', fields: numericFields, defaultProps: numericDefaults, render: NumericDisplay },
   };
 }

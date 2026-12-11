@@ -38,8 +38,8 @@ Milestone numbers are sequence labels, not promised release dates.
 
 The contributor/review workflow is delivered; the remaining items are planned,
 not new acceptance conditions for the published alpha. GitHub issues hold the
-detailed scope and exit criteria. Worker isolation and portable controls are delivered; next is
-the versioned control-extension contract. Complete the shared contracts before the later
+detailed scope and exit criteria. Worker isolation, portable controls and the
+reviewed versioned control-extension foundation are delivered. Use the shared contracts for later
 extensions; deliver new controls individually rather than as one palette rewrite.
 
 | Order | Planned increment | Exit gate | Tracking |
@@ -47,7 +47,7 @@ extensions; deliver new controls individually rather than as one palette rewrite
 | 1 (delivered) | Focused contributor skills and acceptance-based review | [Workflow and repository skills](contributor-workflow.md) cover authoring contracts, evidence, compatibility and both Windows release formats; preserve existing publishing authority and named staging. | [#16](https://github.com/votecoffee/OpenHMI/issues/16), M6 |
 | 2 (delivered) | Supervised Python customization workers | [JSON computation host](python-workers.md) has audited/fenced actions, reviewed backup restore, Diagnostics recovery, declared cached tag inputs and parent-owned command proposals. The recorded Windows ZIP/standalone and both managed-launch cases pass combined qualification. Process isolation is not a sandbox. | [#17](https://github.com/votecoffee/OpenHMI/issues/17), M6 |
 | 3 (delivered) | Portable control/group/UDT faceplate packages | [Data-only fragments](control-packages.md) provide dependency review, fresh identities and atomic draft/image staging. Source/browser and recorded Windows ZIP/standalone checks cover typed UDT/group/connection mapping, images/translations, restart persistence and atomic rejection. No Apply or PLC writes on import. | [#18](https://github.com/votecoffee/OpenHMI/issues/18), M5 |
-| 4 | Versioned control-extension contract | A sample control proves schema/defaults, bindings, editor/runtime, migration and Python/JavaScript compatibility through supported APIs. Opening projects never installs unknown code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
+| 4 (delivered) | Versioned control-extension contract | Numeric Stepper and LED Display use reviewed descriptors, strict schemas, public factories, version requirements, legacy migration and Python/JavaScript conformance. Incompatible controls fail locally; opening/import never installs code. | [#19](https://github.com/votecoffee/OpenHMI/issues/19), M5 |
 | 5 | Git-friendly source export and offline authoring CLI | Deterministic text round trips preserve IDs/assets and unrelated Python; validation and conflict handling retain the last valid project. Existing SQLite, history and explicit Apply remain authoritative. | [#20](https://github.com/votecoffee/OpenHMI/issues/20), later backlog |
 | 6 | Project theme profiles | Versioned designer/runtime themes retain dense layouts, localization, touch use and high-performance alarm/quality/security semantics with non-color cues. | [#21](https://github.com/votecoffee/OpenHMI/issues/21), M5 |
 | 7 | Data grid, tab containers and guided workflows | Bounded typed data, stable panel/step identity, hidden-panel demand and protected actions pass shared contracts. Choose the dataset contract first. | [#22](https://github.com/votecoffee/OpenHMI/issues/22), M5 |
@@ -1056,6 +1056,15 @@ not close hardware or operator acceptance gates.
     control, preserving healthy readouts and blocking edit actions. #19 remains
     open for a second registration and a generalized reviewed registry.
 
+97. Generalized reviewed descriptor lookup, compatibility checks, legacy
+    normalization and runtime warning handling across Numeric Stepper and LED
+    Display. Public factories use host services; LED declares no write target.
+    Conformance covers metadata/default/schema parity, nondefault SQLite reopen,
+    UDT acquisition references, quality and real HTTP package staging/rejection.
+    Both controls retain existing palette labels/order and rendering behavior.
+    The #19 reviewed-registry foundation is delivered; installation/discovery and
+    future numbered-revision migrations remain separate.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1063,11 +1072,9 @@ The offline candidate acceptance handoff is delivered. The pilot remains offline
 The focused contributor/review workflow in [#16](https://github.com/votecoffee/OpenHMI/issues/16) is delivered.
 The scoped Python worker increment [#17](https://github.com/votecoffee/OpenHMI/issues/17) is delivered.
 Portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18) are delivered.
-The initial reviewed control-extension registration and conformance fixture are
-delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
-Saved extension requirements, legacy migration and incompatible-control handling
-are delivered for Numeric Stepper. Next prove a second registration and
-generalize the reviewed registry without weakening strict saved schemas.
+The reviewed control-extension registry, two references and conformance fixture
+are delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
+Future registrations must use these contracts and retain strict saved schemas.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

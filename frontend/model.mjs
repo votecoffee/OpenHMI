@@ -1,4 +1,5 @@
-import { migrateNumericStepper } from './control-extension-model.mjs';
+import { migrateControlExtension } from './control-extension-model.mjs';
+import { controlExtensionContracts } from './control-extension-registry.mjs';
 
 export const controlTypes = {
   numeric: 'NumericDisplay', led_display: 'LedDisplay', tag_quality: 'TagQuality', connection_status: 'PlcConnectionStatus', indicator: 'Indicator', button: 'ActionButton',
@@ -18,7 +19,7 @@ export function toEditor(project) {
     content: project.controls.map(({ kind, ...props }) => {
       // Preserve explicit incompatible data for the runtime warning and server
       // rejection; never crash the screen or silently downgrade it on load.
-      if (kind === 'stepper' && !Object.hasOwn(props, 'extension')) props = migrateNumericStepper(props);
+      if (Object.hasOwn(controlExtensionContracts, kind) && !Object.hasOwn(props, 'extension')) props = migrateControlExtension(kind, props);
       if (kind === 'trend') {
         const { tags, series, ...common } = props;
         return { type: 'Trend', props: { ...common, pens: { tags, series: series || {} } } };
@@ -33,7 +34,7 @@ export function toProject(data, settings = {}) {
     ...settings,
     schema_version: 1, layout: data.root.props.layout ?? null, title: data.root.props.title, columns: Number(data.root.props.columns), update_ms: Number(data.root.props.update_ms || 500),
     controls: data.content.map(({ type, props }) => {
-      if (type === 'NumericStepper' && !Object.hasOwn(props, 'extension')) props = migrateNumericStepper(props);
+      if (Object.hasOwn(controlExtensionContracts, kinds[type]) && !Object.hasOwn(props, 'extension')) props = migrateControlExtension(kinds[type], props);
       const base = { kind: kinds[type], id: props.id, label: props.label, visible_tag: props.visible_tag || '', enabled_tag: props.enabled_tag || '', color_tag: props.color_tag || '', active_color: props.active_color || '#002878' };
       if (type === 'Faceplate') return { ...base, template: props.template, root_tag: props.root_tag };
       if (type === 'Trend') return { ...base, tags: props.pens?.tags ?? props.tags ?? ['TankLevel'],
@@ -76,7 +77,7 @@ export function toProject(data, settings = {}) {
       if (type === 'AlarmIndicator') return { ...base, tag: props.tag, priority: Number(props.priority) };
       if (type === 'Indicator') return { ...base, tag: props.tag, on_text: props.on_text ?? 'ON', off_text: props.off_text ?? 'OFF' };
       const numeric = { ...base, tag: props.tag, unit: props.unit, decimals: Number(props.decimals) };
-      if (type === 'LedDisplay') return { ...numeric, digits: Number(props.digits) };
+      if (type === 'LedDisplay') return { ...numeric, digits: Number(props.digits), extension: props.extension };
       if (type === 'Sparkline') return { ...numeric, seconds: Number(props.seconds ?? 60) };
       if (type === 'SetpointComparison') return { ...numeric, setpoint_tag: props.setpoint_tag || '',
         tolerance: Number(props.tolerance), tolerance_tag: props.tolerance_tag || '' };
