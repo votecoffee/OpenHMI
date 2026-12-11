@@ -609,6 +609,8 @@ removed. The editor gives subsequent edits a separate recovery key while an
 older copy is preserved.
 Recovery JSON imports check their envelope, revision and project identity before
 review; Python remains responsible for validating the complete project.
+New recovery selections supersede pending file/server-copy reads. Closing a
+review prevents late results from reopening it.
 Revisions supports comparison, screen-only/full-project
 draft staging and rollback into a new applied revision. See
 [project history, migration and recovery](docs/project-recovery.md). Previous browser-local GrapesJS prototype saves are

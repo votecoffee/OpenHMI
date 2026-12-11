@@ -1,10 +1,10 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { api, json } from './api.mjs';
 import { readProjectHistorySnapshot } from './project-history-api.mjs';
 import { SecurityContext, allowed } from './security.jsx';
 import { scanBrowserRecoveries, removeReviewedRecovery, recoveryPrefix } from './recovery-cache.mjs';
 import { BrowserRecoveryCleanup } from './recovery-cleanup.jsx';
-import { readRecoveryImportFile, recoveryImportCandidate } from './recovery-import.mjs';
+import { createRecoveryReviewLoader } from './recovery-review-loader.mjs';
 import './project-history.css';
 
 function valueText(item) {
@@ -82,6 +82,19 @@ export function ProjectHistory() {
   const [browserCleanup, setBrowserCleanup] = useState(null);
   const [comparisonGeneration, setComparisonGeneration] = useState(0);
   const [historyError, setHistoryError] = useState('');
+  const loader = useRef(null);
+  if (!loader.current) loader.current = createRecoveryReviewLoader({
+    readProject: () => readProjectHistorySnapshot('/api/project'),
+    readRecovery: id => readProjectHistorySnapshot(`/api/project/recoveries/${id}`),
+    onCandidate: copy => { setMessage(''); setCandidate(copy); },
+    onError: setMessage,
+  });
+  const reviewLoader = loader.current;
+  useEffect(() => {
+    reviewLoader.invalidate(); setCandidate(null);
+    return () => reviewLoader.invalidate();
+  }, [permitted, session?.user?.name, session?.user?.provider]);
+  function selectCandidate(copy) { reviewLoader.invalidate(); setCandidate(copy); }
   async function refresh() {
     let history, copies, project;
     try {
@@ -111,16 +124,10 @@ export function ProjectHistory() {
     catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }
-  async function importRecovery(event) {
-    try {
-      const file = event.target.files[0];
-      if (!file) return;
-      const copy = await readRecoveryImportFile(file);
-      const current = await readProjectHistorySnapshot('/api/project');
-      const imported = recoveryImportCandidate(copy, current.project_id);
-      setMessage(''); setCandidate(imported);
-    } catch (error) { setMessage(error.message); }
-    finally { event.target.value = ''; }
+  function importRecovery(event) {
+    const file = event.currentTarget.files[0];
+    event.currentTarget.value = '';
+    if (file) reviewLoader.importFile(file);
   }
   function cleanupBrowserCopy(record) {
     const status = removeReviewedRecovery(record.key, record.candidate);
@@ -128,7 +135,7 @@ export function ProjectHistory() {
   }
   function accepted(result) {
     if (candidate.browser_key) cleanupBrowserCopy({ key: candidate.browser_key, candidate });
-    setCandidate(null);
+    selectCandidate(null);
     setMessage(`Recovered merged draft ${result.draft_revision}; open the editor to review and Apply live.`);
     refresh().catch(error => setMessage(error.message));
   }
@@ -146,9 +153,9 @@ export function ProjectHistory() {
     <h2>Browser recovery copies</h2>
     <BrowserRecoveryCleanup cleanup={browserCleanup} onRetry={() => { cleanupBrowserCopy(browserCleanup); refresh().catch(error => setMessage(error.message)); }} />
     {browserRecoveryAvailable === false && <p role="status" aria-label="Browser recovery list status">Browser recovery storage is unavailable or could not be fully read. Refresh project history to retry. Readable browser copies and server recovery copies remain available.</p>}
-    {browserCopies.map((item, index) => <p key={item.key}>{item.candidate.local.title} · base draft {item.candidate.base_revision} <button onClick={() => setCandidate({ ...item.candidate, browser_key: item.key })}>Review browser copy {index + 1}</button></p>)}{browserRecoveryAvailable === true && !browserCopies.length && <p>No retained browser candidates for this project and account.</p>}
-    <h2>Retained recovery copies</h2><label>Import local recovery JSON<input aria-label="Import local recovery JSON" type="file" accept="application/json,.json" onChange={importRecovery} /></label><table className="project-changes"><thead><tr><th>Time / user</th><th>Reason</th><th /></tr></thead><tbody>{recovery?.items.map(item => <tr key={item.id}><td>{item.timestamp}<br />{item.actor} ({item.provider})</td><td>{item.reason}</td><td><button onClick={async () => { try { const copy = await readProjectHistorySnapshot(`/api/project/recoveries/${item.id}`); setCandidate({ base: copy.base, local: copy.local, base_revision: copy.base_revision }); } catch (error) { setMessage(error.message); } }}>Review recovery {item.id.slice(0, 8)}</button></td></tr>)}</tbody></table>
+    {browserCopies.map((item, index) => <p key={item.key}>{item.candidate.local.title} · base draft {item.candidate.base_revision} <button onClick={() => selectCandidate({ ...item.candidate, browser_key: item.key })}>Review browser copy {index + 1}</button></p>)}{browserRecoveryAvailable === true && !browserCopies.length && <p>No retained browser candidates for this project and account.</p>}
+    <h2>Retained recovery copies</h2><label>Import local recovery JSON<input aria-label="Import local recovery JSON" type="file" accept="application/json,.json" onChange={importRecovery} /></label><table className="project-changes"><thead><tr><th>Time / user</th><th>Reason</th><th /></tr></thead><tbody>{recovery?.items.map(item => <tr key={item.id}><td>{item.timestamp}<br />{item.actor} ({item.provider})</td><td>{item.reason}</td><td><button onClick={() => reviewLoader.serverCopy(item.id)}>Review recovery {item.id.slice(0, 8)}</button></td></tr>)}</tbody></table>
     <button onClick={() => setRecoveryBefore(null)}>Newest recovery copies</button> <button disabled={!!historyError || !recovery?.has_more} onClick={() => setRecoveryBefore(recovery.next_before_id)}>Older recovery copies</button>
-    {candidate && <MergeReview candidate={candidate} onClose={() => setCandidate(null)} onAccepted={accepted} />}
+    {candidate && <MergeReview candidate={candidate} onClose={() => selectCandidate(null)} onAccepted={accepted} />}
   </section>;
 }

@@ -1239,6 +1239,15 @@ not close hardware or operator acceptance gates.
      remain review-only, and existing copies/revisions stay unchanged. Python owns
      full project validation; #15 stays open and pilot remains offline.
 
+119. Reproduced overlapping recovery imports continuing after a newer selection.
+     Extracted a shared file/server-copy review loader with latest-request ownership
+     and ignored stale results/errors. Browser selection, close, accepted merge,
+     account/permission change and unmount invalidate pending results. File input
+     resets immediately without an older handler clearing a newer selection.
+     Deterministic completion-order tests and a delayed-file browser regression
+     verify latest selection/export, closed-review behavior and unchanged revisions.
+     This governs read results, not merge cancellation; #15 stays open, pilot offline.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

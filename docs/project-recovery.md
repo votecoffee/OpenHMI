@@ -152,6 +152,14 @@ Import validation is an envelope check, not a second project schema. Python
 validates complete project content and permissions during preview/save. Extra
 export metadata is not forwarded in recovery/merge requests. The 32 MiB limit
 is checked before reading the selected file; oversized files are not loaded.
+
+Recovery selection follows the most recent file or server-copy request. A delayed
+older result or error cannot replace the newer review. Selecting a browser copy,
+closing review, completing a merge, changing the confirmed account/permission
+context or leaving the page invalidates pending selection results. Already-issued
+reads may finish, but their results are ignored; this does not cancel or replay a
+server merge. The file picker resets immediately, so choosing the same filename
+again creates a new selection rather than waiting for an older read to finish.
 Exported applied revision JSON is for inspection; use history staging or a
 complete backup for restoration.
 
