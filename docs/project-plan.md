@@ -1090,6 +1090,14 @@ not close hardware or operator acceptance gates.
      active state/transport unchanged. Richer preview, secret references and
      Python-source ownership/transfer remain open.
 
+101. Added source v2 with a hash-checked, independent base snapshot and explicit
+     three-way reconciliation over existing ID-aware merge rules. Independent
+     changes combine; every overlap needs a local/current choice. Invalid merged
+     schemas/bindings return non-staging diagnostics. Destination permissions apply
+     to the resolved candidate; base/local/server/merged recovery and image storage
+     remain atomic. V1 strict reconciliation remains supported. Rendered/live
+     preview, secret references and Python-source transfer remain open in #20.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1103,8 +1111,9 @@ Future registrations must use these contracts and retain strict saved schemas.
 The initial [configuration source CLI](project-source.md) is delivered under
 [#20](https://github.com/votecoffee/OpenHMI/issues/20), with revision/base-checked
 draft staging and preserved Apply/authorization/audit ownership. The two-clone
-Git/clean-checkout workflow is proven locally. Next define richer merge/preview
-behavior, secret references and Python-source ownership/transfer.
+Git/clean-checkout workflow is proven locally, with explicit source-v2 three-way
+data previews and choices. Next define rendered/live-preview behavior, secret
+references and Python-source ownership/transfer.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

@@ -5,7 +5,7 @@ import sqlite3
 
 from fastapi import HTTPException
 from pydantic import ValidationError
-from .project_source import export_source, source_diagnostics, json_bytes
+from .project_source import export_source, source_diagnostics, json_bytes, read_json, MAX_SOURCE
 from .source_transfer import prepare_source_request, MAX_SOURCE_REQUEST
 from pathlib import Path
 
@@ -23,13 +23,25 @@ def main(argv=None):
     prepare.add_argument('--project-instance', required=True)
     prepare.add_argument('--reason', required=True)
     prepare.add_argument('--output', required=True)
+    prepare.add_argument('--merge', action='store_true', help='Prepare ID-aware three-way reconciliation (requires source v2)')
+    prepare.add_argument('--expected-revision', type=int, help='Current destination draft revision for merge review')
+    prepare.add_argument('--choices', type=Path, help='JSON conflict-path choices: local or current')
     args = parser.parse_args(argv)
+    if args.command == 'prepare' and args.merge and args.expected_revision is None:
+        parser.error('--merge requires --expected-revision from the destination snapshot')
+    if args.command == 'prepare' and args.choices and not args.merge:
+        parser.error('--choices requires --merge')
     if args.command == 'validate':
         result = source_diagnostics(args.directory)
     else:
         try:
             if args.command == 'prepare':
-                body = prepare_source_request(args.directory, args.project_instance, args.reason)
+                choices = None
+                if args.choices:
+                    with args.choices.open('rb') as stream:
+                        choices = read_json(stream.read(MAX_SOURCE + 1))
+                body = prepare_source_request(args.directory, args.project_instance, args.reason, args.expected_revision,
+                    reconciliation='merge' if args.merge else 'strict', choices=choices)
                 raw = json_bytes(body.model_dump())
                 if len(raw) > MAX_SOURCE_REQUEST:
                     raise ValueError('Source transfer exceeds its byte limit')
@@ -41,8 +53,14 @@ def main(argv=None):
                 source = export_source(args.database, args.directory)
                 result = dict(version=1, valid=True, project_id=source.project_id, base_revision=source.base_revision)
         except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, RecursionError, HTTPException) as error:
-            message = 'Project schema is invalid' if isinstance(error, ValidationError) else str(error.detail) if isinstance(error, HTTPException) else str(error)
-            result = dict(version=1, valid=False, diagnostics=[dict(code='source.' + args.command, severity='error', message=message)])
+            if isinstance(error, ValidationError):
+                diagnostics = [dict(code='source.' + args.command + '.schema', severity='error',
+                    location=list(item['loc']), message=item['msg'])
+                    for item in error.errors(include_input=False, include_url=False)]
+            else:
+                message = str(error.detail) if isinstance(error, HTTPException) else str(error)
+                diagnostics = [dict(code='source.' + args.command, severity='error', message=message)]
+            result = dict(version=1, valid=False, diagnostics=diagnostics)
     sys.stdout.buffer.write(json_bytes(result))
     return 0 if result['valid'] else 1
 

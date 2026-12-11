@@ -4,7 +4,7 @@ The initial [#20](https://github.com/votecoffee/OpenHMI/issues/20) increment exp
 the saved draft from a local SQLite project into deterministic source files and
 validates those files offline. A prepared request can now be reviewed and staged
 through protected HMI APIs. The CLI never contacts a server or stages edits by
-itself. Neither path merges Git changes, executes Python or Applies a project.
+itself. Neither path merges Git text, executes Python or Applies a project.
 SQLite remains authoritative for runtime,
 history, audit and security. Keep using complete backups for recovery.
 
@@ -23,17 +23,23 @@ there is no force-overwrite option. A disk-write failure may leave a partial new
 directory; validation will reject incomplete source. It does not alter the
 database or replace an existing source directory.
 
-## Format v1
+## Formats v1 and v2
 
 The directory contains `project.openhmi.json`, `.gitattributes` and referenced
 canvas images under `assets/<content-hash>.webp`. The JSON document has:
 
-- `format: "openhmi.source"`, `version: 1`.
+- `format: "openhmi.source"`, `version: 2` for new exports. Version 1 remains
+  readable for conservative reconciliation; it cannot request a three-way merge.
 - The stable `project_id`, exported draft `base_revision` and normalized
-  `base_hash`, reserved as an anchor for future reconciliation. Editing the source
+  `base_hash`, used as the reconciliation anchor. Editing the source
   does not change that anchor; it is not a checksum of the edited candidate.
 - `project`: the complete canonical saved configuration, including screen/control
   IDs, layouts, UDT definitions, tags, alarms, languages and extension requirements.
+- `base_project`: v2's independent snapshot of the exported draft, normalized
+  through the canonical model and checked against `base_hash`. Edit `project`,
+  not this snapshot. Missing/mismatched v2 bases are rejected. V1 has no base
+  snapshot; the tool never invents one from the edited candidate. The hash checks
+  content integrity, not authorship or authorization.
 - `assets`: exact referenced image IDs mapped to relative paths, display names and
   media types. Bytes and IDs are preserved rather than re-encoding images.
 - `security_groups`: names from the source security catalog, without permissions,
@@ -105,15 +111,17 @@ curl.exe --cookie cookies.txt --header "Content-Type: application/json" --data-b
 ```
 
 `prepare` validates and bundles the exact source/asset bytes into a new request
-file. It refuses to overwrite an existing file. The expected revision comes from
+file. It refuses to overwrite an existing file. By default the expected revision comes from
 the exported source base. The transfer is bounded to 97 MiB, including base64
 image data; it does not install Python or accept server filesystem paths.
 
 The destination requires the same project ID, current project instance, draft
-revision and normalized base hash. An intervening edit or mismatched base returns
-409, leaving both source and server draft intact. There is no force-rebase option
-or three-way merge yet: retain your edits, export a fresh base and reconcile them
-explicitly. Editing base metadata to evade a conflict defeats this review check.
+revision and normalized base hash. An intervening edit or a valid source anchor
+that differs from the destination returns
+409, leaving both source and server draft intact. This remains the default
+`strict` mode for both source formats. There is no force-rebase option: use an
+explicit v2 merge review below, or export a fresh base and reconcile manually.
+Editing base metadata to evade a conflict defeats this review check.
 
 Destination binding validation uses actual registered actions and security groups,
 not the source's declared names. Changes to identity-publication settings also
@@ -137,6 +145,58 @@ The active configuration, active revision, applied history and acquisition hold
 remain unchanged. Inspect the staged draft in the designer; Apply remains the
 existing separate authorized operation. Invalid candidates leave the last valid
 server draft and runtime untouched; a live source-preview UI is not implemented.
+
+## Three-way source reconciliation
+
+Source v2 can compare the saved base, authored `project` and current destination
+draft using the same ID-aware rules as project-history merges. It combines
+independent changes and reports overlapping values as conflicts; it does not run
+Git or rewrite either source snapshot. Obtain a fresh destination response and
+prepare a separate request with its current draft revision:
+
+```powershell
+$project = curl.exe --silent --show-error --cookie cookies.txt http://127.0.0.1:8000/api/project | ConvertFrom-Json
+.\.venv\Scripts\python.exe -m openhmi.source_cli prepare C:\Projects\LineA-source --merge --expected-revision $project.draft_revision --project-instance $project.project_instance --reason "Review three-way source changes" --output C:\Projects\LineA-merge.json
+curl.exe --cookie cookies.txt --header "Content-Type: application/json" --data-binary "@C:\Projects\LineA-merge.json" http://127.0.0.1:8000/api/project/source/preview
+```
+
+Preview returns `ready`, `conflicts`, `diagnostics`, `changes`, `candidate_hash`
+and the validated `candidate_project`. Unresolved or invalid candidates have
+`ready: false` and null candidate/hash fields; they cannot become a valid preview.
+Conflicts identify a path and base/local/current values. Make an explicit `local`
+or `current` choice for every reported conflict in a UTF-8 JSON object, for example:
+
+```json
+{ "/title": "local", "/controls/@order": "current" }
+```
+
+Use only paths from the actual preview. Stable control IDs appear as `@id`;
+`@order` selects a collection order without silently dropping retained additions
+from the other side. Extra paths and unknown choice values are rejected. Prepare
+a new request with `--choices C:\Projects\LineA-choices.json`, the same reviewed
+`--expected-revision`, and a new output filename; preview it again before explicitly
+posting that request to `/stage`. If the server draft changes, the old expected
+revision fails: fetch/review again rather than silently updating a counter.
+
+Individually valid edits can combine into an invalid range or write binding.
+Preview reports `source.merge.schema` or `source.merge.binding` diagnostics on
+the merged candidate; such a result cannot stage. Destination permissions apply
+to the resolved candidate, including identity-publication management. Failed
+previews/staging leave the previous valid draft and active configuration intact.
+
+Successful merge staging atomically preserves the pre-merge server draft, original
+source base/local pair and exact merged result in three recovery records. It also
+retains all valid source image payloads for the source recovery, even when a
+conflict choice retains a different server image. Storage/validation failure rolls
+back the draft, inserted images and all recovery records together; the existing
+audit may conservatively retain an uncertain dispatch receipt. Active configuration,
+transport and Apply ownership remain unchanged. This is a data preview API;
+rendered/live source-preview and conflict-resolution UI remain future work.
+
+New exports require tools/runtime with source-v2 support. Older readers reject
+the new format explicitly; keep existing source copies for older deployments.
+The 16 MiB source-JSON budget includes both snapshots. No in-place source upgrade
+or automatic rewrite of a v1 project is performed.
 
 ## Local Git workflow
 
@@ -170,7 +230,7 @@ Git line-ending/filter policy belongs to that author.
 ## Verification and remaining work
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_git -v
+.\.venv\Scripts\python.exe -m unittest tests.test_project_source tests.test_source_reconciliation tests.test_source_merge tests.test_source_git -v
 ```
 
 Tests use synthetic SQLite projects and real relative WebP assets. They check
@@ -195,7 +255,12 @@ no SQLite file is present in the clone. Git and validation leave the HMI unchang
 only an explicit source-stage request changes its draft, never its active project
 or transport.
 
-#20 remains open for richer merge/live-preview behavior, secret references and
+Three-way fixtures verify independent edits, complete choices and retained
+additions, strict v1 compatibility/v2 base integrity, invalid combined schemas and
+bindings, resolved-candidate permissions, CLI choice files, discarded local-image
+recovery and forced rollback of the merged recovery record.
+
+#20 remains open for rendered/live-preview behavior, secret references and
 Python-source ownership/transfer. The two-clone Git/clean-checkout fixture is
 delivered. No new Windows
 executable, controller or endurance acceptance is claimed.

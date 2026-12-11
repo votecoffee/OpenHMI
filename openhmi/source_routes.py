@@ -43,6 +43,8 @@ def add_source_routes(app, store, security, validate, activity):
                     preview = service.preview(body, images, guard)
                     if not stage:
                         return {**preview, 'project_instance': app.state.project_instance}
+                    if not preview['ready']:
+                        raise RevisionConflict('Resolve source conflicts and validation diagnostics before staging')
                     actor = authorize(http, body.source.project, body.source.project)
                     ticket.dispatch(candidate_hash=preview['candidate_hash'])
                     result = service.stage(body, images, guard, actor)
@@ -58,7 +60,8 @@ def add_source_routes(app, store, security, validate, activity):
         if stage:
             return activity.run(http, 'project_source_stage', body.source.project_id,
                 dict(expected_revision=body.expected_revision, base_revision=body.source.base_revision,
-                     base_hash=body.source.base_hash, reason=body.reason), operation)
+                     base_hash=body.source.base_hash, reason=body.reason,
+                     reconciliation=body.reconciliation, choices=body.choices), operation)
         return operation()
 
     async def respond(http, *, stage=False):

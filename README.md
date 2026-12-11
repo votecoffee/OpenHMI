@@ -795,7 +795,10 @@ text was copied. CLI-prepared source can be previewed and staged through protect
 revision/base-checked APIs with atomic image/recovery storage and audit receipts;
 Apply remains separate. Local two-clone tests now cover independent edits,
 preserved Git conflicts and clean Windows-style checkouts; unresolved markers
-produce explicit diagnostics. Richer preview and Python-source transfer remain planned.
+produce explicit diagnostics. Source v2 now retains a checked base snapshot for
+ID-aware three-way previews, explicit conflict choices and atomic merged staging.
+Invalid combined configurations cannot stage. Rendered/live preview and
+Python-source transfer remain planned.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

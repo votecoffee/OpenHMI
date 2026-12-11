@@ -72,7 +72,7 @@ class ProjectSourceTests(unittest.TestCase):
             export_source(database, root / 'files')
             manifest = root / 'files' / 'project.openhmi.json'
             original = manifest.read_bytes()
-            cases = [dict(version=2), dict(actions=[]), dict(security_groups=[]),
+            cases = [dict(version=3), dict(actions=[]), dict(security_groups=[]),
                      dict(security_groups=['Operators', 'Operators']), dict(actions=[''])]
             for changes in cases:
                 value = read_json(original)

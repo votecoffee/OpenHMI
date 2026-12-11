@@ -138,7 +138,7 @@ class SourceReconciliationTests(unittest.TestCase):
         for candidate in cases:
             for endpoint in ('preview', 'stage'):
                 reply = client.post('/api/project/source/' + endpoint, json=candidate)
-                self.assertEqual(reply.status_code, 409, reply.text)
+                self.assertEqual(reply.status_code, 422 if candidate['source']['base_hash'] == '0' * 64 else 409, reply.text)
                 self.assertEqual(app.state.store.snapshot(), before)
                 self.assertEqual(self.counts(app), counts)
         current = deepcopy(before['draft']); current['title'] = 'Other editor copy'

@@ -6,6 +6,7 @@ from .project_models import Project
 from .project_diff import digest, differences
 from .project_source import referenced_images, validate_image, MAX_IMAGE, MAX_IMAGES
 from .projects import RevisionConflict
+from .source_merge import source_candidate
 
 
 def checked_images(request):
@@ -37,11 +38,12 @@ class SourceReconciliation:
             raise RevisionConflict('Source belongs to a different project')
         self.store.check_revision(state, request.expected_revision)
         current = Project.model_validate(state['draft'])
-        if request.source.base_revision != state['draft_revision'] or request.source.base_hash != digest(current.model_dump()):
+        if request.reconciliation == 'strict' and (request.source.base_revision != state['draft_revision'] or request.source.base_hash != digest(current.model_dump())):
             raise RevisionConflict('Source base no longer matches the draft. Preserve both copies and export a fresh base before reconciliation.')
-        authorize(request.source.project, current)
-        self.validate(request.source.project, supplied_images=request.source.assets)
-        return current
+        if request.source.base_revision > state['draft_revision']:
+            raise RevisionConflict('Source base revision is newer than the destination draft')
+        candidate, details = source_candidate(request, current, authorize, self.validate)
+        return current, candidate, details
 
     def storage(self, db, request, images, *, insert=False):
         total = db.execute('SELECT COALESCE(SUM(length(data)),0) FROM canvas_image').fetchone()[0]
@@ -61,25 +63,34 @@ class SourceReconciliation:
     def preview(self, request, images, authorize):
         with self.store._lock:
             state = self.store.snapshot()
-            current = self.check(request, state, authorize)
+            current, candidate, details = self.check(request, state, authorize)
             self.storage(self.store._db, request, images)
-            return dict(ready=True, project_id=state['project_id'], draft_revision=state['draft_revision'],
-                active_revision=state['active_revision'], candidate_hash=digest(request.source.project.model_dump()),
-                changes=differences(current.model_dump(), request.source.project.model_dump()), image_count=len(images))
+            return dict(ready=candidate is not None, project_id=state['project_id'], draft_revision=state['draft_revision'],
+                active_revision=state['active_revision'], candidate_hash=digest(candidate.model_dump()) if candidate else None,
+                candidate_project=candidate.model_dump() if candidate else None,
+                changes=differences(current.model_dump(), candidate.model_dump()) if candidate else details.get('changes', []),
+                conflicts=details['conflicts'], diagnostics=details['diagnostics'],
+                reconciliation=request.reconciliation, image_count=len(images))
 
     def stage(self, request, images, authorize, identity):
         recoveries = {}
 
         def prepare(db, current):
             state = self.store.snapshot()
-            self.check(request, state, authorize)
+            _, candidate, _ = self.check(request, state, authorize)
+            if candidate is None:
+                raise RevisionConflict('Resolve source conflicts and validation diagnostics before staging')
             self.storage(db, request, images, insert=True)
-            self.validate(request.source.project)
+            self.validate(candidate)
             recoveries['server'] = self.store._recover(db, current, current, state['draft_revision'],
                 'Server draft before source stage: ' + request.reason, identity)
-            recoveries['source'] = self.store._recover(db, current, request.source.project.model_dump(), state['draft_revision'],
+            base = request.source.base_project.model_dump() if request.source.base_project else current
+            recoveries['source'] = self.store._recover(db, base, request.source.project.model_dump(), request.source.base_revision,
                 'Source candidate: ' + request.reason, identity)
-            return request.source.project
+            if request.reconciliation == 'merge':
+                recoveries['merged'] = self.store._recover(db, current, candidate.model_dump(), state['draft_revision'],
+                    'Merged source result: ' + request.reason, identity)
+            return candidate
 
         state = self.store.stage_data(request.expected_revision, prepare,
             origin=dict(source_revision=None, scope='project', reason=request.reason), advance_revision=True)

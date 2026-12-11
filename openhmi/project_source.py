@@ -42,17 +42,23 @@ class SourceAsset(StrictModel):
 
 class ProjectSource(StrictModel):
     format: Literal['openhmi.source']
-    version: int = Field(ge=1, le=1)
+    version: int = Field(ge=1, le=2)
     project_id: str = Field(pattern=r'^[a-f0-9]{32}$')
     base_revision: int = Field(ge=1, le=9223372036854775807)
     base_hash: str = Field(pattern=r'^[a-f0-9]{64}$')
     project: Project
+    base_project: Project | None = None
     assets: dict[str, SourceAsset] = Field(default_factory=dict, max_length=1000)
     security_groups: list[DependencyName] = Field(default_factory=list, max_length=100)
     actions: list[DependencyName] = Field(default_factory=list, max_length=1000)
 
     @model_validator(mode='after')
     def unique_dependencies(self):
+        if self.version == 2:
+            if self.base_project is None or digest(self.base_project.model_dump()) != self.base_hash:
+                raise ValueError('Source v2 requires a base snapshot matching base_hash')
+        elif self.base_project is not None:
+            raise ValueError('Source v1 cannot carry a merge base; export v2 for three-way reconciliation')
         if len(set(self.security_groups)) != len(self.security_groups) or len(set(self.actions)) != len(self.actions):
             raise ValueError('Source dependency names must be unique')
         return self
@@ -189,8 +195,9 @@ def export_source(database, directory):
                 raise ValueError('Source images exceed 48 MiB')
             assets[identifier] = SourceAsset(path=f'assets/{identifier}.webp', name=name, media_type=media_type)
             payloads[f'assets/{identifier}.webp'] = raw
-        source = ProjectSource(format='openhmi.source', version=1, project_id=project_id,
+        source = ProjectSource(format='openhmi.source', version=2, project_id=project_id,
             base_revision=state['draft_revision'], base_hash=digest(data), project=project,
+            base_project=project.model_copy(deep=True),
             assets=assets, security_groups=groups, actions=actions)
         validate_bindings(source)
     payloads['project.openhmi.json'] = json_bytes(source.model_dump())
