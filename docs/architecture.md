@@ -185,6 +185,11 @@ paths, authorization, revision guards and lock ownership.
   and `edit-control.jsx` UTC exports retain identical object identity; palette
   code imports the canonical renderer. Bundle and Python/browser contracts guard
   the dependency boundary, UTC maximum, formatting, quality and actual entry flow.
+  `led-display.jsx` owns numeric LED glyphs/rendering. The extension SDK imports
+  that canonical renderer directly, with an identical legacy export from
+  `display-controls.jsx`. A direct LED bundle excludes the edit/write/security
+  path; the combined authoring SDK intentionally still supports editable controls.
+  SDK version guards, saved contracts and the existing stylesheet stay in place.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and

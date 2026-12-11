@@ -3,7 +3,7 @@ import React from 'react';
 import { EditControl } from './edit-control.jsx';
 import { migrateControlExtension } from './control-extension-model.mjs';
 import { extensionManifest } from './control-extension-registry.mjs';
-import { LedDisplay } from './display-controls.jsx';
+import { LedDisplay } from './led-display.jsx';
 export { numericStepperRequirement, migrateNumericStepper } from './control-extension-model.mjs';
 export { controlExtensionRequirement, migrateControlExtension } from './control-extension-model.mjs';
 export { controlExtensionContracts } from './control-extension-registry.mjs';

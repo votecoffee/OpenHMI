@@ -49,6 +49,10 @@ Time readouts belong to `time-display.jsx`; share UTC conversion through the pur
 `utc-time.mjs`, preserving the existing facade exports. Keep read-only formatting
 independent of `edit-control.jsx` and its audited write/entry lifecycle. The time
 contract checks the bundle dependency boundary and Python's UTC maximum.
+LED drawing belongs to `led-display.jsx`; preserve its `display-controls.jsx`
+compatibility export and keep extension use behind the SDK's version guard.
+The canonical read-only renderer must not import the edit/write path. The combined
+SDK also hosts editable controls and is not itself a read-only dependency boundary.
 Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
 controls own sample quality and scale validation; graphics receive the resulting
 position/validity rather than reading live tags or importing palette code.

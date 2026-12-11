@@ -1375,6 +1375,14 @@ not close hardware or operator acceptance gates.
      the secured UTC-entry/time-readout browser workflow pass. README/architecture/
      authoring guide updated; Alpha 2 unchanged, no PLC or soak acceptance.
 
+133. Continued #29's readout separation: LED glyphs/rendering now have a focused
+     canonical module, imported directly by the extension SDK, with identical
+     legacy exports. Bodies/styles/extension schemas/defaults unchanged. New
+     contracts compare canonical/SDK output and cover precision, negative zero,
+     range/overflow/quality/localization plus a read-only bundle boundary. 35
+     focused tests and the maintained LED canvas/Apply workflow pass. Docs updated;
+     Alpha 2 unchanged, source/offline evidence only, no PLC or soak acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
