@@ -73,7 +73,7 @@ print(json.dumps({'title': project.title, 'store_loaded': 'openhmi.projects' in 
 
     def test_control_family_exports_share_the_canonical_union(self):
         family_models = set()
-        for family in ('base', 'machine', 'inputs', 'images', 'process', 'readouts'):
+        for family in ('base', 'machine', 'inputs', 'images', 'process', 'readouts', 'workflow', 'grid'):
             module = importlib.import_module('openhmi.control_models_' + family)
             owned = {name: item for name, item in vars(module).items()
                      if inspect.isclass(item) and issubclass(item, BaseModel)

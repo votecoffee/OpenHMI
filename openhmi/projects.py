@@ -12,7 +12,7 @@ from .project_diff import encoded, digest, same, differences, merge_project, SCR
 # Compatibility exports: schema consumers can import project_models directly.
 from .project_models import (
     MAX_PLC_CONNECTIONS, Connection, TagDefinition, HistorianSettings, CommandDefinition, WorkflowControl, WorkflowStep, TagGridControl, TagGridRow, TagGridColumn,
-    RecipeTransferDefinition, IdentityPublication, CanvasLayout, MAX_UTC_EPOCH, StrictModel,
+    RecipeTransferDefinition, IdentityPublication, CanvasLayout, ThemeProfile, MAX_UTC_EPOCH, StrictModel,
     ControlBase, StateCode, MachineState, StateControl, MultiStateControl, ModeSelectorControl,
     PermissiveRow, PermissiveControl, StackLamp, StackLightControl, BitfieldBit, BitfieldControl,
     NumericControl, LedDisplayControl, TagQualityControl, ConnectionStatusControl,
