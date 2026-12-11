@@ -1300,6 +1300,16 @@ not close hardware or operator acceptance gates.
      Next qualify a patched frozen/managed OpenHMI build, then target station;
      original rare trigger not reproduced, #15 open, no PLC or soak testing.
 
+125. Built clean-source 314a208 with full official Python 3.14.11 and unchanged
+     pinned dependency versions. Both frozen formats pass actual parent/worker
+     reset cleanup, direct/managed extended worker workflows and empty-job exit;
+     packaged baseline, private install/update/rollback and managed graceful/
+     forced/reopen integrity checks pass. Added opt-in verifier transport identity
+     and early builder patch-level gate. Retained artifacts/inputs/evidence survive
+     scratch deletion. Candidate record separates source/build/tooling identities;
+     public release and installed runtimes unchanged. Next release verification/
+     promotion and offline station review; #15 open, no PLC or soak testing.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

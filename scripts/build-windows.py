@@ -18,16 +18,16 @@ def run(*arguments):
     subprocess.run([str(value) for value in arguments], cwd=ROOT, check=True)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='New output directory; existing paths are never replaced')
     parser.add_argument('--work', type=Path, help='New build-work folder; use owned scratch storage')
     parser.add_argument('--standalone', action='store_true', help='Also build a single-file EXE from the same Analysis/PYZ')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if sys.platform != 'win32' or platform.machine().upper() not in ('AMD64', 'X86_64'):
         parser.error('This preview build requires Windows x64')
-    if sys.version_info[:2] != (3, 14):
-        parser.error('Use standard CPython 3.14 x64 for this pinned preview')
+    if sys.version_info[:3] != (3, 14, 11):
+        parser.error('Use standard CPython 3.14.11 x64 for this pinned preview')
     # Fail before building if the dedicated environment drifts from the reviewed lock.
     locked = set()
     for line in (ROOT / 'requirements/windows-build.lock').read_text(encoding='utf-8').splitlines():

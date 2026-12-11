@@ -11,6 +11,8 @@ The [Windows package guide](windows-package.md) owns build/runtime commands;
   source before the distributable build; record its exact SHA and clean status.
 - Use the pinned Windows build environment and build the browser assets. Use new
   separate output/work folders; never overwrite a previous candidate or projects.
+  Current previews require standard CPython 3.14.11 x64. Keep Python patch-level
+  provenance with the lock; the builder rejects older or unreviewed versions.
 - `scripts/build-windows.py` produces the one-folder ZIP and checksum; add
   `--standalone` for the single-file EXE and checksum. Retain the original and
   generated standalone specs, exact commands and tool versions.
@@ -43,6 +45,11 @@ managed-package checks; select them from the changed contract.
 No soak is part of release verification at this stage. Build-PC tests do not
 establish clean-station, Windows/domain, actual operator-display or controller
 acceptance. List these limits in release notes instead of relabeling them passed.
+
+For Python-runtime changes, add `--transport-check` to each existing packaged-worker
+case (both formats, direct and managed). This checks actual frozen parent/worker
+cleanup with source identity and manifest-version agreement; it does not replace
+native disconnect or lifecycle checks. See the [patched runtime record](patched-runtime-qualification.md).
 
 ## Publish and confirm
 

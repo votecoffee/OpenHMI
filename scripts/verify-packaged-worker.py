@@ -15,6 +15,7 @@ import http.cookiejar
 from runtime_drill_http import wait_until
 from windows_console_drill import api, check, run_controller, runtime_handle
 from packaged_worker_extensions import CAPABILITIES, WORKER_SOURCE, add_project_fixture, check_retained_command, check_snapshot, exercise
+from packaged_transport_fixture import append_transport_checks, verify_transport_report
 
 PASSWORD = 'PackagedWorkerTestOnly-2026!'
 
@@ -78,6 +79,12 @@ def worker(config_path):
             probe = request('/api/actions/fixture_probe', {'control_id': 'probe'})
             assert probe[0] == 200 and probe[2]['result']['user'] == 'admin', probe
             original_worker = probe[2]['result']['pid']
+            if config.get('transport_check'):
+                parent_transport = json.loads(Path(config['transport_parent']).read_text(encoding='utf-8'))
+                worker_transport = probe[2]['result']['transport_cleanup']
+                for checked in (parent_transport, worker_transport):
+                    verify_transport_report(checked, config['expected_python'], config['transport_source'])
+                report.update(transport_parent=parent_transport, transport_worker=worker_transport)
             handle = runtime_handle(kernel, original_worker, Path(config['runtime'])); handles.append(handle)
             transaction = exercise(request) if config['extensions'] else None
             expected_events = ['start', 'command', 'call', 'start'] if config['extensions'] else ['start', 'call', 'start']
@@ -94,6 +101,10 @@ def worker(config_path):
             assert recovered[1]['x-openhmi-audit-status'] == 'succeeded'
             probe = request('/api/actions/fixture_probe', {'control_id': 'probe'})
             assert probe[0] == 200 and probe[2]['result']['pid'] != original_worker
+            if config.get('transport_check'):
+                recovered_transport = probe[2]['result']['transport_cleanup']
+                verify_transport_report(recovered_transport, config['expected_python'], config['transport_source'])
+                report['transport_worker_after_recovery'] = recovered_transport
             replacement = runtime_handle(kernel, probe[2]['result']['pid'], Path(config['runtime'])); handles.append(replacement)
             assert [event['event'] for event in events()] == expected_events
             if transaction is not None:
@@ -152,6 +163,7 @@ def main():
     parser.add_argument('--work', type=Path, required=True, help='New owned retained folder, never a live library')
     parser.add_argument('--managed', action='store_true')
     parser.add_argument('--extensions', action='store_true', help='Also qualify declared snapshots and parent command proposals')
+    parser.add_argument('--transport-check', action='store_true', help='Require actual frozen parent/worker reset-cleanup diagnostics')
     args = parser.parse_args()
     executable, archive, work = args.executable.resolve(), args.archive.resolve(), args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
@@ -203,6 +215,8 @@ def main():
             output.write(WORKER_SOURCE)
     legacy.write_text('from pathlib import Path\nimport os\ndef register(app):\n'
                       f'    Path({str(runtime_pid)!r}).write_text(str(os.getpid()))\n', encoding='utf-8')
+    transport_parent = work / 'transport-parent.json'
+    transport_source = append_transport_checks(selected, legacy, transport_parent) if args.transport_check else None
     environment = dict(os.environ)
     environment['PATH'] = str(Path(os.environ['SystemRoot']) / 'System32')
     environment.pop('PYTHONHOME', None); environment.pop('PYTHONPATH', None)
@@ -218,6 +232,9 @@ def main():
         startup_checks.append(dict(mode=mode, exit=checked.returncode, report=json.loads(checked.stdout)))
         assert checked.returncode == 0, startup_checks[-1]
     assert hashlib.sha256(project.read_bytes()).hexdigest() == before_checks
+    expected_python = json.loads((bundle / 'manifest.json').read_text(encoding='utf-8'))['python']
+    if args.transport_check:
+        assert startup_checks[0]['report']['python'] == expected_python
     (work / 'startup-checks.json').write_text(json.dumps(startup_checks, indent=2) + '\n', encoding='utf-8')
     runtime = bundle / 'OpenHMI.exe' if args.managed else executable
     applications = work / 'applications'
@@ -232,6 +249,8 @@ def main():
         runtime = applications / 'releases' / digest[:24] / 'OpenHMI' / 'OpenHMI.exe'
     result = run_controller(Path(__file__), work, dict(executable=str(executable), runtime=str(runtime),
                             managed=args.managed, extensions=args.extensions, applications=str(applications), project=str(project), port=port,
+                            transport_check=args.transport_check, transport_parent=str(transport_parent),
+                            transport_source=transport_source, expected_python=expected_python,
                             events=str(events), legacy=str(legacy), worker=str(selected), runtime_pid=str(runtime_pid),
                             sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
                             worker_sha256=hashlib.sha256(selected.read_bytes()).hexdigest()), timeout=150)

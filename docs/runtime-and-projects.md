@@ -83,9 +83,9 @@ launcher, worker, recovery and schema tests passed, as did source self-check. Th
 original rare browser-triggered reset was not reproduced. No PLC or soak testing.
 
 Candidate archive identity, signatures, runtime/dependency paths, reports and a
-restore procedure are retained outside disposable scratch. Next qualify a frozen
-OpenHMI build and its managed-launch path using a patched interpreter; the embed
-qualification alone is not a supported OpenHMI distribution or target-station
+restore procedure are retained outside disposable scratch. A subsequent full-runtime,
+pinned-build candidate now has [frozen/managed qualification](patched-runtime-qualification.md).
+That matrix is distinct from embed/source qualification and target-station
 acceptance. No installed Python, project environment or public binary was replaced.
 
 ## Browser origin capabilities

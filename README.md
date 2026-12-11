@@ -202,10 +202,9 @@ investigating Windows connection-close resets. The default is unchanged; selecto
 has Windows socket/pipe/subprocess limits. See the [option and bounded disconnect
 probe](docs/runtime-and-projects.md#optional-http-selector-loop). Existing downloadable
 packages have not been rebuilt for this option.
-An isolated Python 3.14.11 Windows candidate has passed the targeted cleanup,
-bounded disconnect and focused source regressions; see [patched-runtime
-qualification](docs/runtime-and-projects.md#patched-python-candidate). Installed
-runtimes and downloadable OpenHMI packages have not been replaced.
+The Python 3.14.11 candidate has passed targeted cleanup, bounded disconnect and
+source regressions, plus [both frozen formats and managed-launch qualification](docs/patched-runtime-qualification.md).
+Installed runtimes and downloadable OpenHMI packages have not been replaced.
 
 Use **Theme** for saved Standard, Dense or Touch density, Standard gray or Light
 gray surfaces, text scale and a station brand. **Apply live** publishes it across

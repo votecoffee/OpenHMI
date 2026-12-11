@@ -16,8 +16,9 @@ Python dependencies, browser designer/runtime, Noto font and configured flag
 assets. The HMI developer needs Windows x64 and a browser; no Python, Node, npm
 or internet connection is needed to run the extracted package.
 
-Current evidence: a Windows x64 / CPython 3.14.3 build and local packaged-process
-checks. A clean Windows machine, target account/domain, controller and operator
+The public Alpha 1 uses CPython 3.14.3. A separate private 3.14.11 candidate has
+[bounded frozen/managed qualification](patched-runtime-qualification.md); the
+downloadable assets have not been replaced. A clean Windows machine, target account/domain, controller and operator
 display still require acceptance. No Windows service is installed by this preview.
 
 ## Start and stop
@@ -141,15 +142,18 @@ or reviewing distributables in both Windows formats.
 
 ## Contributor build
 
-Use standard CPython 3.14 x64 on Windows and a dedicated environment. Build assets
-once with Node 20+/npm, then build the package with the pinned dependency set:
+Use standard CPython 3.14.11 x64 on Windows and a new dedicated environment.
+Verify that `python` selects that exact interpreter; the builder rejects other
+patch versions before touching output. Build assets once with Node 20+/npm,
+then build the package with the pinned dependency set:
 
 ```powershell
-python -m venv .local/windows-build-env
-.\.local\windows-build-env\Scripts\python.exe -m pip install -r requirements/windows-build.lock
+python --version
+python -m venv .local/windows-build-31411
+.\.local\windows-build-31411\Scripts\python.exe -m pip install -r requirements/windows-build.lock
 npm.cmd ci
 npm.cmd run build
-.\.local\windows-build-env\Scripts\python.exe scripts/build-windows.py --output .local/windows-preview
+.\.local\windows-build-31411\Scripts\python.exe scripts/build-windows.py --output .local/windows-preview
 ```
 
 The output directory must not already exist; the builder never replaces an old
