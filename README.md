@@ -811,7 +811,9 @@ The integrated Python IDE remains deferred.
 
 Controls, chart families, canvas rendering and engineering settings use focused
 modules. Shared editors, cached readouts and protected operator actions have
-separate owners. Existing imports and saved projects remain compatible. See the
+separate owners. Runtime image controls use pure asset references; uploads and
+library selection remain in their editor module. Existing imports and saved
+projects remain compatible. See the
 [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes

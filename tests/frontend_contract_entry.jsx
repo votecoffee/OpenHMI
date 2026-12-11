@@ -4,6 +4,7 @@ import { engineeringPanelsContract } from './engineering_panels_contract.jsx';
 import { trendModulesContract } from './trend_modules_contract.jsx';
 import { machineControlsContract } from './machine_controls_contract.jsx';
 import { chartRuntimeContract } from './chart_runtime_contract.jsx';
+import { imageControlsContract } from './image_controls_contract.jsx';
 import { projectDownloadPath } from '../frontend/project-download.mjs';
 import { sourcePreviewContract } from './source_preview_contract.jsx';
 import { themeContract } from './theme_contract.jsx';
@@ -63,6 +64,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'image_controls') return imageControlsContract(request);
   if (request.operation === 'chart_runtime') return chartRuntimeContract(request);
   if (request.operation === 'machine_controls') return machineControlsContract(request);
   if (request.operation === 'trend_modules' || request.operation === 'trend_samples') return trendModulesContract(request);

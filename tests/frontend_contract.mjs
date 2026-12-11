@@ -28,6 +28,7 @@ const groupedEntries = {
   trend_modules: { fields: '../frontend/trend-fields.jsx', samples: '../frontend/trend-samples.mjs', plot: '../frontend/trend-plot.jsx' },
   machine_controls: { fields: '../frontend/machine-fields.jsx', readouts: '../frontend/machine-readouts.jsx', mode: '../frontend/mode-selector.jsx' },
   chart_runtime: { pie: '../frontend/pie-chart.jsx', xy: '../frontend/xy-chart.jsx', process: '../frontend/process-chart.jsx', values: '../frontend/chart-values.mjs' },
+  image_controls: { fields: '../frontend/image-fields.jsx', runtime: '../frontend/image-controls.jsx' },
 };
 if (Object.hasOwn(groupedEntries, request.operation)) {
   const entries = groupedEntries[request.operation];

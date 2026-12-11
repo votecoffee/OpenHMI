@@ -1469,6 +1469,15 @@ not close hardware or operator acceptance gates.
      bars, invalid ranges and zero/negative/large pie totals. Docs updated; source
      only, Alpha 2 unchanged, no PLC or soak.
 
+144. Delivered [#40](https://github.com/votecoffee/OpenHMI/issues/40)'s image
+     authoring/runtime separation. Upload/state editors and static/state/motion
+     renderers have separate owners; runtime imports pure image references,
+     excluding picker/upload/API dependencies. All seven legacy exports and moved
+     bodies remain compatible. Five focused contracts and two browser workflows
+     pass for saved image metadata, localized text, geometry, quality, upload and
+     reuse across controls/backgrounds. Docs updated; source only, Alpha 2
+     unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

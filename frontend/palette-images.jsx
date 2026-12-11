@@ -1,5 +1,6 @@
 import React from 'react';
-import { ImageField, ImageStatesFields, MultiStateImage, MotionImage, StateImage, StaticImage } from './state-image.jsx';
+import { ImageField, ImageStatesFields } from './image-fields.jsx';
+import { MultiStateImage, MotionImage, StateImage, StaticImage } from './image-controls.jsx';
 
 export function createImagesPalette(catalog, fields) {
   const {

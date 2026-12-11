@@ -207,6 +207,13 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/state-image.jsx` preserves existing exports as a compatibility facade.
+  `image-fields.jsx` owns uploads, explicit candidate selection and state-image
+  authoring, using the existing image picker/API owners. `image-controls.jsx` owns
+  static/state/motion rendering and ProjectPicture failure state. Runtime renderers
+  import `project-image-ref.mjs` directly, excluding authoring/picker/upload/API
+  dependencies. Both palette factories import canonical owners; saved image IDs,
+  labels, geometry, quality and keyed image-failure reset behavior are unchanged.
 - `frontend/charts.jsx` forwards the existing public exports. `pie-chart.jsx`,
   `xy-chart.jsx` and `process-chart.jsx` own pie, XY and bar/radar runtime rendering
   respectively; the process palette imports them directly. `chart-values.mjs`

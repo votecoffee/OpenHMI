@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChoiceFields, DiscreteInput } from './discrete-input.jsx';
 import { StateFields } from './machine-fields.jsx';
-import { ImageField } from './state-image.jsx';
+import { ImageField } from './image-fields.jsx';
 import { ChartFields } from './chart-fields.jsx';
 
 // Build fresh field descriptors for each project/catalog; never share mutable options.
