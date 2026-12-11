@@ -100,9 +100,9 @@ applies only to the startup project. Switching retires its process and clears th
 selection; returning to the original project does not reload Python. A failed
 switch preserves the original worker. `--hold-connections` recovery suppresses
 both legacy and worker modules for the whole recovery session, including later
-project switches. Apply does not start a suppressed worker. Candidate frozen
-launchers now accept worker opt-in for packaged qualification. The published
-alpha predates this capability; packaged worker support is not qualified yet.
+project switches. Apply does not start a suppressed worker. Qualified candidate
+frozen launchers also accept worker opt-in. The published Alpha 1 predates this
+capability; use a current source build rather than the older release.
 
 An imported project's `.hold` file is different from recovery mode: it holds
 PLC acquisition until Apply. After reviewing the saved Python, an explicit
@@ -221,17 +221,60 @@ the source launcher. Verify worker status/catalog while PLC acquisition remains
 held, then deliberately Apply when ready. Do not remove the connection-hold file
 to work around missing Python action bindings.
 
+## Windows candidate qualification
+
+On 2026-12-10, the clean Windows x64 / CPython 3.14.3 candidate from
+`d404f22ac855d1d8b8c003d8c6008bb0252d4aa1` passed bounded local checks:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| ZIP | `3bc48018275eaccd1b4101c4083044b75b9d9f45038f45a7c5658339aed56d7e` |
+| Standalone EXE | `5801e39fb6d9e9d3e4884ad12a604f76d533e35e604145fc5ccbdd0771f393c5` |
+
+The ZIP manifest and archive agree on all 482 payload files. The standalone
+container independently matches all nine embedded notice/help files. Both
+executables pass self-check/preflight; the existing folder-format packaged
+security, persistence and backup/restore baseline also passes. Actual
+frozen processes in both formats start the selected worker within its unchanged
+five-second startup deadline, return the authenticated HMI user, contain a
+callback process exit, preserve its uncertain journal record and explicitly
+restart without replay. Ctrl+C returns zero and the owned Windows jobs empty.
+Observed full HTTP readiness was 3.442 seconds for the folder format and 4.824
+seconds for the standalone; these include HMI startup and are not worker-only
+timings or target-station performance guarantees.
+
+A real managed installation also passes those checks. Ending only the verified
+owned runtime causes its worker to exit after parent-socket loss. One watchdog
+retry holds acquisition and omits both startup Python modules. The prior action
+is never replayed. Older package manifests cannot opt into worker flags; capable
+packages forward the path/deadline only on the initial launch.
+
+Reproduce against new owned, PLC-free fixture folders using the dedicated build
+environment (PyInstaller is needed to inspect the standalone container):
+
+```powershell
+.\.local\windows-build-env\Scripts\python.exe scripts/build-windows.py --output <new-output> --work <new-build-work> --standalone
+.\.local\windows-build-env\Scripts\python.exe scripts/verify-packaged-worker.py --executable <output>/OpenHMI/OpenHMI.exe --archive <output>/OpenHMI-0.1.0a1-windows-x64.zip --work <new-folder-check>
+.\.local\windows-build-env\Scripts\python.exe scripts/verify-packaged-worker.py --executable <output>/OpenHMI-0.1.0a1-windows-x64.exe --archive <output>/OpenHMI-0.1.0a1-windows-x64.zip --work <new-standalone-check>
+```
+
+Repeat the folder check with `--managed` and another new work folder to exercise
+installation and watchdog recovery. Arguments in angle brackets are placeholders.
+The drill explicitly selects its own synthetic worker and legacy PID-marker
+module; it never loads user modules or configures PLC connections. This candidate
+has not replaced the public Alpha 1 assets. Build-PC evidence does not establish
+clean-station, Windows/domain, controller or endurance acceptance.
+
 ## Remaining integration
 
-Keep #17 open for frozen-process qualification and managed-launch/watchdog option
-forwarding. Cold-start timing must be qualified on that build; source functional
-tests are not proof of frozen startup within the default five-second deadline.
+Keep #17 open for a narrowly scoped parent-owned tag/command interface. The
+current worker interface provides JSON computation only and cannot read or write
+HMI tags. Frozen qualification above applies to its recorded build.
 The compatibility policy remains explicit opt-in: `register(app)` is in-process;
 `register_worker(registry)` receives only JSON/context in the child. There is no
 automatic migration or hot reload. Any future tag/command API must keep writes
 in the parent's existing authorization, audit and transaction paths, without an
-`Application` proxy or replacement PLC clients. Qualify the packaged boundary
-with deterministic local faults before advertising it. Controller, target-station and endurance acceptance
+`Application` proxy or replacement PLC clients. Controller, target-station and endurance acceptance
 remain separate; no soak or PLC access is part of this increment.
 
 ## Design credit

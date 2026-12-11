@@ -666,7 +666,9 @@ with parent-side permissions/audit and stale-result checks. Existing `--handlers
 callbacks remain in-process; worker results never cause implicit tag writes.
 Worker backups use format version 2 and restore Python for review without
 executing it. Project switches retire the worker; recovery launches suppress
-startup Python. Worker support remains source-only pending packaged validation.
+startup Python. Windows ZIP/standalone worker qualification now passes on the
+[recorded offline candidate](docs/python-workers.md#windows-candidate-qualification).
+The downloadable Alpha 1 predates workers; use a current source build for this feature.
 Diagnostics now shows worker status and offers an audited restart to project
 editors. Recovery checks source identity, budget and project context; it never
 replays the previous action or silently loads edited Python.

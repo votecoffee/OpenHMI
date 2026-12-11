@@ -46,6 +46,12 @@ Use a separate local application root when needed; put `--root` before the comma
 and `--preflight`. It also forwards `--check-windows-mappings` and
 `--check-windows-login <account>` for Windows login deployments. Preflight checks the selected executable and the target
 storage and port without starting the HMI. See [target account checks](windows-package.md#check-the-target-account-before-first-start).
+Current-source managers also accept `--worker-handlers <reviewed-file>` and
+`--worker-timeout <seconds>` when the selected package manifest advertises
+`python-workers-v1`. Keep worker source outside the application installation.
+The initial launch forwards these options; watchdog recovery omits both Python
+interfaces and holds acquisition. The published Alpha 1 predates worker support.
+See the [frozen worker qualification](python-workers.md#windows-candidate-qualification).
 The selected package is verified before execution. Projects and logs explicitly
 placed inside the application installation are rejected. The runtime's existing
 library lock prevents simultaneous launchers from owning the same project library.

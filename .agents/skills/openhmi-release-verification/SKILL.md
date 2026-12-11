@@ -14,8 +14,8 @@ Bind every result to the source commit and artifact SHA-256. Distribute reviewed
 clean-source builds; do not re-label an older drill as proof for changed binaries.
 Verify ZIP manifest/extracted/archive identity separately from the standalone
 EXE container and its bundled notices. Do not imply the ZIP verifier validates
-the single-file format. The current builder emits the ZIP; follow the documented
-single-file procedure rather than inventing a builder flag.
+the single-file format. The current builder emits the ZIP and can also emit the
+standalone EXE with `--standalone`; retain its generated spec and notice checks.
 
 Use new owned local-only libraries, ports and process handles for bounded runtime
 checks. Keep controller connections held, external handlers disabled and writes

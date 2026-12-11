@@ -11,9 +11,9 @@ The [Windows package guide](windows-package.md) owns build/runtime commands;
   source before the distributable build; record its exact SHA and clean status.
 - Use the pinned Windows build environment and build the browser assets. Use new
   separate output/work folders; never overwrite a previous candidate or projects.
-- The current `scripts/build-windows.py` produces the one-folder ZIP and checksum.
-  It has no single-file switch. Follow the documented generated-spec single-file
-  procedure in the package guide; retain the exact spec/commands and tool versions.
+- `scripts/build-windows.py` produces the one-folder ZIP and checksum; add
+  `--standalone` for the single-file EXE and checksum. Retain the original and
+  generated standalone specs, exact commands and tool versions.
 - Check manifest source/version/dependencies, unsigned status, browser assets,
   font/flags and license inventory. Keep project libraries and external handlers
   outside binaries. Review changes to dependency notices and bundled licenses.

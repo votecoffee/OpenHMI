@@ -654,6 +654,18 @@ than an assumed runtime count. See the [failure record](pilot-acceptance.md#watc
 
 ## Next bounded work
 
+### Packaged computation-worker boundary
+
+The [recorded worker candidate](python-workers.md#windows-candidate-qualification)
+passes actual frozen ZIP/standalone crash, explicit recovery, authenticated context,
+no replay and empty-job shutdown checks. Managed installation additionally proves
+worker exit on parent loss and a held watchdog retry without Python initialization.
+Twenty-nine focused unit tests cover spec generation, manifest capabilities,
+managed forwarding/recovery omission and launcher/workspace behavior. The existing
+packaged-process baseline and both executable self-check/preflight checks pass.
+Standalone notices are inspected separately from ZIP identity. No tag/write RPC,
+public release replacement, PLC, target-station or soak acceptance is inferred.
+
 The [offline handoff](offline-handoff.md) now consolidates launch/import steps,
 qualified behavior and deferred gates. Manual target-station observations remain
 distinct from the recorded headless/API evidence.
