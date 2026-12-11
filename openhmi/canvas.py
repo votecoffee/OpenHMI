@@ -71,7 +71,7 @@ class CanvasImages:
         with self.store._lock:
             return self.store._db.execute('SELECT media_type,data FROM canvas_image WHERE id=?', (identifier,)).fetchone()
 
-    def validate(self, project):
+    def validate(self, project, supplied=()):
         layouts = [project.layout, *(screen.layout for screen in project.screens)]
         identifiers = {identifier for layout in layouts if layout
                        for identifier in (layout.background, *(item.image for item in layout.decorations.values()))
@@ -87,7 +87,7 @@ class CanvasImages:
                     identifiers.update(state.image for state in control.states if state.image)
         with self.store._lock:
             for identifier in identifiers:
-                if not self.store._db.execute('SELECT 1 FROM canvas_image WHERE id=?', (identifier,)).fetchone():
+                if identifier not in supplied and not self.store._db.execute('SELECT 1 FROM canvas_image WHERE id=?', (identifier,)).fetchone():
                     raise HTTPException(422, 'Screen references a canvas image missing from this project')
 
 

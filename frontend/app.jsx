@@ -24,6 +24,7 @@ import { RecipeTransferSettings } from './recipe-transfer-settings.jsx';
 import { ProjectHistory, MergeReview, exportCandidate } from './project-history.jsx';
 import { readCandidate, retainCandidate, editorIdentity, recoveryPrefix } from './recovery-cache.mjs';
 import { WorkspacePage } from './workspace.jsx';
+import { ControlPackages } from './control-packages.jsx';
 import { api, json, readRuntimeSnapshot } from './api.mjs';
 import { requireIdentitySnapshot, securitySessionPath } from './security-session.mjs';
 import { isRecipeSelection, recipeSelectionPath } from './recipe-selection.mjs';
@@ -211,7 +212,7 @@ function Builder({ initial, catalog }) {
     <div className="builder-guide"><p>Drop a control, select a tag, and apply your screen. No code required.</p>
       <div><button disabled={!canEdit} onClick={() => { clearTimeout(timer.current); save(latest.current); }}>Save draft</button>
         <button className="apply-button" onClick={apply} disabled={busy || !canEdit}>{busy ? 'Applying...' : 'Apply live'}</button>
-        <a href="/runtime" target="_blank" rel="noreferrer">Open live screen ↗</a><a href="/projects">Projects</a><a href="/revisions">Revisions</a><span>Editing: {scope}</span>
+        <a href="/runtime" target="_blank" rel="noreferrer">Open live screen ↗</a><a href="/projects">Projects</a><a href="/revisions">Revisions</a><a href="/control-packages">Control packages</a><span>Editing: {scope}</span>
         {!template && tab === 'screen' && <button type="button" disabled={!canEdit || !!recovery}
           onClick={() => changeLayout(!canvasData.root.props.layout)}>
           {canvasData.root.props.layout ? 'Switch to grid layout' : 'Enable freeform layout'}
@@ -408,7 +409,7 @@ function App({ initial, catalog }) {
     {live.plcHold && <p role="status" className="save-status">PLC connections are held. Review the project and use Apply live to enable its configured connections.</p>}
     {runtime ? <main className={currentScreen.layout && location.pathname === '/runtime' ? 'runtime canvas-runtime' : 'runtime'}><div className="runtime-bar"><span>Live screen / revision {active.revision}</span>
       <a href="/runtime">Overview</a><a href="/alarms">Alarms</a><a href="/recipes">Recipes</a><a href="/commands">Commands</a><a href="/activity">Activity</a><a href="/diagnostics">Diagnostics</a><a href="/revisions">Revisions</a><a href="/projects">Projects</a><a href="/">Edit screen</a></div>{!screenConnected && <p role="alert">Screen updates unavailable. Showing the last applied layout.</p>}
-      {location.pathname === '/revisions' ? <ProjectHistory /> : location.pathname === '/commands' ? <CommandConsole /> : location.pathname === '/activity' ? <ActivityConsole /> : location.pathname === '/diagnostics' ? <DiagnosticsConsole /> : location.pathname === '/projects' ? (session ? <WorkspacePage key={session.user?.name || 'anonymous'} /> : <p role="status">Confirming HMI identity before opening the project library.</p>) : location.pathname === '/security' ? <SecurityAdmin /> : ['/recipes', '/recipe-editor'].includes(location.pathname) ? <RecipeWorkspace edit={location.pathname === '/recipe-editor'} catalog={runtimeCatalog} /> : location.pathname === '/alarms' ? <AlarmConsole /> : <>
+      {location.pathname === '/control-packages' ? <ControlPackages /> : location.pathname === '/revisions' ? <ProjectHistory /> : location.pathname === '/commands' ? <CommandConsole /> : location.pathname === '/activity' ? <ActivityConsole /> : location.pathname === '/diagnostics' ? <DiagnosticsConsole /> : location.pathname === '/projects' ? (session ? <WorkspacePage key={session.user?.name || 'anonymous'} /> : <p role="status">Confirming HMI identity before opening the project library.</p>) : location.pathname === '/security' ? <SecurityAdmin /> : ['/recipes', '/recipe-editor'].includes(location.pathname) ? <RecipeWorkspace edit={location.pathname === '/recipe-editor'} catalog={runtimeCatalog} /> : location.pathname === '/alarms' ? <AlarmConsole /> : <>
         <nav ref={screenNavigation} className="screen-navigation" aria-label="HMI screens">{screens.filter(screen => !screen.popup).map(screen => <button key={screen.id} aria-pressed={currentScreen.id === screen.id} onClick={() => { setScreenId(screen.id); history.replaceState(null, '', `/runtime?screen=${encodeURIComponent(screen.id)}`); }}>{screen.title}</button>)}</nav>
         <ScreenView screen={currentScreen} config={config} />
         {visiblePopups.map(({ id, opener }) => <ScreenPopup key={id} screen={scopedScreen(active.project, id)} config={config}

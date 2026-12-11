@@ -9,8 +9,8 @@ from .binding_charts import validate_chart_control
 
 
 def create_binding_validator(application, security, canvas_images, web):
-    def validate_bindings(project: Project):
-        canvas_images.validate(project)
+    def validate_bindings(project: Project, *, supplied_images=()):
+        canvas_images.validate(project, supplied_images)
         validate_protocols(project, security)
         kinds, sources, routes = build_tag_index(project)
         validate_identity(project, security)

@@ -128,6 +128,8 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     web = Path(__file__).parent / "web"
 
     validate_bindings = create_binding_validator(application, security, canvas_images, web)
+    from .control_package_routes import add_control_package_routes
+    add_control_package_routes(app, store, canvas_images, security, validate_bindings)
 
     add_engineering_routes(app, store, application, security, web)
 
@@ -157,6 +159,7 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     @app.get('/diagnostics', include_in_schema=False)
     @app.get('/commands', include_in_schema=False)
     @app.get('/revisions', include_in_schema=False)
+    @app.get('/control-packages', include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(web / "index.html")
 

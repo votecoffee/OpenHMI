@@ -1,4 +1,5 @@
 import { projectDownloadPath } from '../frontend/project-download.mjs';
+import { packageExportRequest, packageImportRequest, isPackagePreview } from '../frontend/control-package-api.mjs';
 import { fetchWorkspaceBackup, isCompleteBackupZip, MAX_BACKUP_BYTES } from '../frontend/workspace-backup.mjs';
 import { isWorkspaceLibrary, isWorkspaceResult, readWorkspaceLibrary, createWorkspaceProject, openWorkspaceProject, importWorkspaceProject } from '../frontend/workspace-api.mjs';
 import { workspaceArtifactPath, isWorkspaceArtifactPage, readWorkspaceArtifacts } from '../frontend/workspace-api.mjs';
@@ -41,6 +42,11 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'control_packages') return {
+    export:packageExportRequest(request.snapshot,'overview',['level']),
+    import:packageImportRequest(request.snapshot,request.package,'overview'),
+    previews:(request.previews ?? []).map(data=>isPackagePreview(data,{project_instance:request.snapshot.project_instance,expected_revision:request.snapshot.draft_revision})),
+  };
   if (request.operation === 'command_activations') return request.replies.map(item =>
     isCommandActivation(item.data, item.expectedCommand));
   if (request.operation === 'python_worker') {

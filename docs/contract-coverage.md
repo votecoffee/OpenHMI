@@ -654,6 +654,19 @@ than an assumed runtime count. See the [failure record](pilot-acceptance.md#watc
 
 ## Next bounded work
 
+### Portable control packages
+
+Actual browser serializers produce strict export/import requests. Typed preview
+responses have Python/browser identity, revision, count and readiness checks.
+Real HTTP/SQL tests cover relative grouped/container placement, fresh IDs,
+locked decorations, secondary screens, nested UDT roots/members, selected
+translations, exact image bytes and explicit group/tag mapping. Unrelated UDT
+metadata, source image names and unused translations are excluded. Invalid
+types/versions/dependencies, stale requests, denied access, image corruption/budget
+and a forced SQL failure preserve draft/live state; inserted image rows roll back
+with the failed draft write. A headless download/preview/stage workflow proves
+that active state remains unchanged. Windows/controller proof remains separate.
+
 ### Worker command proposals
 
 Source HTTP/SQL/spawn checks exercise a distinct typed command reply with bounded,

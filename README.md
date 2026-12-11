@@ -689,6 +689,12 @@ Stop it with Ctrl+C.
 
 ## Architecture
 
+The designer's **Control packages** page now exports selected controls, canvas
+groups and placed UDT faceplates to portable JSON. Import previews tag/group
+mappings, includes required images/translations, and stages an atomic draft with
+fresh instance IDs. Apply remains a separate step. See
+[portable control packages](docs/control-packages.md) for format limits and usage.
+
 See [the live builder architecture](docs/architecture.md) for requirements and the
 Anvil, Puck and Craft.js assessment. Puck is the current editor foundation; Anvil
 informs the Python-focused development experience; Craft.js remains an alternative
@@ -759,6 +765,11 @@ design inspiration from Sergio's supervised scripting
 [host](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/host.rs)
 and [worker](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs).
 It is independently implemented in Python; no external code was copied.
+
+The [portable control-package workflow](docs/control-packages.md#design-credit)
+also draws on Sergio's [widget export/import guide](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/widget-export-import.md):
+human-readable versioned fragments and fresh imported identities. Its validation,
+mapping and atomic draft/asset integration are independently implemented for OpenHMI.
 
 Keep end-user workflows free of web implementation details. Prefer declarative
 bindings and common actions before requiring custom code. Keep drivers independent

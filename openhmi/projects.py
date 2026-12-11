@@ -174,6 +174,22 @@ class ProjectStore:
     def save(self, request):
         return self._update(request.expected_revision, request.project)
 
+    def stage_data(self, expected_revision, prepare):
+        """Stage a validated draft and its SQL assets in one rollback boundary.
+
+        The caller's preparation is data-only; this never applies a project or
+        invokes acquisition. Validation errors roll back assets and revision alike.
+        """
+        with self.transaction() as db:
+            state = self._read()
+            self.check_revision(state, expected_revision)
+            project = prepare(db, state['draft'])
+            if not same(state['draft'], project.model_dump()):
+                state['draft'] = project.model_dump()
+                state['draft_revision'] += 1
+            db.execute('UPDATE project SET state=? WHERE id=1', (encoded(state),))
+            return state
+
     def apply(self, request, validator=None, identity=('system', 'system')):
         return self._update(request.expected_revision, None, validator, identity, getattr(request, 'reason', 'Live apply'))
 
