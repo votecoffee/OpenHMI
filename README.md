@@ -813,6 +813,8 @@ Grid authoring/presentation and focused readout/annotation modules retain
 compatible legacy exports. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 when extending controls; saved-project and operator behavior remain unchanged.
 Scaled progress rendering now shares the existing process-control family.
+The server composition root also delegates browser-page and static-asset routes
+to a focused registrar, retaining lifecycle and resource ownership.
 
 Thank you to [Sergio Gallegos](https://github.com/sergiogallegos) and
 [OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI) for architectural and

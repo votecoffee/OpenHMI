@@ -1399,6 +1399,14 @@ not close hardware or operator acceptance gates.
      34 focused tests and the secured entry/progress workflow pass. Docs updated;
      Alpha 2 unchanged, source/offline only, no PLC or soak/native acceptance.
 
+136. Completed #32's remaining server route delegation: browser document/static
+     registration now has a focused owner, preserving server lifecycle/resource
+     composition. Baseline comparison confirms identical OpenAPI, 81 route entries,
+     index AST and 19 representative GET/HEAD responses. All thirteen page paths,
+     static/404/context/schema and canonical asset-failure cleanup checks pass;
+     19 focused tests plus designer/operator browser workflow pass. Docs updated;
+     Alpha 2 unchanged, source/offline only, no PLC or soak/native acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

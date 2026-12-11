@@ -203,8 +203,13 @@ paths, authorization, revision guards and lock ownership.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and
-  retains the live-apply boundary. `acquisition_routes.py` owns tag snapshots,
-  viewer leases and protected connection metadata. `control_routes.py` owns
+  retains the live-apply boundary.
+  `web_routes.py` registers the thirteen browser document paths and final static
+  mount at the original assembly point, using the server-owned web root. It does
+  not create runtime services or change authentication/cache/header policy;
+  document routes remain outside OpenAPI. Partial-assembly asset failures still
+  unwind through the server's lifecycle owner.
+  `acquisition_routes.py` owns tag snapshots, viewer leases and protected connection metadata. `control_routes.py` owns
   Python actions, button activation and value writes, retaining the command lock
   and journal reservation/dispatch/confirmation order. `control_contracts.py`
   shares request models and input families with project binding validation.

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
-from openhmi import server
+from openhmi import server, web_routes
 from openhmi.identity_publish import IdentityPublisher
 from openhmi.logix import RuntimeDriver
 from openhmi.projects import ProjectStore
@@ -59,7 +59,8 @@ class RuntimeLifecycleTests(unittest.TestCase):
                 events = []
                 resources = self.assembly_spies(stack, events)
                 failure = RuntimeError('Offline ' + label + ' assembly failure')
-                stack.enter_context(patch.object(server, symbol, side_effect=failure) if symbol
+                owner = web_routes if label == 'assets' else server
+                stack.enter_context(patch.object(owner, symbol, side_effect=failure) if symbol
                                     else patch.object(kind, 'configure', side_effect=failure))
                 with self.assertRaises(RuntimeError) as raised:
                     server.create_app()

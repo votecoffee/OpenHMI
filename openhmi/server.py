@@ -4,8 +4,7 @@ from pathlib import Path
 import logging
 import uuid
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from .web_routes import add_web_routes
 
 from .http_context import add_project_context_middleware
 from .application import Application
@@ -150,23 +149,7 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
 
     add_history_routes(app, historian, instance)
 
-    @app.get("/", include_in_schema=False)
-    @app.get("/runtime", include_in_schema=False)
-    @app.get("/alarms", include_in_schema=False)
-    @app.get("/recipes", include_in_schema=False)
-    @app.get("/recipe-editor", include_in_schema=False)
-    @app.get('/security', include_in_schema=False)
-    @app.get('/projects', include_in_schema=False)
-    @app.get('/activity', include_in_schema=False)
-    @app.get('/diagnostics', include_in_schema=False)
-    @app.get('/commands', include_in_schema=False)
-    @app.get('/revisions', include_in_schema=False)
-    @app.get('/control-packages', include_in_schema=False)
-    @app.get('/source-preview', include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(web / "index.html")
-
-    app.mount("/static", StaticFiles(directory=web), name="static")
+    add_web_routes(app, web)
     return app
 
 
