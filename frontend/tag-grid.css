@@ -1,4 +1,7 @@
 .hmi-tag-grid { align-items: stretch; }
+.tag-grid-quality button { min-height: 44px; font: inherit; }
+.tag-grid-problems { padding-inline-start: 24px; }
+.tag-grid-problems li { margin-block: 8px; overflow-wrap: anywhere; }
 .tag-grid-export { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tag-grid-export button { min-height: 44px; font: inherit; }
 .tag-grid-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

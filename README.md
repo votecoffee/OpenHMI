@@ -222,6 +222,8 @@ current highlight. It issues no commands and does not infer completion. See
 and Tag columns, per-row formatting and mandatory quality. A bad tag leaves
 healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
+Current source shows an all-row quality summary when unavailable rows are hidden
+by paging or search, with a read-only live review of the affected row names.
 Current source also offers **Allow row search** for local name/tag filtering,
 and **Allow name/tag sorting** for stable translated-name or logical-tag order.
 **Allow snapshot CSV export** adds a local download of matching rows across pages,

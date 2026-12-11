@@ -26,6 +26,26 @@ TAGS = [dict(name='Value', type='number', initial=12.5), dict(name='Ready', type
 class TagGridTests(unittest.TestCase):
     fixture = fixtures.SourceReconciliationTests.fixture
 
+    def test_all_row_quality_counts_duplicates_and_unavailable_types(self):
+        configured = TagGridControl.model_validate({**CONTROL, 'rows': [*ROWS, {**ROWS[0], 'id': 'duplicate'}]})
+        project = Project(title='Quality', controls=[configured], tags=TAGS)
+        live = dict(connected=True, values={'Value': 0, 'Ready': False, 'Code': ''},
+            samples={name: dict(quality='good') for name in ('Value', 'Ready', 'Code')})
+        stale = deepcopy(live); stale['samples']['Value']['quality'] = 'stale'
+        wrong = deepcopy(live); wrong['values']['Code'] = 17
+        missing = deepcopy(live); del missing['values']['Code']; del missing['samples']['Code']
+        pending = deepcopy(live); pending['samples']['Ready']['quality'] = 'pending'
+        result = frontend('tag_grid', control=configured.model_dump(), project=project.model_dump(),
+            lives=[live, stale, wrong, missing, pending, {**live, 'connected': False}],
+            catalog=dict(tags=[dict(name=item['name'], type=item['type']) for item in TAGS]))
+        self.assertEqual(result['problems'], [[], [{'id': 'value', 'problem': 'tagStale'}, {'id': 'duplicate', 'problem': 'tagStale'}],
+            [{'id': 'code', 'problem': 'badData'}], [{'id': 'code', 'problem': 'badData'}],
+            [{'id': 'ready', 'problem': 'tagWaiting'}], [{'id': row.id, 'problem': 'commLoss'} for row in configured.rows]])
+        self.assertNotIn('tag-grid-quality', result['html'][0])
+        self.assertIn('2 of 4 rows unavailable', result['html'][1])
+        self.assertIn('1 of 4 rows unavailable', result['html'][2])
+        self.assertEqual(Project.model_validate(result['project']).controls[0], configured)
+
     def test_export_contract_quality_formatting_escaping_and_defaults(self):
         legacy = TagGridControl.model_validate(CONTROL)
         self.assertNotIn('export_enabled', legacy.model_dump())

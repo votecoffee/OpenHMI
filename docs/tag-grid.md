@@ -23,6 +23,23 @@ text; numeric-looking strings retain their exact text. Strings longer than 2,000
 UTF-16 units are visibly truncated for display, without altering stored values.
 There are no editable cells, write actions, SQL queries or backend dataset calls.
 
+Current source also counts unavailable rows across the complete configured list,
+including other pages and rows hidden by search. The count is per row, so two
+aliases of one unavailable tag count as two affected rows. Missing, wrong-type,
+waiting, held, stale and disconnected samples cannot appear healthy in this count;
+zero, OFF and valid empty text are not faults. This is data quality, not an alarm
+count or an additional PLC health check.
+
+Activate the summary to review affected translated row names and quality categories.
+The read-only dialog updates from the same cached samples as the grid, including
+runtime loss and recovery, without changing search, sort, page or acquisition.
+It does not acknowledge alarms, edit values or request diagnostics. Healthy grids
+start without summary chrome; after an explicit review the recovered summary stays
+available until the grid unmounts, preserving close-button/Escape focus return.
+Changing row identities/order resets the review. Normal control visibility/enable
+conditions still apply. This source feature postdates Alpha 2; source snapshots
+remain inert.
+
 Paging buttons support keyboard/touch use and are local UI state; page selection
 resets on reload or row-identity/order/page-size changes. Inside a tab container,
 the selected page survives panel switches without keeping the hidden grid mounted;

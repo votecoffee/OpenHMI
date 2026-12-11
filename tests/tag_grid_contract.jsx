@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TagGrid, TagGridFields, GridSearchField, GridSortField, GridExportField } from '../frontend/tag-grid.jsx';
-import { gridRowReading } from '../frontend/grid-reading.jsx';
+import { gridRowReading, gridRowProblems } from '../frontend/grid-reading.jsx';
 import { gridSnapshotCsv } from '../frontend/grid-csv.mjs';
 import { Live } from '../frontend/live-quality.jsx';
 import { Localization } from '../frontend/localization.jsx';
@@ -43,6 +43,7 @@ export function tagGridContract(request) {
     <Live.Provider value={live}><TagGrid {...control} /></Live.Provider></Localization>);
   const ui = key => ({ on: 'ON', off: 'OFF', gridGood: 'Good' }[key] ?? key);
   return { edited: rows, columns, searchEdited, sortEdited, exportEdited,
+    problems: request.lives.map(live => gridRowProblems(request.control.rows, live).map(({ row, problem }) => ({ id: row.id, problem }))),
     csv: request.lives.map(live => gridSnapshotCsv(request.control.rows, gridColumns(request.control.columns), {
       read: row => gridRowReading(live, row, 'en', ui), label: row => request.labels?.[row.id] ?? row.label,
       unit: row => row.unit, heading: column => column.label, ui, sampleTime: row => live.samples?.[row.tag]?.timestamp,

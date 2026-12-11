@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Live, Quality } from './live-quality.jsx';
 import { useLocalization } from './localization.jsx';
 import { gridRowReading } from './grid-reading.jsx';
+import { GridQualitySummary } from './grid-quality.jsx';
 import { gridSnapshotCsv, downloadGridCsv } from './grid-csv.mjs';
 import { useGridPage } from './grid-page-state.jsx';
 import { gridColumns, gridColumnNames } from './grid-columns.mjs';
@@ -46,6 +47,7 @@ export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled =
     setSorting({ membership, key: direction ? key : '', direction });
   }
   return <article className="hmi-control hmi-tag-grid" data-control="tag_grid">
+    <GridQualitySummary id={id} label={label} rows={rows} />
     {search_enabled && <div className="tag-grid-search">
       <label>{ui('gridSearch')}<input type="search" value={query} maxLength={200}
         onChange={event => { setPage(0); setSearch({ membership, query: event.target.value }); }} /></label>

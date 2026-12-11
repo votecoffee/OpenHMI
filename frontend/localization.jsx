@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 export const uiText = {
+  gridUnavailableCount: '{count} of {total} rows unavailable', gridAllAvailable: 'All grid rows available',
+  gridQualityTitle: '{label}: row quality', gridQualityScope: 'All configured rows, including other pages and rows hidden by search. Uses cached data; no additional tag reads.',
   gridExportCsv: 'Export matching rows CSV', gridCsvPrepared: 'CSV prepared: {count} matching rows', gridCsvFailed: 'CSV could not be prepared. Try again.',
   gridSampleTime: 'Sample time (UTC)', gridExportTime: 'Export time (UTC)', gridValueClipped: 'Value truncated',
   gridSortBy: 'Sort by {column}',

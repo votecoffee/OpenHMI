@@ -1350,6 +1350,15 @@ not close hardware or operator acceptance gates.
      and preparation-error recovery without writes/saves. README/guide updated;
      Alpha 2 unchanged. Cached snapshot only, pilot offline, no PLC or soak.
 
+130. Added #26's all-configured-row quality summary so paging/search cannot hide
+     unavailable rows. A separate read-only component lists translated row names
+     and quality categories from cached data, counts aliases as rows and updates
+     through wrong-type/stale/runtime-loss/recovery states. Review retains healthy
+     focus return and closes on row-identity changes or grid removal. Saved schemas,
+     demand, values and project revisions stay unchanged. 39 focused tests and five
+     headless workflows pass, plus live-edit/dialog teardown checks. README/guide
+     updated; source only, Alpha 2 unchanged, no PLC or soak acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
