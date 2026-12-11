@@ -1478,6 +1478,15 @@ not close hardware or operator acceptance gates.
      reuse across controls/backgrounds. Docs updated; source only, Alpha 2
      unchanged, no PLC or soak.
 
+145. Delivered [#41](https://github.com/votecoffee/OpenHMI/issues/41)'s input
+     authoring separation: choices and UTC limit fields share a pure authoring
+     module, with compatible old exports and canonical palette imports. Moved
+     field and remaining protected runtime bodies match baseline. Seven focused
+     tests and the secured input browser workflow pass, including actual field
+     callbacks, strict typed choices/repair/capacity, Unicode/empty values, UTC
+     endpoints and backend allowlist/date/rebound checks. Existing date parsing
+     policy retained. Docs updated; source only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

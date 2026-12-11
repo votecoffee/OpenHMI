@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChoiceFields, DiscreteInput } from './discrete-input.jsx';
+import { DiscreteInput } from './discrete-input.jsx';
+import { ChoiceFields } from './input-fields.jsx';
 import { StateFields } from './machine-fields.jsx';
 import { ImageField } from './image-fields.jsx';
 import { ChartFields } from './chart-fields.jsx';

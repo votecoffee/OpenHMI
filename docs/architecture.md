@@ -207,6 +207,12 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/input-fields.jsx` owns choice-list and UTC limit authoring without
+  importing runtime inputs, permissions or API helpers. Palette factories import
+  the canonical fields; `discrete-input.jsx` and `edit-control.jsx` preserve their
+  original field exports. `utc-time.mjs` still owns conversions and the supported
+  epoch range. Protected runtime input bodies, revisions, permits and audited
+  dispatch stay unchanged in their existing modules.
 - `frontend/state-image.jsx` preserves existing exports as a compatibility facade.
   `image-fields.jsx` owns uploads, explicit candidate selection and state-image
   authoring, using the existing image picker/API owners. `image-controls.jsx` owns

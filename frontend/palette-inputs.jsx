@@ -1,6 +1,8 @@
 import React from 'react';
+import { DateTimeLimit } from './input-fields.jsx';
+import { MAX_UTC_EPOCH } from './utc-time.mjs';
 import { createNumericStepper } from './extensions/numeric-stepper.jsx';
-import { DateTimeLimit, EditControl, MAX_UTC_EPOCH, NumericInput, TextInput, TextArea, DateTimeInput, BarcodeInput } from './edit-control.jsx';
+import { EditControl, NumericInput, TextInput, TextArea, DateTimeInput, BarcodeInput } from './edit-control.jsx';
 
 export function createInputsPalette(catalog, fields) {
   const {

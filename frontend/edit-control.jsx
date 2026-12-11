@@ -5,14 +5,10 @@ import { useLocalization } from './localization.jsx';
 import { TouchEntry } from './touch-entry.jsx';
 import { writeControlValue } from './runtime-api.mjs';
 
-import { MAX_UTC_EPOCH, validUtcEpoch, utcFieldValue, formatUtcEpoch, readUtcField } from './utc-time.mjs';
+import { validUtcEpoch, utcFieldValue, formatUtcEpoch, readUtcField } from './utc-time.mjs';
 export { MAX_UTC_EPOCH, formatUtcEpoch } from './utc-time.mjs';
 
-export function DateTimeLimit({ label, value, onChange }) {
-  return <label>{label}<input type="datetime-local" step="1"
-    min={utcFieldValue(0)} max={utcFieldValue(MAX_UTC_EPOCH)} value={utcFieldValue(value)}
-    onChange={event => onChange(readUtcField(event.target.value))} /></label>;
-}
+export { DateTimeLimit } from './input-fields.jsx';
 
 export function EditControl(props) {
   const { id, tag, security_groups = [], puck, enabled_tag = '', instance_enabled_tag = '', text = false, multiline = false, barcode = false, dateTime = false, stepper = false, slider = false, sliderInteger = false } = props;
