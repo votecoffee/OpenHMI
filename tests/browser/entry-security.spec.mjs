@@ -274,7 +274,7 @@ test('machine state, bitfields, mode selection, stack lights and permissives use
     data.samples.ModeFeedback = { quality: 'stale', age_seconds: 4, error: 'Test feedback aged out' };
     data.samples.PilotMotorRunning = { quality: 'bad', error: 'Test permissive unavailable' };
     data.samples.StatusWord = { quality: 'stale', age_seconds: 4 };
-    await page.route('**/api/tags', route => route.fulfill({ json: data }));
+    await page.route('**/api/tags', route => fulfillProjectRead(route, { json: data }));
     await expect(state).toContainText('STALE DATA');
     await expect(mode.getByRole('button', { name: 'Manual', exact: true })).toBeDisabled();
     await expect(permissives.getByRole('listitem').filter({ hasText: 'Motor must be stopped' })).toContainText('BAD DATA');

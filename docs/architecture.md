@@ -207,6 +207,13 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx` forwards the identical legacy function. The latter keeps
   simple cached scalar/quality readouts together as one small family. Process
   renderers must not import the facade, palette/editor or audited write helpers.
+- `frontend/machine-state.jsx` is a compatibility facade. The machine palette
+  imports `machine-readouts.jsx`, `machine-fields.jsx` and `mode-selector.jsx`
+  directly. Readouts own state/bitfield/stack/permissive rendering and shared
+  state-value helpers; fields own authoring only. `machine-symbols.mjs` shares
+  the pure glyph catalog. Readout/editor bundles exclude security and audited
+  writes. Mode selection retains those dependencies, revision/permit guards and
+  explicit dispatch; backend authorization and value-write ownership stay intact.
 - `frontend/trend.jsx` retains history polling, query/capture/window state and
   live legend composition. `trend-fields.jsx` owns pen editing; the process palette
   imports it directly and `trend.jsx` keeps the identical compatibility export.

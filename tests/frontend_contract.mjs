@@ -26,12 +26,13 @@ const groupedEntries = {
     connections: '../frontend/engineering-connections.jsx', faceplates: '../frontend/engineering-faceplates.jsx',
     history: '../frontend/engineering-history.jsx' },
   trend_modules: { fields: '../frontend/trend-fields.jsx', samples: '../frontend/trend-samples.mjs', plot: '../frontend/trend-plot.jsx' },
+  machine_controls: { fields: '../frontend/machine-fields.jsx', readouts: '../frontend/machine-readouts.jsx', mode: '../frontend/mode-selector.jsx' },
 };
 if (Object.hasOwn(groupedEntries, request.operation)) {
   const entries = groupedEntries[request.operation];
   result.dependencies = Object.fromEntries(await Promise.all(Object.entries(entries).map(async ([tab, path]) => {
     const bundle = await build({ entryPoints: [fileURLToPath(new URL(path, import.meta.url))],
-      bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent' });
+      bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent', loader: { '.css': 'empty' } });
     return [tab, Object.keys(bundle.metafile.inputs)];
   })));
 }

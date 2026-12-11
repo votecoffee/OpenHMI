@@ -814,7 +814,8 @@ modules. Commands, screens, connections, faceplates and history settings each ow
 their panel state, with shared draft validation/update callbacks. Tag and faceplate
 editors share the UDT member editor; runtime and source previews use a pure catalog
 helper. Trend pen editing, sample calculations and SVG plotting also have separate
-owners. Existing compatibility exports and saved project behavior remain supported.
+owners. Machine readouts and palette fields are separate from protected mode
+selection. Existing compatibility exports and saved project behavior remain supported.
 See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 and [contract coverage](docs/contract-coverage.md) when extending the application.
 The server composition root delegates API, browser-page and static-asset routes

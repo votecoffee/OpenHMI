@@ -1,7 +1,9 @@
 import React from 'react';
 import { WebBrowser } from './web-browser.jsx';
 import { Workflow, WorkflowFields } from './workflow.jsx';
-import { Bitfield, BitfieldFields, MultiState, ModeSelector, PermissiveList, StackLight, StackLightFields, PermissiveFields } from './machine-state.jsx';
+import { Bitfield, MultiState, PermissiveList, StackLight } from './machine-readouts.jsx';
+import { BitfieldFields, StackLightFields, PermissiveFields } from './machine-fields.jsx';
+import { ModeSelector } from './mode-selector.jsx';
 import { Indicator } from './display-controls.jsx';
 import { AlarmIndicator } from './alarm-controls.jsx';
 import { ActionButton } from './action-button.jsx';

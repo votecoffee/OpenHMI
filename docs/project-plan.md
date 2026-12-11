@@ -1451,6 +1451,15 @@ not close hardware or operator acceptance gates.
      heartbeat gaps, source recovery/no replay and fit-width cursor alignment.
      Docs updated; Alpha 2 unchanged, offline source only, no PLC or soak.
 
+142. Delivered [#38](https://github.com/votecoffee/OpenHMI/issues/38)'s machine
+     control separation: field editors and read-only state/bitfield/stack/
+     permissive rendering no longer depend on protected mode writes. A compatible
+     facade preserves all nine exports; palette imports use canonical owners.
+     Moved bodies match baseline. Eleven focused contracts and two browser
+     workflows pass for saved fields, localization/quality/ranges, mode security,
+     revisions and feedback. Corrected an older synthetic tag response to include
+     required project identity. Docs updated; Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
