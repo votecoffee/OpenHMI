@@ -1432,6 +1432,15 @@ not close hardware or operator acceptance gates.
      delayed browse, faceplate/runtime and source snapshots. Docs updated; source
      only, Alpha 2 unchanged, no PLC or soak.
 
+140. Delivered [#36](https://github.com/votecoffee/OpenHMI/issues/36)'s remaining
+     engineering settings separation: commands, screens, connections, faceplates
+     and history have focused panels with a shared draft edit hook. The shell is
+     a stateless dispatcher; moved JSX/callback bodies match the baseline. Eight
+     contracts pass, including direct/dispatcher rendering, strict metadata round
+     trips and per-panel graphs. Five browser workflows pass for no-code commands,
+     draft ID/duplicate checks, metadata, faceplates, history and delayed browse.
+     Docs updated; Alpha 2 unchanged, offline source only, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

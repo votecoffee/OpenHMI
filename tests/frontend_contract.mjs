@@ -21,4 +21,14 @@ if (Object.hasOwn(rendererEntries, request.operation)) {
     bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent', loader: { '.css': 'empty' } });
   result.dependencies = Object.keys(bundle.metafile.inputs);
 }
+if (request.operation === 'engineering_panels') {
+  const entries = { commands: '../frontend/engineering-commands.jsx', screens: '../frontend/engineering-screens.jsx',
+    connections: '../frontend/engineering-connections.jsx', faceplates: '../frontend/engineering-faceplates.jsx',
+    history: '../frontend/engineering-history.jsx' };
+  result.dependencies = Object.fromEntries(await Promise.all(Object.entries(entries).map(async ([tab, path]) => {
+    const bundle = await build({ entryPoints: [fileURLToPath(new URL(path, import.meta.url))],
+      bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent' });
+    return [tab, Object.keys(bundle.metafile.inputs)];
+  })));
+}
 process.stdout.write(JSON.stringify(result));
