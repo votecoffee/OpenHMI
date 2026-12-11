@@ -175,6 +175,15 @@ response clears the error and retains the typed restore reason. Absent values
 and present JSON null/Boolean/array/object values remain supported. This checks
 the consumed response envelope; Python still owns complete project validation
 and reconstructs staged revisions from its stored history.
+
+Merge previews likewise validate the consumed project/change/conflict envelope,
+safe draft counter and Boolean completion flag. Conflict paths must be unique;
+returned choices must match those submitted, and completion must agree with the
+resolved conflicts. An invalid preview reports **Recovery comparison status**,
+removes the merge action and leaves local export, server-copy retention and
+**Keep editing locally** available. **Refresh comparison** retries and retains
+the recovery reason. This check does not reproduce merge computation in JavaScript;
+Python recomputes and validates the merge before any draft change.
 Exported applied revision JSON is for inspection; use history staging or a
 complete backup for restoration.
 

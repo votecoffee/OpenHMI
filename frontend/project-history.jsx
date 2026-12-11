@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { api, json } from './api.mjs';
-import { readProjectHistorySnapshot, readRevisionComparison } from './project-history-api.mjs';
+import { readProjectHistorySnapshot, readRevisionComparison, readMergePreview } from './project-history-api.mjs';
 import { SecurityContext, allowed } from './security.jsx';
 import { scanBrowserRecoveries, removeReviewedRecovery, recoveryPrefix } from './recovery-cache.mjs';
 import { BrowserRecoveryCleanup } from './recovery-cleanup.jsx';
@@ -36,7 +36,7 @@ export function MergeReview({ candidate, onAccepted, onClose }) {
   useEffect(() => {
     let stopped = false;
     setLoading(true);
-    api('/api/project/merge-preview', json('POST', { base: candidate.base, local: candidate.local, choices })).then(result => {
+    readMergePreview(candidate, choices).then(result => {
       if (!stopped) { setPreview(result); setMessage(''); }
     }).catch(error => { if (!stopped) { setPreview(null); setMessage(error.message); } }).finally(() => { if (!stopped) setLoading(false); });
     return () => { stopped = true; };
@@ -56,7 +56,7 @@ export function MergeReview({ candidate, onAccepted, onClose }) {
   return <div className="project-review-shade"><section role="dialog" aria-modal="true" aria-label="Recover editor changes" className="project-review">
     <h2>Recover editor changes</h2><p>Your local candidate remains separate from the server draft. Independent changes combine by object ID. Choose local or current for each overlap, then review the resulting changes. List order choices retain other additions.</p>
     <div className="operations-actions"><button onClick={() => exportCandidate(candidate)}>Export local recovery JSON</button><button disabled={busy || !!saved} onClick={preserve}>Save recovery copy on server</button><button disabled={busy} onClick={() => { setChoices({}); setRefreshGeneration(value => value + 1); }}>Refresh comparison</button><button disabled={busy} onClick={onClose}>Keep editing locally</button></div>
-    {saved && <p>Server recovery ID: {saved}</p>}{message && <p role="status">{message}</p>}
+    {saved && <p>Server recovery ID: {saved}</p>}{message && <p role="status" aria-label="Recovery comparison status">{message}</p>}
     {loading ? <p>Comparing against the current server draft…</p> : preview && <>
       <h3>Overlapping changes</h3>{!preview.conflicts.length && <p>No overlapping changes. Review the combined draft below.</p>}
       {preview.conflicts.map((item, index) => <fieldset key={item.path}><legend>{item.path}</legend><p>Base: {valueText(item.base)}</p>

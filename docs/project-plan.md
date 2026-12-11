@@ -1265,6 +1265,18 @@ not close hardware or operator acceptance gates.
      and unchanged revisions without writes. Python owns full project validation;
      #15 remains open, pilot offline, no PLC or soak testing.
 
+122. Reproduced a merge-review renderer crash from malformed conflict data. Added
+     a shared API preview reader/validator for consumed project/change/conflict
+     fields, safe counters, unique paths, submitted choices and completion coherence.
+     Invalid previews expose no merge action while retaining export and local
+     recovery options; valid refresh retains the reason. SQL/HTTP-to-JavaScript
+     and browser tests cover unresolved/resolved choices, malformed replies and
+     unchanged revisions. Python recomputes merges; #15 open, pilot offline,
+     no PLC or soak testing.
+     Next bounded runtime follow-up: investigate the Windows socket-reset callback
+     logged during browser connection close. The next workflow completed, but
+     transport cleanup acceptance is not established by this run.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
