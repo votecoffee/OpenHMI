@@ -48,7 +48,7 @@ class WorkspaceInventoryTests(unittest.TestCase):
         data = response.json()
         ArtifactPage.model_validate(data)
         rows = {item['file']: item for item in data['items']}
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), len(expected) + 2)
         self.assertEqual({rows[path.name]['kind'] for path in expected}, {kind for _, kind in RULES})
         self.assertTrue(all(rows[path.name]['project_entry_type'] == 'file' for path in expected))
         self.assertEqual(rows[orphan.name]['project_entry_type'], 'missing')

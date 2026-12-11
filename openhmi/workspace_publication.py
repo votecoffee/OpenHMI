@@ -12,6 +12,7 @@ class PublicationError(Exception):
 
 def companion_paths(target):
     return (target.with_suffix('.hold'), target.with_suffix('.handlers.py'),
+            target.with_suffix('.worker-handlers.py'),
             target.with_suffix('.recipe-users.json'),
             *(target.with_name(target.name + suffix) for suffix in ('-wal', '-shm', '-journal')))
 
@@ -54,7 +55,7 @@ def _rollback(published):
 
 def publish_project(temporary, target, extras):
     """Stage companions first; publish the fully closed database last."""
-    if any(path not in companion_paths(target)[:3] for path in extras):
+    if any(path not in companion_paths(target)[:4] for path in extras):
         raise ValueError('Unsupported project publication companion')
     published = []
     try:

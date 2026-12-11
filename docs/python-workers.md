@@ -2,8 +2,9 @@
 
 The first increments of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
 provide a source-level process host for trusted named JSON functions and opt-in
-HMI action/lifecycle integration. Launcher/workspace configuration, diagnostics UI,
-packaged qualification and a parent-authorized write bridge remain open.
+HMI action/lifecycle integration, source-launcher configuration and versioned
+project-library backups. Diagnostics/recovery UI, packaged qualification and a
+parent-authorized write bridge remain open.
 Existing `--handlers` modules still use `register(app)` inside the HMI process;
 they are not automatically isolated by this change.
 
@@ -12,8 +13,10 @@ they are not automatically isolated by this change.
 `script_host.py` owns one explicitly started spawn process and its private socket.
 `script_worker.py` loads a reviewed local file and calls `register_worker(registry)`
 in that child. Registered synchronous functions receive `(payload, context)` and
-return JSON values. The worker imports no HMI driver, security service or project
-store. There is no app/driver proxy, tag RPC or write capability in this protocol.
+return JSON values. The worker endpoint neither constructs nor receives an HMI
+driver, security service or project store. Spawn may import the launch module;
+that does not transfer its live service instances. There is no app/driver proxy,
+tag RPC or write capability in this protocol.
 
 `script_protocol.py` defines version-one strict messages, ready/action catalog,
 request correlation and context snapshots. Context contains project-instance ID,
@@ -80,13 +83,34 @@ Imports/backups never opt a project into execution. No IDE or hot reload is adde
 ## Source HMI opt-in
 
 Trusted source launch code can pass `worker_handlers=Path(...)` and an optional
-`worker_timeout=5.0` to `openhmi.server.create_app`. This is a local Python API,
-not a browser/project setting or a new launcher flag. Worker startup happens in
+`worker_timeout=5.0` to `openhmi.server.create_app`. These are local launch options,
+not browser/project settings. Worker startup happens in
 the app lifespan on a background thread. Startup errors or catalog-name conflicts
 are logged and reported as unavailable without preventing the rest of the HMI
 from starting. Shutdown closes the owned worker before other runtime resources.
-Connection-hold mode omits worker loading entirely. Imported projects do not opt
-into workers, and existing backup formats/configuration are unchanged.
+The source launcher also accepts `--worker-handlers PATH` and
+`--worker-timeout SECONDS` (positive and at most 300). For a persistent example:
+
+```powershell
+.\.venv\Scripts\openhmi.exe --project .local/worker-example/Line1.openhmi.sqlite3 --worker-handlers examples/worker_hmi.py --worker-timeout 5
+```
+
+The path is an explicit trust decision for local Python. The selected module
+applies only to the startup project. Switching retires its process and clears the
+selection; returning to the original project does not reload Python. A failed
+switch preserves the original worker. `--hold-connections` recovery suppresses
+both legacy and worker modules for the whole recovery session, including later
+project switches. Apply does not start a suppressed worker. Frozen launchers
+currently reject worker opt-in before opening project data; packaged worker
+support is not qualified yet.
+
+An imported project's `.hold` file is different from recovery mode: it holds
+PLC acquisition until Apply. After reviewing the saved Python, an explicit
+`--worker-handlers` selection on a new source launch may start that module while
+PLC acquisition stays held. This lets custom action bindings validate before
+Apply. Opening/importing the project alone never selects it. Direct source API
+callers can make the same deliberate choice with `reviewed_worker_on_hold=True`;
+the default `create_app(..., hold_connections=True)` still omits workers.
 
 Registered worker actions appear in the normal designer Action list after startup.
 The existing Python-action and button-activation endpoints dispatch them through
@@ -132,10 +156,40 @@ action button and Apply live. A click is recorded in Activity. The
 Do not point tests at an existing project library or infer packaged support from
 these source instructions.
 
+## Complete backups and reviewed restore
+
+Backups without worker code retain format version 1. A backup containing
+`worker-handlers.py` uses version 2, with the same SHA-256 file manifest and size
+limits. It may also contain the legacy `handlers.py` and recipe account file.
+Older OpenHMI builds, including the current public alpha, cannot import version 2.
+The browser framing guard accepts all five known members; server import still
+owns version, checksum and SQL validation.
+
+Import saves worker bytes beside the new database as
+`<project>.openhmi.worker-handlers.py`, marks them as Python for review, and holds
+PLC connections. The existing `handlers_saved_for_review` response flag covers
+either Python interface; response schemas are unchanged. Existing or uncertain
+companion files block replacement. A failed publication rolls back only its own
+unchanged files. No imported Python executes during validation or open.
+
+Export includes the selected worker file's current bytes, or the project's
+inactive review companion when no module is selected. Thus re-exporting a held
+import preserves its review copy. Optional review links are rejected rather than
+followed. The archive does not install dependencies or restore CLI timeout/path
+settings; record external dependencies and launch arguments with the deployment.
+The manifest checks stored bytes, not that disk source matches code already
+loaded in a running process. No hot reload occurs.
+
+After reviewing the restored source, stop the runtime and select that exact file
+with `--project <restored-database> --worker-handlers <reviewed-worker-file>` on
+the source launcher. Verify worker status/catalog while PLC acquisition remains
+held, then deliberately Apply when ready. Do not remove the connection-hold file
+to work around missing Python action bindings.
+
 ## Remaining integration
 
-Keep #17 open for launcher/workspace configuration and external-module backup
-semantics, visible diagnostics/recovery controls and frozen-process qualification.
+Keep #17 open for visible diagnostics/recovery controls and frozen-process
+qualification, including managed-launch/watchdog option forwarding.
 The compatibility policy remains explicit opt-in: `register(app)` is in-process;
 `register_worker(registry)` receives only JSON/context in the child. There is no
 automatic migration or hot reload. Any future tag/command API must keep writes

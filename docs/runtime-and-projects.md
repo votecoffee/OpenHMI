@@ -396,6 +396,10 @@ is retained, but a persistent hold prevents opening connections until a user
 explicitly applies the reviewed project. The Python entry file is saved alongside
 the database as `.handlers.py` for review, and is never executed on import/open.
 After review, select it explicitly with `openhmi --project PATH --handlers PATH`.
+Source worker modules use the separate `--worker-handlers PATH` option. A
+version-2 backup preserves them as `.worker-handlers.py` for review; opening the
+project does not execute them. See [worker launch and restore](python-workers.md)
+for explicit activation while imported PLC acquisition remains held.
 [Project revisions, comparison, staged rollback and merge recovery](project-recovery.md)
 are now available. Installer packaging remains M6 work.
 

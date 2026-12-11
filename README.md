@@ -659,11 +659,14 @@ If a saved screen uses a custom action, start with that handler module again.
 
 The [supervised computation-worker foundation](docs/python-workers.md) is now
 available to source contributors for named JSON functions, with deadlines,
-cancellation, bounded restarts and fault reporting. It is not yet wired into
-the standard launcher. Trusted source code can now opt in through
-`create_app(worker_handlers=...)` to expose worker actions in the designer,
+cancellation, bounded restarts and fault reporting. The source launcher accepts
+`--worker-handlers PATH --worker-timeout 5`, and source code can opt in through
+`create_app(worker_handlers=...)`, to expose worker actions in the designer,
 with parent-side permissions/audit and stale-result checks. Existing `--handlers`
 callbacks remain in-process; worker results never cause implicit tag writes.
+Worker backups use format version 2 and restore Python for review without
+executing it. Project switches retire the worker; recovery launches suppress
+startup Python. Worker support remains source-only pending packaged validation.
 
 The server binds to loopback. Without configured HMI security accounts it provides
 unsecured simulation actions; after bootstrap, mutations require HMI permissions.
@@ -737,7 +740,7 @@ guidance inspired by his [review skill](https://github.com/sergiogallegos/OpenWe
 and [review template](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/agents/review-template.md);
 no external code or template text was copied.
 
-The [Python worker host and source HMI integration](docs/python-workers.md#design-credit) also use
+The [Python worker host and launcher/lifecycle integration](docs/python-workers.md#design-credit) also use
 design inspiration from Sergio's supervised scripting
 [host](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/host.rs)
 and [worker](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs).

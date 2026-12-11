@@ -35,24 +35,32 @@ TABLES = {'security_group_style', 'alarm_shelf', 'project', 'recipe_entry', 'rec
 
 
 class ProjectWorkspace:
-    def __init__(self, path, handlers=None, recipe_users=None, *, hold_connections=False):
+    def __init__(self, path, handlers=None, recipe_users=None, *, hold_connections=False,
+                 worker_handlers=None, worker_timeout=5.0):
         self.path = Path(path).resolve()
         self.root = self.path.parent
         self.root.mkdir(parents=True, exist_ok=True)
         self.handlers, self.recipe_users = handlers, recipe_users
+        self.worker_handlers = Path(worker_handlers).resolve() if worker_handlers else None
+        self.worker_timeout = worker_timeout
         self.hold_connections = hold_connections
+        if hold_connections:
+            self.handlers = self.worker_handlers = None
         self.lock = asyncio.Lock()
         self.upload_lock = asyncio.Lock()
         self.mutation_slots = asyncio.BoundedSemaphore(4)
         self.stopping = False
         self.context = None
-        self.current = self._app(self.path, handlers)
+        self.current = self._app(self.path, self.handlers, worker_handlers=self.worker_handlers)
 
-    def _app(self, path, handlers=None):
+    def _app(self, path, handlers=None, *, worker_handlers=None):
         from .server import create_app
         hold = self.hold_connections or path.with_suffix('.hold').exists()
         legacy = path.with_suffix('.recipe-users.json')
-        app = create_app(path, handlers, legacy if legacy.exists() else self.recipe_users, hold_connections=hold)
+        options = {'worker_handlers': worker_handlers, 'worker_timeout': self.worker_timeout,
+                   'reviewed_worker_on_hold': hold and not self.hold_connections} if worker_handlers and not self.hold_connections else {}
+        app = create_app(path, None if self.hold_connections else handlers, legacy if legacy.exists() else self.recipe_users,
+                         hold_connections=hold, **options)
         app.state.release_connections = lambda: path.with_suffix('.hold').unlink(missing_ok=True)
         return app
 
@@ -69,7 +77,7 @@ class ProjectWorkspace:
         if self.path not in files:
             files.insert(0, self.path)
         return LibrarySnapshot(current=self.path.name, projects=[{'file': path.name, 'current': path == self.path} for path in files],
-                               handlers=bool(self.handlers), plc_hold=self.current.state.driver.plc_hold).model_dump()
+                               handlers=bool(self.handlers or self.worker_handlers), plc_hold=self.current.state.driver.plc_hold).model_dump()
 
     def export(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -81,6 +89,23 @@ class ProjectWorkspace:
             files = {'project.sqlite3': backup.read_bytes()}
             if self.handlers:
                 files['handlers.py'] = Path(self.handlers).read_bytes()
+            worker = self.worker_handlers or self.path.with_suffix('.worker-handlers.py')
+            if self.worker_handlers or worker.is_symlink() or worker.exists():
+                if not self.worker_handlers and worker.is_symlink():
+                    raise HTTPException(409, 'Worker review file is a link; review the project library before export')
+                remaining = MAX_BACKUP - 8192 - sum(len(data) for data in files.values())
+                if remaining < 0:
+                    raise HTTPException(413, 'Project exceeds the 256 MiB browser backup limit')
+                source = bytearray()
+                with worker.open('rb') as stream:
+                    while len(source) <= remaining:
+                        chunk = stream.read(min(65536, remaining + 1 - len(source)))
+                        if not chunk:
+                            break
+                        source.extend(chunk)
+                if len(source) > remaining:
+                    raise HTTPException(413, 'Worker source exceeds the remaining backup limit')
+                files['worker-handlers.py'] = bytes(source)
             legacy = self.path.with_suffix('.recipe-users.json')
             if legacy.exists():
                 files['recipe-users.json'] = legacy.read_bytes()
@@ -90,7 +115,8 @@ class ProjectWorkspace:
                 files['recipe-users.json'] = json.dumps(self.recipe_users).encode('utf-8')
             if sum(len(data) for data in files.values()) > MAX_BACKUP - 8192:
                 raise HTTPException(413, 'Project exceeds the 256 MiB browser backup limit')
-            manifest = {'format': 'OpenHMI-backup', 'version': 1, 'files': {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
+            manifest = {'format': 'OpenHMI-backup', 'version': 2 if 'worker-handlers.py' in files else 1,
+                        'files': {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
             output = BytesIO()
             with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
                 archive.writestr('manifest.json', json.dumps(manifest, indent=2))
@@ -110,13 +136,18 @@ class ProjectWorkspace:
             with zipfile.ZipFile(BytesIO(data)) as archive:
                 entries = archive.infolist()
                 names = [item.filename for item in entries]
-                if len(names) != len(set(names)) or not {'manifest.json', 'project.sqlite3'} <= set(names) or not set(names) <= {'manifest.json', 'project.sqlite3', 'handlers.py', 'recipe-users.json'}:
+                if len(names) != len(set(names)) or not {'manifest.json', 'project.sqlite3'} <= set(names) or not set(names) <= {'manifest.json', 'project.sqlite3', 'handlers.py', 'worker-handlers.py', 'recipe-users.json'}:
                     raise ValueError('Unexpected or duplicate backup entries')
                 if sum(item.file_size for item in entries) > MAX_BACKUP or archive.getinfo('manifest.json').file_size > 8192:
                     raise ValueError('Backup expands beyond the import limit')
                 manifest = json.loads(archive.read('manifest.json'))
-                if manifest.get('format') != 'OpenHMI-backup' or manifest.get('version') != 1:
+                if not isinstance(manifest, dict):
+                    raise ValueError('Backup manifest must be an object')
+                version = manifest.get('version')
+                if manifest.get('format') != 'OpenHMI-backup' or type(version) is not int or version not in (1, 2):
                     raise ValueError('Unsupported backup format')
+                if ('worker-handlers.py' in names) != (version == 2):
+                    raise ValueError('Worker backups require version 2 and a worker module')
                 files = {entry: archive.read(entry) for entry in names if entry != 'manifest.json'}
                 if manifest['files'] != {key: hashlib.sha256(value).hexdigest() for key, value in files.items()}:
                     raise ValueError('Backup checksum verification failed')
@@ -148,6 +179,8 @@ class ProjectWorkspace:
                 extras = {target.with_suffix('.hold'): b'Imported PLC connections require Apply live.\n'}
                 if 'handlers.py' in files:
                     extras[target.with_suffix('.handlers.py')] = files['handlers.py']
+                if 'worker-handlers.py' in files:
+                    extras[target.with_suffix('.worker-handlers.py')] = files['worker-handlers.py']
                 if 'recipe-users.json' in files:
                     extras[target.with_suffix('.recipe-users.json')] = files['recipe-users.json']
                 publish_project(temporary, target, extras)
@@ -160,7 +193,7 @@ class ProjectWorkspace:
             raise
         except (ValueError, KeyError, TypeError, sqlite3.Error, zipfile.BadZipFile, RuntimeError) as error:
             raise HTTPException(422, f'Invalid OpenHMI backup: {error}') from error
-        return ImportedProject(file=target.name, handlers_saved_for_review='handlers.py' in files, plc_hold=True).model_dump()
+        return ImportedProject(file=target.name, handlers_saved_for_review=bool({'handlers.py', 'worker-handlers.py'} & files.keys()), plc_hold=True).model_dump()
 
     def create(self, name, title):
         target = self.target(name)
@@ -216,7 +249,7 @@ class ProjectWorkspace:
             logging.exception('Project candidate startup failed')
             raise HTTPException(503, 'The requested project could not start. The current project remains open; review server logs before trying again.') from error
         previous = self.context
-        self.context, self.current, self.path, self.handlers = context, candidate, target, None
+        self.context, self.current, self.path, self.handlers, self.worker_handlers = context, candidate, target, None, None
         if previous:
             try:
                 await finish_cleanup(previous.__aexit__(None, None, None))

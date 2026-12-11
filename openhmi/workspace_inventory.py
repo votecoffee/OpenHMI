@@ -11,6 +11,7 @@ NAME_PATTERN = r'^[^/\\\x00]+$'
 RULES = (
     ('.openhmi.hold', 'connection_hold'),
     ('.openhmi.handlers.py', 'python_review'),
+    ('.openhmi.worker-handlers.py', 'python_review'),
     ('.openhmi.recipe-users.json', 'recipe_accounts'),
     ('.openhmi.sqlite3-wal', 'sqlite_wal'),
     ('.openhmi.sqlite3-shm', 'sqlite_shm'),

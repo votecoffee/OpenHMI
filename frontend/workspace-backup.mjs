@@ -1,7 +1,7 @@
 import { projectRequestHeaders } from './api.mjs';
 
 export const MAX_BACKUP_BYTES = 256 * 1024 * 1024;
-const allowedNames = new Set(['manifest.json', 'project.sqlite3', 'handlers.py', 'recipe-users.json']);
+const allowedNames = new Set(['manifest.json', 'project.sqlite3', 'handlers.py', 'worker-handlers.py', 'recipe-users.json']);
 const decoder = new TextDecoder('utf-8', { fatal: true });
 
 // Validate bounded ZIP framing only. Import owns manifest/checksum/SQL validation.
@@ -18,7 +18,7 @@ export async function isCompleteBackupZip(blob) {
     }
     if (end < 0 || tail.getUint16(end + 4, true) || tail.getUint16(end + 6, true)) return false;
     const count = tail.getUint16(end + 10, true), size = tail.getUint32(end + 12, true), offset = tail.getUint32(end + 16, true);
-    if (count < 2 || count > 4 || count !== tail.getUint16(end + 8, true) || size > 4096 || offset + size !== tailStart + end) return false;
+    if (count < 2 || count > allowedNames.size || count !== tail.getUint16(end + 8, true) || size > 4096 || offset + size !== tailStart + end) return false;
     const central = new DataView(await blob.slice(offset, offset + size).arrayBuffer());
     const names = new Set(), spans = [];
     let cursor = 0, unpacked = 0;

@@ -47,14 +47,16 @@ from .engineering_routes import add_engineering_routes
 
 
 def create_app(project_path: Path | None = None, handlers: Path | None = None, recipe_users=None, hold_connections=False,
-               *, worker_handlers: Path | None = None, worker_timeout: float = 5.0) -> FastAPI:
+               *, worker_handlers: Path | None = None, worker_timeout: float = 5.0,
+               reviewed_worker_on_hold: bool = False) -> FastAPI:
     lifecycle = RuntimeLifecycle()
     with lifecycle.building():
         return _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle,
-                           worker_handlers, worker_timeout)
+                           worker_handlers, worker_timeout, reviewed_worker_on_hold)
 
 
-def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle, worker_handlers, worker_timeout):
+def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycle, worker_handlers, worker_timeout,
+                reviewed_worker_on_hold):
     store = lifecycle.store = ProjectStore(project_path)
     driver = lifecycle.driver = RuntimeDriver()
     application = Application(driver)
@@ -66,7 +68,7 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     trends.configure(application.driver.project)
     if handlers:
         application.load_handlers(handlers)
-    if worker_handlers and not hold_connections:
+    if worker_handlers and (not hold_connections or reviewed_worker_on_hold):
         from .script_actions import ScriptActions
         lifecycle.scripts = application.script_actions = ScriptActions(worker_handlers, application,
                                                                       call_timeout=worker_timeout)

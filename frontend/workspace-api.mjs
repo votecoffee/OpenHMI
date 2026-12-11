@@ -2,6 +2,7 @@ import { api, json, readRuntimeSnapshot } from './api.mjs';
 
 const rules = [
   ['.openhmi.hold', 'connection_hold'], ['.openhmi.handlers.py', 'python_review'],
+  ['.openhmi.worker-handlers.py', 'python_review'],
   ['.openhmi.recipe-users.json', 'recipe_accounts'], ['.openhmi.sqlite3-wal', 'sqlite_wal'],
   ['.openhmi.sqlite3-shm', 'sqlite_shm'], ['.openhmi.sqlite3-journal', 'sqlite_journal'],
 ];

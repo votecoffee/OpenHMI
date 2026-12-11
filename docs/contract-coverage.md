@@ -66,7 +66,8 @@ uses real spawned processes for result correlation, registration/handler faults,
 invalid results, crashes, hung startup/actions, overload, cancellation, shutdown,
 restart budget/backoff and no replay. A controlled spawn-failure test verifies
 unstarted resource cleanup; an independent local ASGI app remains usable after
-a computation worker exits. Worker imports exclude driver/security/server modules.
+a computation worker exits. Worker endpoint imports exclude driver/security/server
+modules; spawn may import its launch entrypoint, but receives no live HMI services.
 
 `test_script_runtime.py` adds source HMI integration through real security, SQL
 activity and HTTP routes with spawned children. It covers authenticated context,
@@ -83,6 +84,16 @@ OS sandbox or hardware acceptance. Existing `--handlers` still execute in-proces
 The default HTTP request schemas remain unchanged; actual browser-helper receipt
 contracts continue to run in `test_http_context.py`. See
 [scope and remaining integration](python-workers.md).
+
+`test_worker_workspace.py` covers source-launcher options, early frozen/invalid
+configuration rejection, recovery omission, project-switch ownership and reviewed
+module startup while imported PLC acquisition stays held. Real SQL/HTTP backup
+round trips preserve version-2 worker bytes without executing imports; production
+browser helpers accept both the ZIP and worker review artifact. Corruption,
+version mismatch, collisions, link refusal and staged publication failure retain
+the no-replace contract. Version-1 backup and default launcher behavior retain
+their existing regression checks. This does not qualify frozen workers or the
+managed-package launcher.
 
 ## Delivered query contracts
 

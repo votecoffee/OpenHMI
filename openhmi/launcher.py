@@ -1,5 +1,6 @@
 """Local runtime entry point for source installs and the portable Windows package."""
 import argparse
+import math
 from contextlib import ExitStack, contextmanager
 from importlib.metadata import PackageNotFoundError, version
 import json
@@ -160,6 +161,9 @@ def main(argv=None):
                       help='Rehearse Windows logon and HMI group mapping; prompts for the test account password')
     parser.add_argument('--project', type=Path, default=default_project(), help='Database path; its folder is the project library')
     parser.add_argument('--handlers', type=Path, help='Trusted local Python action module loaded at startup')
+    parser.add_argument('--worker-handlers', type=Path, help='Trusted JSON computation module in a supervised process (source launcher only)')
+    parser.add_argument('--worker-timeout', type=float, default=5.0, metavar='SECONDS',
+                        help='Worker call deadline, greater than zero and at most 300 seconds (default 5)')
     parser.add_argument('--recipe-users', type=Path, default=None if getattr(sys, 'frozen', False) else Path('.local/recipe-users.json'), help='Optional legacy recipe account file')
     parser.add_argument('--port', type=int, default=8000, help='Local HTTP port (default 8000)')
     parser.add_argument('--log-dir', type=Path, help='Rotating log folder (default: logs inside the project library)')
@@ -169,6 +173,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error('Port must be between 1 and 65535')
+    if not math.isfinite(args.worker_timeout) or not 0 < args.worker_timeout <= 300:
+        parser.error('Worker timeout must be greater than zero and at most 300 seconds')
+    if args.worker_handlers and getattr(sys, 'frozen', False) and not args.hold_connections:
+        parser.error('Python workers are currently source-only; packaged worker qualification is pending')
     try:
         if args.self_check:
             print(json.dumps(self_check(), indent=2))
@@ -213,9 +221,11 @@ def main(argv=None):
             logging.info('OpenHMI %s; project=%s; logs=%s; URL=%s; stop with Ctrl+C', application_version(), project, logs, url)
             try:
                 handlers = None if args.hold_connections else args.handlers
+                worker_handlers = None if args.hold_connections else args.worker_handlers
                 if args.hold_connections:
                     logging.warning('Recovery launch: PLC connections held until Apply live; startup handlers omitted')
-                workspace = ProjectWorkspace(project, handlers, args.recipe_users, hold_connections=args.hold_connections)
+                options = {'worker_handlers': worker_handlers, 'worker_timeout': args.worker_timeout} if worker_handlers else {}
+                workspace = ProjectWorkspace(project, handlers, args.recipe_users, hold_connections=args.hold_connections, **options)
             except Exception:
                 logging.exception('Could not initialize project %s', project)
                 raise SystemExit(1)
