@@ -1,5 +1,54 @@
 # Runtime, screens and project lifecycle
 
+## Optional HTTP selector loop
+
+Current source supports an explicit launcher option:
+
+```powershell
+.\.venv\Scripts\openhmi.exe --project .local/Offline.openhmi.sqlite3 --hold-connections --http-loop selector
+```
+
+`auto` remains the default and delegates event-loop creation to Uvicorn. `selector`
+uses a separately owned `asyncio.Runner` and public `SelectorEventLoop`, closes it
+after server exit and clears its thread-local current loop. It does not patch
+Python, replace global policies or suppress callback errors. The option is logged
+at startup. Existing downloadable packages and managed-launcher configuration
+have not been qualified or updated for it.
+
+This is an optional HTTP-loop workaround, not a resolution of the recorded rare
+default-loop reset. On Windows, selector is limited to 512 sockets and has no
+asyncio pipe/subprocess support; these are [Python platform limits](https://docs.python.org/3.14/library/asyncio-platforms.html).
+Use `auto` when those capabilities are required. No general Python-handler or
+managed/frozen compatibility claim is made for the new option. The runner uses
+the [supported Python 3.11+ context API](https://docs.python.org/3.11/library/asyncio-runner.html#runner-context-manager).
+
+The finite source probe runs six loopback peer resets and two graceful closes,
+checks an actual project GET after every case, unchanged revisions, captured
+callback errors, tracked transport sockets, protocol count and loop shutdown:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify-http-disconnects.py --http-loop selector --work .local/http-disconnects/selector-run-1 --output .local/http-disconnects/selector-report-1.json
+```
+
+Choose a new work directory/report for each run; repeat with `--http-loop auto`
+and different paths to inspect the default loop. The probe rejects PLC transport
+and begins with a new project without PLC routes. Its error observer forwards
+normal diagnostics, never suppresses them. These are bounded offline checks, not
+load, endurance or native-package acceptance.
+
+On the build PC's Python 3.14.3/Uvicorn 0.54.0, both native loops passed all eight
+cases with follow-up HTTP, zero callback errors/open tracked sockets/remaining
+protocols and clean loop exit. The original rare reset did not recur. A separate
+controlled reference test of the installed Proactor cleanup confirmed that an
+injected shutdown reset skips socket close/detach/closed marking. That synthetic
+branch evidence is not a reproduction of the original native network trigger;
+its resource impact and default-loop remediation remain open in #15.
+The official [CPython 3.14.11 source](https://github.com/python/cpython/blob/v3.14.11/Lib/asyncio/proactor_events.py)
+contains a targeted `ConnectionError` guard around shutdown in that cleanup
+method. That interpreter has not been executed or packaged here. Qualifying a
+patched runtime with the same finite probe is the next step; source inspection
+alone does not qualify a replacement runtime or resolve the installed 3.14.3 case.
+
 ## Browser origin capabilities
 
 Viewer leases, editor recovery, canvas objects and publication-station identities

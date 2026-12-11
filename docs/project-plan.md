@@ -1277,6 +1277,19 @@ not close hardware or operator acceptance gates.
      logged during browser connection close. The next workflow completed, but
      transport cleanup acceptance is not established by this run.
 
+123. Investigated the Windows close callback with bounded offline evidence. A
+     controlled installed-code reference confirms shutdown reset can skip cleanup;
+     both native default/selector loops passed six reset/two graceful cases with
+     follow-up HTTP and no tracked sockets/protocols left open. The rare original
+     network trigger did not recur and remains unresolved. Added explicit source
+     `--http-loop selector` using a supported owned runner, keeping auto default
+     unchanged and documenting Windows limits. Runner/launcher/worker regressions
+     pass. Frozen/managed option qualification and default-loop remediation remain
+     open in #15; no PLC, load or soak testing.
+     Official CPython 3.14.11 source has the targeted cleanup guard. Next qualify
+     a patched runtime against the finite probe before any package/runtime update;
+     no installed interpreter was replaced in this increment.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

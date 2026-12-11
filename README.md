@@ -197,6 +197,12 @@ origins. Source-preview images require HTTPS or localhost for hash verification;
 the page reports an unavailable capability without crashing. See
 [browser capabilities](docs/runtime-and-projects.md#browser-origin-capabilities).
 
+Current source launches also offer an explicit `--http-loop selector` option for
+investigating Windows connection-close resets. The default is unchanged; selector
+has Windows socket/pipe/subprocess limits. See the [option and bounded disconnect
+probe](docs/runtime-and-projects.md#optional-http-selector-loop). Existing downloadable
+packages have not been rebuilt for this option.
+
 Use **Theme** for saved Standard, Dense or Touch density, Standard gray or Light
 gray surfaces, text scale and a station brand. **Apply live** publishes it across
 project screens. Alarm, quality

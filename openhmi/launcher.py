@@ -170,6 +170,8 @@ def main(argv=None):
     parser.add_argument('--hold-connections', action='store_true',
                         help='Open projects with PLC connections held until Apply live; omit startup handlers')
     parser.add_argument('--open-browser', action='store_true', help='Open the designer after this server starts')
+    parser.add_argument('--http-loop', choices=('auto', 'selector'), default='auto',
+                        help='HTTP event loop; selector is an explicit Windows disconnect workaround with socket/pipe limits')
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error('Port must be between 1 and 65535')
@@ -239,7 +241,9 @@ def main(argv=None):
             if args.open_browser:
                 threading.Thread(target=open_when_started, daemon=True).start()
             try:
-                server.run(sockets=[listener])
+                from .http_runtime import run_http_server
+                logging.info('HTTP event loop selection: %s', args.http_loop)
+                run_http_server(server, sockets=[listener], http_loop=args.http_loop)
             except KeyboardInterrupt:
                 # Uvicorn completes lifespan shutdown, then asyncio re-raises Ctrl+C.
                 # Treat that ordinary console stop as success in a frozen executable.
