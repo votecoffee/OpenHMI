@@ -1,14 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Live, Quality, tagValue } from './live-quality.jsx';
+import { Live, Quality } from './live-quality.jsx';
 import { useLocalization } from './localization.jsx';
-import { formatNumeric } from './control-common.jsx';
+import { gridRowReading } from './grid-reading.jsx';
+import { gridSnapshotCsv, downloadGridCsv } from './grid-csv.mjs';
 import { useGridPage } from './grid-page-state.jsx';
 import { gridColumns, gridColumnNames } from './grid-columns.mjs';
 import { filterGridRows } from './grid-search.mjs';
 import { sortGridRows } from './grid-sort.mjs';
 import './tag-grid.css';
 
-export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled = false, sort_enabled = false, columns: configuredColumns }) {
+export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled = false, sort_enabled = false, export_enabled = false, columns: configuredColumns }) {
   const live = useContext(Live), { text, ui, language } = useLocalization();
   const size = Number.isInteger(page_size) && page_size >= 1 && page_size <= 50 ? page_size : 10;
   const columns = gridColumns(configuredColumns);
@@ -25,8 +26,20 @@ export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled =
   const pages = Math.max(1, Math.ceil(matches.length / size));
   const page = Math.min(selected, pages - 1);
   const unitColumn = columns.some(column => column.key === 'unit');
+  const [exportFeedback, setExportFeedback] = useState(null);
+  useEffect(() => setExportFeedback(null), [membership, query, order.key, order.direction, export_enabled]);
+  const reading = row => gridRowReading(live, row, language.code, ui);
   const heading = column => text(`control.${id}.column.${column.key}`, column.label === gridColumnNames[column.key]
     ? ui({ name: 'gridName', value: 'gridValue', quality: 'gridQuality', unit: 'gridUnits', tag: 'gridTag' }[column.key]) : column.label);
+  function exportCsv() {
+    try {
+      const csv = gridSnapshotCsv(matches, columns, { read: reading, label: rowLabel,
+        unit: row => text(`control.${id}.row.${row.id}.unit`, row.unit), heading, ui,
+        sampleTime: row => live.samples?.[row.tag]?.timestamp, exportedAt: new Date().toISOString() });
+      downloadGridCsv(csv, id);
+      setExportFeedback({ key: 'gridCsvPrepared', count: matches.length });
+    } catch { setExportFeedback({ key: 'gridCsvFailed' }); }
+  }
   function sort(key) {
     setPage(0);
     const direction = order.key !== key || !order.direction ? 'ascending' : order.direction === 'ascending' ? 'descending' : '';
@@ -49,11 +62,7 @@ export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled =
           : heading(column)}</th>;
       })}</tr></thead>
       <tbody>{matches.length === 0 && <tr><td colSpan={columns.length}>{ui('gridNoMatches')}</td></tr>}{matches.slice(page * size, (page + 1) * size).map(row => {
-        const sample = tagValue(live, row.tag, row.value_type);
-        const clipped = sample.valid && row.value_type === 'string' && sample.value.length > 2000;
-        const value = !sample.valid ? '—' : row.value_type === 'number' ? formatNumeric(sample.value, row.decimals, language.code)
-          : row.value_type === 'boolean' ? ui(sample.value ? 'on' : 'off')
-            : sample.value.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, '') + (clipped ? '…' : '');
+        const { sample, clipped, value } = reading(row);
         return <tr key={row.id} data-row-id={row.id}>{columns.map(column => column.key === 'name'
           ? <th key={column.key} scope="row">{text(`control.${id}.row.${row.id}.label`, row.label)}</th>
           : <td key={column.key} data-column={column.key}>{column.key === 'value' ? <><span className="tag-grid-value">{value}</span> {sample.valid && !unitColumn && text(`control.${id}.row.${row.id}.unit`, row.unit)}{clipped && <small> ({ui('gridTruncated')})</small>}</>
@@ -63,6 +72,8 @@ export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled =
     <nav aria-label={text(`control.${id}.label`, label)}><button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>{ui('gridPrevious')}</button>
       <span>{ui('gridPage', { page: page + 1, count: pages })}</span>
       <button type="button" disabled={page === pages - 1} onClick={() => setPage(page + 1)}>{ui('gridNext')}</button></nav>
+    {export_enabled && <div className="tag-grid-export"><button type="button" disabled={!matches.length} onClick={exportCsv}>{ui('gridExportCsv')}</button>
+      {exportFeedback && <span role="status">{ui(exportFeedback.key, { count: exportFeedback.count })}</span>}</div>}
   </article>;
 }
 
@@ -88,4 +99,8 @@ export function GridSearchField({ value = false, onChange }) {
 
 export function GridSortField({ value = false, onChange }) {
   return <label><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} />Allow name/tag sorting</label>;
+}
+
+export function GridExportField({ value = false, onChange }) {
+  return <label><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} />Allow snapshot CSV export</label>;
 }

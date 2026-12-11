@@ -67,7 +67,30 @@ acquisition is caused by sorting. The saved `sort_enabled` defaults to false and
 omitted for legacy hashes; true needs a current runtime. Source snapshots stay
 inert. Sorting and search both postdate the published Alpha 2 binaries.
 
-General JSON/SQL datasets, arbitrary column types, live-value sorting, exports and editable
+Enable **Allow snapshot CSV export** in current source to show **Export matching
+rows CSV**. It downloads all matching rows across pages in the current sort order,
+using the visible columns and translated headings, labels, units and formatted
+values. Hidden Tag/Units columns are not added; units already shown beside a value
+stay with it. Each row also records sample time (UTC, blank if unavailable), the
+common export time (UTC) and whether its text was truncated.
+
+This is a browser-cached snapshot at the click, not a synchronized PLC sample,
+historian query, raw typed dataset or backup. Zero, OFF and numeric-looking text
+remain readable; bad/stale/disconnected values export blank with explicit quality.
+Text shares the display's 2,000 UTF-16-unit limit with a truncation marker/flag.
+CSV uses UTF-8 with a BOM, quoted cells and CRLF rows. Text beginning with potential
+spreadsheet formula characters is prefixed with an apostrophe, including negative
+formatted numbers; spreadsheet import settings still determine inferred types.
+No-match disables export. Preparation errors show retry feedback; "CSV prepared"
+does not confirm that the browser saved a file to disk.
+
+Export performs no server query, write, project save or new acquisition. The
+engineer enables it for already visible cached data; no new security permission
+or hidden data access is introduced. `export_enabled` defaults to false and is
+omitted for legacy hashes; true requires a current runtime. Source snapshots remain
+inert. Export, search and sorting all postdate Alpha 2.
+
+General JSON/SQL datasets, arbitrary column types, live-value sorting and editable
 tables remain separate features. This control does not expose HMI internal tables
 or create a general query API. These features are outside the scoped built-in
 grid/tab/workflow contract delivered in #22.

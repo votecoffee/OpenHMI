@@ -1,5 +1,7 @@
 """Typed tag dataset, actual settings/rendering and SQL/HTTP rejection boundaries."""
 from copy import deepcopy
+import csv
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -23,6 +25,40 @@ TAGS = [dict(name='Value', type='number', initial=12.5), dict(name='Ready', type
 
 class TagGridTests(unittest.TestCase):
     fixture = fixtures.SourceReconciliationTests.fixture
+
+    def test_export_contract_quality_formatting_escaping_and_defaults(self):
+        legacy = TagGridControl.model_validate(CONTROL)
+        self.assertNotIn('export_enabled', legacy.model_dump())
+        self.assertEqual(legacy.model_dump(), TagGridControl.model_validate({**CONTROL, 'export_enabled': False}).model_dump())
+        configured = TagGridControl.model_validate({**CONTROL, 'export_enabled': True})
+        project = Project(title='CSV', controls=[configured], tags=TAGS)
+        live = dict(connected=True, values={'Value': 0, 'Ready': False, 'Code': '0012'},
+            samples={name: dict(quality='good', timestamp='2026-12-11T14:00:00-05:00') for name in ('Value', 'Ready', 'Code')})
+        stale = deepcopy(live); stale['samples']['Value']['quality'] = 'stale'
+        long = deepcopy(live); long['values']['Code'] = '文' * 2001
+        formula = deepcopy(live); formula['values']['Code'] = '\t=1+1'
+        quoted = deepcopy(live); quoted['values']['Code'] = '设备,"quoted"\nline'
+        empty = deepcopy(live); empty['values']['Code'] = ''
+        result = frontend('tag_grid', control=configured.model_dump(), project=project.model_dump(),
+            lives=[live, stale, long, formula, quoted, {**live, 'connected': False}, empty],
+            labels={'value': '=unsafe'}, catalog=dict(tags=[dict(name=item['name'], type=item['type']) for item in TAGS]))
+        tables = [list(csv.reader(StringIO(raw.lstrip('\ufeff')))) for raw in result['csv']]
+        self.assertEqual(tables[0][1][:3], ["'=unsafe", '0.00 bar', 'Good'])
+        self.assertEqual(tables[0][2][1], 'OFF'); self.assertEqual(tables[0][3][1], '0012')
+        self.assertEqual(tables[0][1][-3:], ['2026-12-11T19:00:00.000Z', '2026-12-11T20:00:00.000Z', 'false'])
+        self.assertEqual(tables[1][1][1:3], ['', 'tagStale'])
+        self.assertEqual(tables[2][3][1], '文' * 2000 + '…'); self.assertEqual(tables[2][3][-1], 'true')
+        self.assertEqual(tables[3][3][1], "'\t=1+1")
+        self.assertEqual(tables[4][3][1], '设备,"quoted"\nline')
+        self.assertTrue(all(row[1] == '' and row[2] == 'commLoss' for row in tables[5][1:]))
+        self.assertEqual(tables[6][3][1:3], ['', 'Good'])
+        self.assertIs(result['exportEdited'], True)
+        self.assertEqual(Project.model_validate(result['project']).controls[0], configured)
+        self.assertTrue(result['resolved']['export_enabled'])
+        self.assertEqual(referenced_tags(configured.model_dump()), referenced_tags(legacy.model_dump()))
+        for bad in ('true', 1, None):
+            with self.subTest(value=bad), self.assertRaises(ValidationError):
+                TagGridControl.model_validate({**CONTROL, 'export_enabled': bad})
 
     def test_sort_contract_static_translated_names_stable_ties_and_defaults(self):
         legacy = TagGridControl.model_validate(CONTROL)
@@ -120,7 +156,7 @@ class TagGridTests(unittest.TestCase):
     def test_sql_http_binding_source_and_readonly_boundary(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         app, client, _, _, _, _ = self.fixture(root)
-        configured = {**CONTROL, 'search_enabled': True, 'sort_enabled': True, 'columns': [dict(key=key, label=label) for key, label in
+        configured = {**CONTROL, 'search_enabled': True, 'sort_enabled': True, 'export_enabled': True, 'columns': [dict(key=key, label=label) for key, label in
             [('value', 'Reading'), ('name', 'Name'), ('quality', '状态'), ('unit', 'Units'), ('tag', 'Tag')]]}
         project = dict(title='Grid', controls=[configured], tags=TAGS)
         before = app.state.store.snapshot()

@@ -1,4 +1,6 @@
 .hmi-tag-grid { align-items: stretch; }
+.tag-grid-export { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag-grid-export button { min-height: 44px; font: inherit; }
 .tag-grid-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tag-grid-search label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tag-grid-search input { min-width: 0; width: 18ch; max-width: 100%; min-height: 44px; font: inherit; }

@@ -28,6 +28,7 @@ class TagGridControl(ControlBase):
     rows: list[TagGridRow] = Field(min_length=1, max_length=200)
     search_enabled: bool = False
     sort_enabled: bool = False
+    export_enabled: bool = False
     columns: list[TagGridColumn] = Field(default_factory=default_columns, min_length=3, max_length=5)
 
     @model_serializer(mode='wrap')
@@ -37,6 +38,8 @@ class TagGridControl(ControlBase):
             data.pop('search_enabled', None)  # Preserve pre-search project/source hashes.
         if not self.sort_enabled:
             data.pop('sort_enabled', None)
+        if not self.export_enabled:
+            data.pop('export_enabled', None)
         if self.columns == default_columns():
             data.pop('columns', None)  # Preserve existing grid source hashes.
         return data

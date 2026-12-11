@@ -224,7 +224,9 @@ healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
 Current source also offers **Allow row search** for local name/tag filtering,
 and **Allow name/tag sorting** for stable translated-name or logical-tag order.
-Both preserve acquisition/quality and are off by default;
+**Allow snapshot CSV export** adds a local download of matching rows across pages,
+with displayed formatting, quality and sample/export times.
+These options preserve acquisition/quality and are off by default;
 the published Alpha 2 binaries predate these additions.
 
 In freeform layout, **Pack into tabs** groups selected controls into named panels.

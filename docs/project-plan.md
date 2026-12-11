@@ -1340,6 +1340,16 @@ not close hardware or operator acceptance gates.
      column/option/locale checks pass. README/guide updated; Alpha 2 unchanged.
      General data/value sorting remains separate; pilot offline, no PLC or soak.
 
+129. Added #25's optional local grid snapshot CSV: all matching rows across pages
+     retain current sort/visible columns, translated formatting, explicit quality,
+     UTC sample/export times and clipping status. Stale/unavailable values are
+     blank; CSV quotes/Unicode and spreadsheet-formula escaping are covered.
+     Extracted shared grid reading/CSV modules; no server query or new acquisition.
+     Strict true/default-false hash and actual palette/SQL/source/UDT contracts,
+     38 focused tests and four headless workflows pass, including real downloads
+     and preparation-error recovery without writes/saves. README/guide updated;
+     Alpha 2 unchanged. Cached snapshot only, pilot offline, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
