@@ -3,7 +3,7 @@
 The first increments of [#17](https://github.com/votecoffee/OpenHMI/issues/17)
 provide a source-level process host for trusted named JSON functions and opt-in
 HMI action/lifecycle integration, source-launcher configuration and versioned
-project-library backups. Diagnostics/recovery UI, packaged qualification and a
+project-library backups, plus protected Diagnostics recovery. Packaged qualification and a
 parent-authorized write bridge remain open.
 Existing `--handlers` modules still use `register(app)` inside the HMI process;
 they are not automatically isolated by this change.
@@ -46,7 +46,7 @@ failures are marked uncertain: trusted code may have performed side effects
 before failing. Never automatically replay the call, even after a restart.
 Cancellation detected before dispatch reports `uncertain=False`.
 
-`ScriptHost.start()` is explicit, including after a fault. The default lifetime budget is
+Worker recovery is explicit, including after a fault. The default lifetime budget is
 one initial attempt plus two restarts, with exponential backoff from 0.25 seconds
 to at most 30 seconds. Both budget and backoff are enforced; reading `status()`
 does not restart or perform IPC. Restart re-executes module initialization, so
@@ -140,9 +140,44 @@ standard action button does not render the returned JSON as a display.
 When opted in, `GET /api/python-worker` exposes cached lifecycle/catalog/error
 state with the existing diagnostics permission (or security-administrator access).
 It omits the module path, user callback exception text and result data. The HTTP
-status endpoint never starts/restarts a worker. The standard Diagnostics page is
-not yet wired to it. Faulted actions retain their catalog entries and fail before
-dispatch on subsequent attempts; restart the source runtime for recovery for now.
+status endpoint never starts/restarts a worker. The Diagnostics page shows phase,
+attempts, remaining starts, backoff, configured actions and the pinned source hash.
+Faulted actions retain their catalog entries and fail before dispatch on subsequent
+attempts. Status errors retain readable data with a warning and disable recovery;
+access denial clears worker data. Passive polling never retries a recovery request.
+
+## Explicit recovery in Diagnostics
+
+With `project.edit` permission, use **Restart Python worker** for an eligible
+faulted worker. An optional recovery note is recorded in Activity. The parent
+requires the current project instance, active revision and attempt count, checks
+the lifetime budget/backoff, and journals dispatch before process creation.
+Concurrent recovery or operator-action requests are rejected without a queue.
+The Apply lock covers authorization and spawn, not the module's initialization;
+completion rechecks project and operator identity. Lost/invalid acknowledgements
+keep their operation ID visible even after healthy status polling resumes.
+Inspect Activity before making another explicit attempt.
+
+Recovery re-executes initialization and registration, not the previous action.
+Keep unreconciled equipment effects out of import/registration code. A prepared
+denial or journal failure creates no process and consumes no attempt. Once
+dispatched, a failed or unconfirmed recovery remains uncertain. An exhausted
+budget, closed host or invalid source configuration requires a deliberate runtime
+relaunch rather than resetting the budget from the browser.
+
+The HMI adapter pins the selected module's SHA-256 at initial startup. Recovery
+rejects changed/unavailable source. The child checks the bytes again before
+compiling them directly, bypassing stale timestamp-based bytecode caches. A
+changed registration catalog closes the replacement without changing the old
+configured catalog. Both cases require review and runtime relaunch; recovery is
+not Python hot reload. This pins the selected file, not imported dependencies or
+the OS environment, and is not a security sandbox.
+
+`GET /api/python-worker` has a canonical strict status model shared with browser
+compatibility tests. `POST /api/python-worker/restart` accepts only the pinned
+project instance, expected revision/attempt count and optional note. It cannot
+select another source path. Clients preserve audit receipts and never retry the
+POST automatically; stale reads cannot overwrite a newer recovery confirmation.
 
 To try a disposable, in-memory HMI with no PLC connection, from the source repo:
 
@@ -188,8 +223,9 @@ to work around missing Python action bindings.
 
 ## Remaining integration
 
-Keep #17 open for visible diagnostics/recovery controls and frozen-process
-qualification, including managed-launch/watchdog option forwarding.
+Keep #17 open for frozen-process qualification and managed-launch/watchdog option
+forwarding. Cold-start timing must be qualified on that build; source functional
+tests are not proof of frozen startup within the default five-second deadline.
 The compatibility policy remains explicit opt-in: `register(app)` is in-process;
 `register_worker(registry)` receives only JSON/context in the child. There is no
 automatic migration or hot reload. Any future tag/command API must keep writes

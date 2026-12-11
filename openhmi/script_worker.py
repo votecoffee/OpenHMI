@@ -1,6 +1,8 @@
 """Spawned trusted Python computation endpoint; no HMI services are imported."""
 
 import importlib.util
+import hashlib
+from pathlib import Path
 import sys
 import time
 
@@ -20,7 +22,7 @@ class WorkerRegistry:
         self._actions[name] = (action, callback)
 
 
-def worker_main(connection, path):
+def worker_main(connection, path, source_sha256=None):
     connection.setblocking(False)
     try:
         registry = WorkerRegistry()
@@ -30,7 +32,14 @@ def worker_main(connection, path):
                 raise ValueError('Unable to load worker module')
             module = importlib.util.module_from_spec(spec)
             sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
+            if source_sha256 is None:
+                spec.loader.exec_module(module)
+            else:
+                source = Path(path).read_bytes()
+                if hashlib.sha256(source).hexdigest() != source_sha256:
+                    raise ValueError('Worker source identity changed')
+                # Compile the verified bytes, not a timestamp-based bytecode cache.
+                exec(compile(source, path, 'exec'), module.__dict__)
             module.register_worker(registry)
             actions = dict(registry._actions)
             send_message(connection, Ready(version=1, kind='ready',

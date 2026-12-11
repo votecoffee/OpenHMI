@@ -95,6 +95,22 @@ the no-replace contract. Version-1 backup and default launcher behavior retain
 their existing regression checks. This does not qualify frozen workers or the
 managed-package launcher.
 
+`test_script_recovery.py` checks canonical status models and production browser
+recovery payloads through real SQL/security/HTTP routes and spawned children.
+It covers permission/project/revision/attempt guards, backoff/budget, journal
+failure, concurrent recovery, source/catalog changes and stale completion, with
+startup/action counters proving that recovery does not replay a callback.
+`test_script_host.py` additionally checks source-digest rejection before execution
+and verified-byte compilation despite a stale `.pyc`. The functional recovery
+fixture uses a 15-second startup allowance; production defaults and dedicated
+deadline/hang tests remain unchanged.
+
+Headless `python-worker.spec.mjs` cases use injected status/recovery replies for
+malformed-data retention, protected request serialization, persistent uncertain
+receipts, explicit subsequent attempts, late-read suppression and denial clearing.
+They are UI evidence, distinct from the real-process backend checks; neither
+qualifies frozen startup, OS/domain identity or controller behavior.
+
 ## Delivered query contracts
 
 Command buttons and the transaction console now use `command-api.mjs`. Existing

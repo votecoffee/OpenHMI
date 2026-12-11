@@ -2,6 +2,9 @@
 
 from contextlib import contextmanager
 import logging
+import hashlib
+from threading import Lock
+import time
 
 from fastapi import HTTPException
 
@@ -15,15 +18,29 @@ class ScriptActions:
         self.application = application
         self._catalog = ()
         self._error = None
+        self._source_sha256 = None
+        self._recovery_error = None
+        self._recovery_gate = Lock()
+
+    def _digest(self):
+        if not self.host.path.is_file():
+            raise ValueError('Worker source must be a regular file')
+        with self.host.path.open('rb') as source:
+            return hashlib.file_digest(source, 'sha256').hexdigest()
+
+    def _accept_catalog(self):
+        catalog = tuple((item['name'], item['label']) for item in self.host.status()['actions'])
+        if {item[0] for item in catalog}.intersection(item['name'] for item in self.application.actions(include_workers=False)):
+            raise ValueError('Worker action conflicts with an existing action')
+        if self._catalog and sorted(self._catalog) != sorted(catalog):
+            raise ValueError('Worker action catalog changed')
+        self._catalog = catalog
 
     def start(self):
         try:
-            self.host.start()
-            catalog = self.host.status()['actions']
-            if {item['name'] for item in catalog}.intersection(
-                    item['name'] for item in self.application.actions(include_workers=False)):
-                raise ValueError('Worker action conflicts with an existing action')
-            self._catalog = tuple((item['name'], item['label']) for item in catalog)
+            self._source_sha256 = self._digest()
+            self.host.start(source_sha256=self._source_sha256)
+            self._accept_catalog()
             self._error = None
         except Exception:
             self._error = 'Worker startup unavailable; check the runtime log'
@@ -40,10 +57,56 @@ class ScriptActions:
         return any(action == name for action, _ in self._catalog)
 
     def status(self):
-        return {**self.host.status(), 'catalog': self.actions(), 'startup_error': self._error}
+        state = self.host.status()
+        remaining = max(0, self.host.restart_limit + 1 - state['attempts'])
+        delay = max(0.0, min(30.0, state['retry_at'] - time.monotonic()))
+        return {**state, 'catalog': self.actions(), 'startup_error': self._error,
+                'source_sha256': self._source_sha256, 'recovery_error': self._recovery_error,
+                'restart_limit': self.host.restart_limit, 'remaining_attempts': remaining,
+                'retry_after_seconds': delay,
+                'can_restart': bool(state['phase'] == 'fault' and remaining and not delay
+                                    and self._source_sha256 and not self._recovery_error
+                                    and not self._recovery_gate.locked())}
+
+    def recover(self, expected_attempts, spawn_guard):
+        if not self._recovery_gate.acquire(blocking=False):
+            raise HTTPException(409, 'Python worker recovery is already in progress')
+        try:
+            state = self.status()
+            if state['attempts'] != expected_attempts or state['phase'] != 'fault':
+                raise HTTPException(409, 'Worker state changed. Refresh diagnostics before recovery.')
+            if not state['remaining_attempts'] or state['retry_after_seconds'] > 0 or not self._source_sha256 or self._recovery_error:
+                raise HTTPException(409, 'Worker recovery is unavailable. Refresh diagnostics or restart the reviewed runtime.')
+            try:
+                unchanged = self._digest() == self._source_sha256
+            except (OSError, ValueError):
+                unchanged = False
+            if not unchanged:
+                self._recovery_error = 'Selected source changed or is unavailable; relaunch the runtime after reviewing it.'
+                raise HTTPException(409, self._recovery_error)
+            try:
+                self.host.start(source_sha256=self._source_sha256, spawn_guard=spawn_guard)
+                self._accept_catalog()
+            except (WorkerUnavailable, WorkerBusy, OSError, ValueError, TimeoutError) as error:
+                if self.host.status()['phase'] == 'ready':
+                    self.host.close()
+                    self._recovery_error = 'Worker catalog changed; relaunch the runtime after review.'
+                raise HTTPException(503, 'Worker recovery did not complete. Review diagnostics and Activity before another attempt.') from error
+            self._error = None
+        finally:
+            self._recovery_gate.release()
 
     def close(self):
         self.host.close()
+
+    def invoke(self, *args, **kwargs):
+        # Keep actions out until recovery has accepted the complete catalog.
+        if not self._recovery_gate.acquire(blocking=False):
+            raise WorkerBusy('Worker action or recovery already in progress')
+        try:
+            return self.host.invoke(*args, **kwargs)
+        finally:
+            self._recovery_gate.release()
 
 
 def run_script_action(app, name, request, http, store, application, security,
@@ -102,7 +165,7 @@ def run_script_action(app, name, request, http, store, application, security,
                 yield
 
         try:
-            result = scripts.host.invoke(name, {'control_ids': controls, 'operation_id': ticket.id},
+            result = scripts.invoke(name, {'control_ids': controls, 'operation_id': ticket.id},
                                          identity[0], dispatch_guard=dispatch_guard)
         except WorkerBusy as error:
             raise HTTPException(409, 'Python worker is busy; no additional action was queued') from error

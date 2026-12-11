@@ -6,6 +6,9 @@ from tempfile import TemporaryDirectory
 from threading import Event
 import time
 import struct
+import hashlib
+import os
+import py_compile
 import unittest
 from unittest.mock import patch
 
@@ -292,6 +295,28 @@ class ScriptHostTests(unittest.TestCase):
             host.invoke('echo', None, CONTEXT, dispatch_guard=denied)
         self.assertEqual(host.status()['phase'], 'ready')
         self.assertEqual(host.invoke('echo', 1, CONTEXT)['value'], 1)
+
+    def test_pinned_source_rejects_mismatch_before_module_execution(self):
+        marker = self.root / 'must-not-run'
+        self.path.write_text(f'from pathlib import Path\nPath({str(marker)!r}).touch()\n', encoding='utf-8')
+        host = self.host()
+        with self.assertRaises(WorkerUnavailable):
+            host.start(source_sha256='0' * 64)
+        self.assertFalse(marker.exists())
+        self.assertIsNone(host._process)
+
+    def test_pinned_source_ignores_stale_timestamp_bytecode(self):
+        source = ('def calculate(payload, context):\n    return "old"\n'
+                  'def register_worker(r):\n    r.register_action("calculate", "Calculate", calculate)\n')
+        self.path.write_text(source, encoding='utf-8')
+        before = self.path.stat()
+        py_compile.compile(str(self.path), doraise=True)
+        updated = source.replace('"old"', '"new"').encode()
+        self.path.write_bytes(updated)
+        os.utime(self.path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        host = self.host()
+        host.start(source_sha256=hashlib.sha256(updated).hexdigest())
+        self.assertEqual(host.invoke('calculate', None, CONTEXT), 'new')
 
     def test_worker_crash_does_not_stop_independent_hmi_service(self):
         from fastapi.testclient import TestClient

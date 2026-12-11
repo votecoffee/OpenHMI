@@ -12,6 +12,7 @@ import { validatedRecipeContent, createRecipe, saveRecipeRevision, transitionRec
 import { requireIdentitySnapshot, readSecuritySession } from '../frontend/security-session.mjs';
 import { activityOutcomes, isActivityPage, readActivity, activityCsvPath } from '../frontend/activity-api.mjs';
 import { isDiagnosticsSnapshot, readDiagnostics, diagnosticsExportPath } from '../frontend/diagnostics-api.mjs';
+import { isPythonWorkerStatus, readPythonWorker, restartPythonWorker } from '../frontend/python-worker-api.mjs';
 // Exercise production palette defaults and serializers without a DOM or PLC.
 import { createConfig } from '../frontend/controls.jsx';
 import * as legacyRecipes from '../frontend/recipes.jsx';
@@ -40,6 +41,29 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'python_worker') {
+    const valid = (request.snapshots ?? []).map(isPythonWorkerStatus), calls = [], results = [];
+    const instance = request.projectInstance ?? 'a'.repeat(32);
+    let index = 0;
+    globalThis.fetch = async (path, options) => {
+      if (path === '/api/project') return new Response(JSON.stringify({ project_instance: instance }));
+      calls.push({ path, method: options.method ?? 'GET', body: options.body ? JSON.parse(options.body) : null, headers: options.headers });
+      const reply = request.replies?.[index++];
+      if (!reply) throw new Error('Unexpected automatic worker request');
+      if (reply.networkError) throw new Error(reply.networkError);
+      return new Response(JSON.stringify(reply.data ?? {}), { status: reply.status ?? 200,
+        headers: { 'X-OpenHMI-Project': instance, ...reply.headers } });
+    };
+    if (request.readCount || request.recoveries?.length) await api('/api/project');
+    const capture = async operation => {
+      try { results.push({ data: await operation() }); }
+      catch (error) { results.push({ error: error.message, status: error.status,
+        operation_id: error.operation_id, audit_status: error.audit_status }); }
+    };
+    for (let i = 0; i < (request.readCount ?? 0); i++) await capture(readPythonWorker);
+    for (const item of request.recoveries ?? []) await capture(() => restartPythonWorker(item.snapshot, item.reason));
+    return { valid, calls, results };
+  }
   if (request.operation === 'chart_fields') return chartFieldsContract(request);
   if (request.operation === 'process_graphics') return processGraphicsContract(request);
   if (request.operation === 'workspace_backup') {

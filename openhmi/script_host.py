@@ -2,6 +2,7 @@
 
 import math
 from contextlib import nullcontext
+import re
 import multiprocessing
 from pathlib import Path
 import socket
@@ -93,9 +94,12 @@ class ScriptHost:
                      retry_at=time.monotonic() + min(30.0, self.backoff * 2 ** max(0, attempts - 1)))
         self._dispose()
 
-    def start(self):
+    def start(self, *, source_sha256=None, spawn_guard=None):
+        if source_sha256 is not None and (not isinstance(source_sha256, str) or not re.fullmatch(r'[0-9a-f]{64}', source_sha256)):
+            raise ValueError('Invalid worker source identity')
         self._acquire()
         child = None
+        guard_accepted = spawn_guard is None
         try:
             status = self.status()
             if self._closing.is_set():
@@ -112,10 +116,12 @@ class ScriptHost:
                 self._connection, child = socket.socketpair()
                 self._connection.setblocking(False)
                 process = multiprocessing.get_context('spawn').Process(
-                    target=worker_main, args=(child, str(self.path)), daemon=True,
+                    target=worker_main, args=(child, str(self.path), source_sha256) if source_sha256 else (child, str(self.path)), daemon=True,
                     name='OpenHMI-Python-worker')
                 self._process = process
-                process.start()
+                with spawn_guard(status['attempts'] + 1) if spawn_guard is not None else nullcontext():
+                    guard_accepted = True
+                    process.start()
                 child.close()
                 child = None
                 message = receive_message(self._connection, deadline=deadline,
@@ -127,7 +133,11 @@ class ScriptHost:
                 self._update(phase='ready', actions=[action.model_dump() for action in message.actions],
                              retry_at=0.0)
             except BaseException:
-                self._fault('startup_failed')
+                if not guard_accepted:
+                    self._dispose()
+                    self._update(**status)
+                else:
+                    self._fault('startup_failed')
                 raise
         finally:
             if child is not None:

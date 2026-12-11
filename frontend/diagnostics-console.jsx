@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { isDiagnosticsSnapshot, diagnosticsExportPath, readDiagnostics } from './diagnostics-api.mjs';
 import { SecurityContext, canInspect } from './security.jsx';
+import { PythonWorkerPanel } from './python-worker-panel.jsx';
 
 const scanTimingLabels = [
   ['scan', 'Read cycle'], ['scan_lateness', 'Scan start lateness'],
@@ -101,6 +102,7 @@ export function DiagnosticsConsole() {
     {data && !data.connections.length && <p>No PLC connections are configured.</p>}
     <p>Scan intervals are best effort. Counters are pycomm3 read calls/requested addresses, not wire-packet measurements.</p>
     {!!data?.workers?.length && <WorkerHealth workers={data.workers} />}
+    <PythonWorkerPanel />
     <h2>Tag quality</h2><form onSubmit={event => { event.preventDefault(); setCriteria({ search: filter, quality, connection }); setOffset(0); }}>
       <label>Tag filter<input maxLength={100} value={filter} onChange={event => setFilter(event.target.value)} /></label>
       <label>Sample quality<select value={quality} onChange={event => setQuality(event.target.value)}>

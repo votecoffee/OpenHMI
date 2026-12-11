@@ -667,6 +667,9 @@ callbacks remain in-process; worker results never cause implicit tag writes.
 Worker backups use format version 2 and restore Python for review without
 executing it. Project switches retire the worker; recovery launches suppress
 startup Python. Worker support remains source-only pending packaged validation.
+Diagnostics now shows worker status and offers an audited restart to project
+editors. Recovery checks source identity, budget and project context; it never
+replays the previous action or silently loads edited Python.
 
 The server binds to loopback. Without configured HMI security accounts it provides
 unsecured simulation actions; after bootstrap, mutations require HMI permissions.
@@ -740,7 +743,7 @@ guidance inspired by his [review skill](https://github.com/sergiogallegos/OpenWe
 and [review template](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/docs/agents/review-template.md);
 no external code or template text was copied.
 
-The [Python worker host and launcher/lifecycle integration](docs/python-workers.md#design-credit) also use
+The [Python worker host, launcher and recovery controls](docs/python-workers.md#design-credit) also use
 design inspiration from Sergio's supervised scripting
 [host](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/host.rs)
 and [worker](https://github.com/sergiogallegos/OpenWebHMI/blob/c6176c071ab0f769c5b9a446e861786363c6425e/crates/scripting/src/worker.rs).
