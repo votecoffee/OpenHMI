@@ -85,6 +85,12 @@ images and a forced SQL failure after asset insertion. A headless browser case
 covers download, preview, staging and unsupported-version refusal. This is source
 software evidence, not Windows-package or controller acceptance.
 
+The maintained Windows drill is `scripts/verify-packaged-controls.py`. Give it
+`--executable`, the matching `--archive` and a new `--work` folder. It prepares
+synthetic source/destination/rejection libraries, keeps acquisition held, and
+exercises native transfer, restart persistence and SQL rollback. Run each format
+separately; candidate qualification records remain bound to exact artifact hashes.
+
 ## Design credit
 
 Thanks to Sergio Gallegos / [OpenWebHMI](https://github.com/sergiogallegos/OpenWebHMI)
