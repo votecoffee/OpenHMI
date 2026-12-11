@@ -1367,6 +1367,14 @@ not close hardware or operator acceptance gates.
      feedback clearing after search changes. README/architecture/authoring guide
      updated. Alpha 2 unchanged; pilot offline, no PLC or soak qualification.
 
+132. Continued #28's readout separation: time/duration rendering now has its own
+     module and pure UTC conversion is shared directly with edit controls. Legacy
+     exports retain identity; moved bodies, saved/API/default contracts unchanged.
+     New UTC/quality/duration contracts agree with Python's maximum and prove the
+     read-only bundle excludes edit/write/security modules. 23 focused tests and
+     the secured UTC-entry/time-readout browser workflow pass. README/architecture/
+     authoring guide updated; Alpha 2 unchanged, no PLC or soak acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

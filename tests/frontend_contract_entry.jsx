@@ -3,6 +3,7 @@ import { sourcePreviewContract } from './source_preview_contract.jsx';
 import { themeContract } from './theme_contract.jsx';
 import { workflowContract } from './workflow_contract.jsx';
 import { tagGridContract } from './tag_grid_contract.jsx';
+import { timeDisplayContract } from './time_display_contract.jsx';
 import { canvasTabsContract } from './canvas_tabs_contract.jsx';
 import { browserIdentityContract } from './browser_identity_contract.mjs';
 import { readRecoveryImportFile, recoveryImportCandidate } from '../frontend/recovery-import.mjs';
@@ -52,6 +53,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'time_display') return timeDisplayContract(request);
   if (request.operation === 'source_preview') return sourcePreviewContract(request);
   if (request.operation === 'theme') return themeContract(request);
   if (request.operation === 'workflow') return workflowContract(request);

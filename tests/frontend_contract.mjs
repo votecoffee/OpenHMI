@@ -13,4 +13,11 @@ new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(
   createRequire(import.meta.url), module, module.exports);
 let input = '';
 for await (const part of process.stdin) input += part;
-process.stdout.write(JSON.stringify(await module.exports.contract(JSON.parse(input))));
+const request = JSON.parse(input);
+const result = await module.exports.contract(request);
+if (request.operation === 'time_display') {
+  const bundle = await build({ entryPoints: [fileURLToPath(new URL('../frontend/time-display.jsx', import.meta.url))],
+    bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent', loader: { '.css': 'empty' } });
+  result.dependencies = Object.keys(bundle.metafile.inputs);
+}
+process.stdout.write(JSON.stringify(result));

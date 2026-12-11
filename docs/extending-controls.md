@@ -45,6 +45,10 @@ code and retain compatibility exports in `tag-grid.jsx`. Grid search/sort/page
 lifetimes belong to `grid-view-state.jsx`, local CSV preparation/feedback to
 `grid-snapshot.jsx`, and all-row quality review to `grid-quality.jsx`. These
 modules consume cached data; none should acquire tags or dispatch value writes.
+Time readouts belong to `time-display.jsx`; share UTC conversion through the pure
+`utc-time.mjs`, preserving the existing facade exports. Keep read-only formatting
+independent of `edit-control.jsx` and its audited write/entry lifecycle. The time
+contract checks the bundle dependency boundary and Python's UTC maximum.
 Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
 controls own sample quality and scale validation; graphics receive the resulting
 position/validity rather than reading live tags or importing palette code.

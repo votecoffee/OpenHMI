@@ -179,6 +179,12 @@ paths, authorization, revision guards and lock ownership.
   and option editors; the palette imports it directly, while `tag-grid.jsx`
   preserves compatibility exports of those same functions. Cached reading,
   quality review and CSV formatting remain separate from presentation state.
+  `time-display.jsx` owns date/time and duration rendering without importing the
+  edit/write path. `utc-time.mjs` owns pure UTC range and field conversion shared
+  by readouts and `edit-control.jsx`. Former `display-controls.jsx` time-renderer
+  and `edit-control.jsx` UTC exports retain identical object identity; palette
+  code imports the canonical renderer. Bundle and Python/browser contracts guard
+  the dependency boundary, UTC maximum, formatting, quality and actual entry flow.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and
