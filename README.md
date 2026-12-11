@@ -797,7 +797,11 @@ Apply remains separate. Local two-clone tests now cover independent edits,
 preserved Git conflicts and clean Windows-style checkouts; unresolved markers
 produce explicit diagnostics. Source v2 now retains a checked base snapshot for
 ID-aware three-way previews, explicit conflict choices and atomic merged staging.
-Invalid combined configurations cannot stage. Rendered/live preview and
+Invalid combined configurations cannot stage. **Source preview** now renders
+read-only screen snapshots, retains the last valid screen on failed edits, and
+lets you review/download explicit conflict choices. Cached values are shown only
+for unchanged bindings; preview adds no acquisition or control actions. Staging
+and Apply remain separate. Continuous live preview, secret references and
 Python-source transfer remain planned.
 
 Keep end-user workflows free of web implementation details. Prefer declarative

@@ -1098,6 +1098,15 @@ not close hardware or operator acceptance gates.
      remain atomic. V1 strict reconciliation remains supported. Rendered/live
      preview, secret references and Python-source transfer remain open in #20.
 
+102. Added a read-only rendered source-preview page with production flow/canvas/
+     UDT renderers and verified image assets. Explicit conflict choices can be
+     downloaded; failed edits retain the last valid screen. Cached values require
+     unchanged tag/connection definitions; changed alarms suppress old summaries.
+     Sandboxed snapshots run no effects/actions, history or camera requests and
+     add no screen acquisition demand. Permission/project changes clear private
+     state. Staging and Apply remain separate. Secret references and Python-source
+     ownership/transfer remain open in #20; continuous live preview is deferred.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1112,8 +1121,9 @@ The initial [configuration source CLI](project-source.md) is delivered under
 [#20](https://github.com/votecoffee/OpenHMI/issues/20), with revision/base-checked
 draft staging and preserved Apply/authorization/audit ownership. The two-clone
 Git/clean-checkout workflow is proven locally, with explicit source-v2 three-way
-data previews and choices. Next define rendered/live-preview behavior, secret
-references and Python-source ownership/transfer.
+data previews and choices plus last-valid rendered snapshots. Next define secret
+references and Python-source ownership/transfer. Continuous live source preview
+is deferred; the snapshot page intentionally does not operate controls.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

@@ -162,6 +162,7 @@ def _create_app(project_path, handlers, recipe_users, hold_connections, lifecycl
     @app.get('/commands', include_in_schema=False)
     @app.get('/revisions', include_in_schema=False)
     @app.get('/control-packages', include_in_schema=False)
+    @app.get('/source-preview', include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(web / "index.html")
 

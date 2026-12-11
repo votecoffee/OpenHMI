@@ -144,7 +144,8 @@ neither CLI nor endpoint automatically replays an operation.
 The active configuration, active revision, applied history and acquisition hold
 remain unchanged. Inspect the staged draft in the designer; Apply remains the
 existing separate authorized operation. Invalid candidates leave the last valid
-server draft and runtime untouched; a live source-preview UI is not implemented.
+server draft and runtime untouched. The source-preview page below provides a
+read-only rendered snapshot; continuous live source preview remains separate.
 
 ## Three-way source reconciliation
 
@@ -190,13 +191,43 @@ retains all valid source image payloads for the source recovery, even when a
 conflict choice retains a different server image. Storage/validation failure rolls
 back the draft, inserted images and all recovery records together; the existing
 audit may conservatively retain an uncertain dispatch receipt. Active configuration,
-transport and Apply ownership remain unchanged. This is a data preview API;
-rendered/live source-preview and conflict-resolution UI remain future work.
+transport and Apply ownership remain unchanged. The page below uses this API
+for rendered snapshots and explicit conflict choices.
 
 New exports require tools/runtime with source-v2 support. Older readers reject
 the new format explicitly; keep existing source copies for older deployments.
 The 16 MiB source-JSON budget includes both snapshots. No in-place source upgrade
 or automatic rewrite of a v1 project is performed.
+
+## Rendered source preview
+
+Open **Source preview** from the designer or runtime toolbar (`/source-preview`).
+Sign in with `project.edit`, load a CLI-prepared request, then select **Validate
+and preview**. The working JSON is editable without rewriting your source files.
+For merge requests, inspect base/local/current values, select each conflict side,
+and validate again. **Download working request** saves your explicit choices;
+it also allows saving unfinished edits. Refreshing project context does not
+silently change the request's expected revision.
+
+Only a validated candidate replaces the rendered screen. Syntax, binding,
+conflict, server or rendering failures retain the last valid snapshot with an
+unconfirmed banner. Logging out, losing permission or detecting a foreign project
+clears the private working request and preview. Download needed work before
+leaving the page; edits are not persisted in browser storage.
+
+Select a screen or **Refresh cached values** to render it again. Cached tag values
+are shown only where their definitions and connection settings still match the
+applied project, including UDT members. Changed bindings wait for data instead of
+showing values from an old address. Changed alarm definitions suppress cached
+alarm summaries. This page adds no screen acquisition demand.
+
+The snapshot reuses the production renderers without running their effects. Its
+sandbox blocks scripts, connections and embedded frames; controls are inert.
+Camera frames, history polling and operator actions do not run. Local fonts,
+flags and hash-verified project images remain available. This is a manual cached
+snapshot, not continuous live preview or a way to test control actions. The page
+does not stage or Apply. Submit a reviewed downloaded request through the existing
+protected source staging API, then review and Apply separately.
 
 ## Local Git workflow
 
@@ -260,9 +291,15 @@ additions, strict v1 compatibility/v2 base integrity, invalid combined schemas a
 bindings, resolved-candidate permissions, CLI choice files, discarded local-image
 recovery and forced rollback of the merged recovery record.
 
-#20 remains open for rendered/live-preview behavior, secret references and
-Python-source ownership/transfer. The two-clone Git/clean-checkout fixture is
-delivered. No new Windows
+`test_source_preview_contract.py` and the headless browser fixture
+`tests/browser/source-preview.spec.mjs` cover actual API response compatibility,
+cached-value fencing, flow/canvas/UDT rendering, last-valid retention, conflict
+choices, private-state clearing and absence of preview writes/acquisition/history
+or camera requests. They use synthetic projects, without desktop capture.
+
+#20 remains open for secret references and Python-source ownership/transfer.
+Rendered snapshots and the two-clone Git/clean-checkout fixture are delivered;
+continuous live preview is not included. No new Windows
 executable, controller or endurance acceptance is claimed.
 
 ## Design credit
