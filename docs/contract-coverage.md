@@ -779,3 +779,11 @@ Keep further refactoring tied to a boundary or contract gap in this list rather
 than file size alone. See [extending controls](extending-controls.md) for the
 contributor workflow and [architecture](architecture.md) for retained lock,
 transaction, transport and quality ownership.
+
+`test_recipe_review_contract.py` drives actual stateless revision-action callbacks
+through 2,240 role/status/gate combinations, using revisions from real SQL/HTTP
+create/review/revise flows. It renders actual audit records with Unicode, zero,
+false and null changes, checks empty history and request immutability, and
+excludes workspace/API/transfer owners from the presentation dependency graph.
+Browser recipe security delegation, library-failure recovery and image/same-user
+approval/independent-copy workflows cover the integrated workspace.

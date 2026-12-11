@@ -1091,3 +1091,9 @@ permission checks run first. Public alarm reads and legacy unscoped API calls
 remain supported. The URL helper rejects missing/conflicting pins and external
 paths, preserves filters and sends no requests. Image content IDs and their
 existing cache/access policy are separate from record-ID export fencing.
+
+Recipe revision-action and audit-table presentation live in `recipe-review.jsx`.
+`RecipeWorkspace` retains role evaluation, draft/busy/library-error state, audit
+filtering, API dispatch and refresh ownership. The stateless panels receive
+callbacks and existing gate values; they do not import transport or recipe API
+modules. Backend authorization and same-person approval remain unchanged.

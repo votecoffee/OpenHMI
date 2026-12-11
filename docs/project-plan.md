@@ -1542,6 +1542,15 @@ not close hardware or operator acceptance gates.
      same-person approval and independent production copy. Docs updated; source
      only, Alpha 2 unchanged, no PLC or soak.
 
+152. Delivered [#48](https://github.com/votecoffee/OpenHMI/issues/48)'s recipe
+     review presentation separation: revision actions and change-history table
+     have stateless owners, with workspace role/state/API ownership preserved.
+     Moved JSX and remaining workspace match baseline. Nine focused tests pass,
+     including 2,240 action/gate combinations from SQL-backed revision workflows
+     and actual audit rendering. Browser security delegation, dirty-library
+     recovery and same-person approval/image/production-copy checks pass. Docs
+     updated; source only, Alpha 2 unchanged, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

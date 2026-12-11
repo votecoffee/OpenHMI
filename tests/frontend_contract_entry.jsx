@@ -1,3 +1,4 @@
+import { recipeReviewContract } from './recipe_review_contract.jsx';
 import { historyExportContract } from './history_export_contract.jsx';
 import { tagManagerContract } from './tag_manager_contract.jsx';
 import { engineeringPanelsContract } from './engineering_panels_contract.jsx';
@@ -71,6 +72,7 @@ import { chartFieldsContract } from './chart_fields_contract.jsx';
 import { processGraphicsContract } from './process_graphics_contract.jsx';
 
 export async function contract(request) {
+  if (request.operation === 'recipe_review') return recipeReviewContract(request);
   if (request.operation === 'recipe_authoring') return recipeAuthoringContract(request);
   if (request.operation === 'merge_review') return mergeReviewContract(request);
   if (request.operation === 'security_modules') return securityModulesContract(request);

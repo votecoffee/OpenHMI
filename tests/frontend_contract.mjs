@@ -15,7 +15,7 @@ let input = '';
 for await (const part of process.stdin) input += part;
 const request = JSON.parse(input);
 const result = await module.exports.contract(request);
-const rendererEntries = { input_fields: '../frontend/input-fields.jsx', tag_manager: '../frontend/tag-manager.jsx', engineering_catalog: '../frontend/engineering-catalog.mjs', history_export: '../frontend/history-export.jsx', time_display: '../frontend/time-display.jsx', led_display: '../frontend/led-display.jsx', annotations: '../frontend/annotation-controls.jsx', progress: '../frontend/process-controls.jsx', canvas_surface: '../frontend/canvas-surface.jsx' };
+const rendererEntries = { recipe_review: '../frontend/recipe-review.jsx', input_fields: '../frontend/input-fields.jsx', tag_manager: '../frontend/tag-manager.jsx', engineering_catalog: '../frontend/engineering-catalog.mjs', history_export: '../frontend/history-export.jsx', time_display: '../frontend/time-display.jsx', led_display: '../frontend/led-display.jsx', annotations: '../frontend/annotation-controls.jsx', progress: '../frontend/process-controls.jsx', canvas_surface: '../frontend/canvas-surface.jsx' };
 if (Object.hasOwn(rendererEntries, request.operation)) {
   const bundle = await build({ entryPoints: [fileURLToPath(new URL(rendererEntries[request.operation], import.meta.url))],
     bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent', loader: { '.css': 'empty' } });
