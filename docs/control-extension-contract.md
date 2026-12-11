@@ -4,7 +4,7 @@ The initial contract v1 registration is Numeric Stepper. Its existing palette
 entry now comes from `frontend/extensions/numeric-stepper.jsx`, which imports only
 `frontend/control-extension-sdk.jsx`. This is a build-time registration boundary
 for reviewed source, with a public Python metadata/validation interface. General
-third-party plugins and persisted extension migrations remain work in progress.
+third-party plugins remain work in progress.
 
 ## Contract and ownership
 
@@ -24,11 +24,35 @@ Its runtime adapter delegates to existing numeric editing: quality, security
 groups, localization, touch entry, tag-derived limits and protected writes retain
 their existing owners. UDT expansion and subscription demand remain host-owned.
 
-Saved projects still use the established `kind: "stepper"` schema, including
-legacy controls that omit `step` and receive its default of 1. Registration
-revision 1 is metadata, not a new saved-project version field. Opening a project
-does not discover, download, install or import extension packages. Unknown saved
-kinds and extra properties remain invalid under the canonical project schema.
+Saved Numeric Stepper controls now carry an explicit requirement:
+
+```json
+"extension": { "id": "openhmi.numeric-stepper", "contract_version": 1, "revision": 1 }
+```
+
+The only supported migration is unversioned legacy data to this requirement.
+It preserves configured values; an omitted `step` retains its historical default
+of 1. Repeated migration is idempotent. Explicit requirements are never replaced
+or downgraded: unknown IDs, future versions/revisions, null, missing requirement
+fields and extra fields fail canonical validation. No numbered-revision migration
+exists yet. Canonical validation performs the data-only migration on every
+control position, including secondary screens and faceplates. The browser's
+public `migrateNumericStepper()` enforces the same requirement. Neither mutates
+the supplied control.
+
+Save and package import persist the requirement. An old SQLite project can be
+opened without rewriting its source just to add metadata; the requirement is
+normalized on validation and browser conversion, then persisted on the next
+save. An incompatible database is refused before project migration. Existing
+older OpenHMI builds that do not recognize this field cannot read new pinned
+controls; retain a pre-upgrade backup for rollback to those builds.
+
+An incompatible requirement that reaches the renderer shows a local unavailable
+warning with no edit actions. Other valid controls continue rendering. Browser
+conversion preserves explicit incompatible data for the warning and server
+rejection, rather than silently downgrading it. Opening/importing never discovers,
+downloads, installs or imports extension packages. Unknown saved kinds and extra
+properties remain invalid under the canonical project schema.
 
 ## Conformance and remaining work
 
@@ -42,13 +66,16 @@ The fixture uses the actual palette, serializers and runtime renderer against
 Python models and a reopened SQLite store. It covers default, edited and legacy
 properties; Unicode and zero decimals; independent metadata; declared dependencies
 and relative UDT expansion; invalid registrations; and saved/reopened values.
-The existing headless stepper scenario exercises designer edits, live apply,
+The headless stepper scenarios exercise designer edits, live apply,
 bounded decimal entry, stale-limit feedback and signed-out write blocking with
-synthetic data.
+synthetic data. A second scenario injects an incompatible requirement into a
+same-project snapshot: healthy controls stay live, the warning recovers on a
+supported requirement, and no control write or browser exception occurs. HTTP
+tests verify save/export/import preservation and unchanged state on rejection;
+a SQLite test verifies an incompatible source is not rewritten when opening fails.
 
 Issue [#19](https://github.com/votecoffee/OpenHMI/issues/19) remains open. Next:
-define persisted extension-version requirements and explicit migrations, then
-prove missing/incompatible saved components and a second registration. Broader
+prove a second registration and generalize the reviewed registry. Broader
 property editors and arbitrary new control kinds still require reviewed changes
 to the canonical model union and serializer. Installation/discovery policy is
 separate. These source checks do not qualify a Windows executable or live PLC.

@@ -1048,6 +1048,14 @@ not close hardware or operator acceptance gates.
     host-owned. #19 remains open for persisted version requirements, explicit
     migrations, missing saved-component handling and a second registration.
 
+96. Persisted Numeric Stepper's extension identity, contract version and revision.
+    Unversioned legacy controls migrate idempotently while preserving values;
+    unsupported explicit requirements are never downgraded. Save/package import
+    reject them without changing project state, and incompatible SQLite sources
+    are refused without rewriting. Runtime warning is local to the affected
+    control, preserving healthy readouts and blocking edit actions. #19 remains
+    open for a second registration and a generalized reviewed registry.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
@@ -1057,8 +1065,9 @@ The scoped Python worker increment [#17](https://github.com/votecoffee/OpenHMI/i
 Portable controls/faceplates [#18](https://github.com/votecoffee/OpenHMI/issues/18) are delivered.
 The initial reviewed control-extension registration and conformance fixture are
 delivered under [#19](https://github.com/votecoffee/OpenHMI/issues/19).
-Next define persisted extension-version requirements and explicit migrations,
-then prove missing/incompatible saved components and a second registration.
+Saved extension requirements, legacy migration and incompatible-control handling
+are delivered for Numeric Stepper. Next prove a second registration and
+generalize the reviewed registry without weakening strict saved schemas.
 Follow the planned-extension sequence above for the remaining contract and palette work.
 Prioritize reproducible rehearsal failures over additional drills without a
 concrete gap. Preserve fixed archive identities,

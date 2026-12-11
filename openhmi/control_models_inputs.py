@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 from .edit_limits import MAX_UTC_EPOCH
 from .control_models_base import StrictModel, ControlBase, StateCode, NumericControl
+from .control_extension_models import NumericStepperRequirement, numeric_stepper_requirement, migrate_numeric_stepper_properties
 
 
 class NumericInputControl(NumericControl):
@@ -26,6 +27,12 @@ class NumericInputControl(NumericControl):
 class NumericStepperControl(NumericInputControl):
     kind: Literal['stepper']
     step: float = Field(default=1.0, ge=0.00000001, le=1e12, allow_inf_nan=False)
+    extension: NumericStepperRequirement = Field(default_factory=numeric_stepper_requirement)
+
+    @model_validator(mode='before')
+    @classmethod
+    def migrate_legacy(cls, properties):
+        return migrate_numeric_stepper_properties(properties)
 
 
 class DateTimeControl(ControlBase):

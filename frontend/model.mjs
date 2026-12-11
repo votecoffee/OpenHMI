@@ -1,3 +1,5 @@
+import { migrateNumericStepper } from './control-extension-model.mjs';
+
 export const controlTypes = {
   numeric: 'NumericDisplay', led_display: 'LedDisplay', tag_quality: 'TagQuality', connection_status: 'PlcConnectionStatus', indicator: 'Indicator', button: 'ActionButton',
   analog: 'AnalogRange', tank: 'TankLevel', gauge: 'RadialGauge', bar: 'BarGraph', pie: 'PieChart', xy: 'XYChart', radar: 'RadarChart', alarm: 'AlarmIndicator',
@@ -14,6 +16,9 @@ export function toEditor(project) {
   return {
     root: { props: { title: project.title, columns: project.columns, update_ms: project.update_ms || 500, screen_id: project.id || 'overview', layout: project.layout ?? null } },
     content: project.controls.map(({ kind, ...props }) => {
+      // Preserve explicit incompatible data for the runtime warning and server
+      // rejection; never crash the screen or silently downgrade it on load.
+      if (kind === 'stepper' && !Object.hasOwn(props, 'extension')) props = migrateNumericStepper(props);
       if (kind === 'trend') {
         const { tags, series, ...common } = props;
         return { type: 'Trend', props: { ...common, pens: { tags, series: series || {} } } };
@@ -28,6 +33,7 @@ export function toProject(data, settings = {}) {
     ...settings,
     schema_version: 1, layout: data.root.props.layout ?? null, title: data.root.props.title, columns: Number(data.root.props.columns), update_ms: Number(data.root.props.update_ms || 500),
     controls: data.content.map(({ type, props }) => {
+      if (type === 'NumericStepper' && !Object.hasOwn(props, 'extension')) props = migrateNumericStepper(props);
       const base = { kind: kinds[type], id: props.id, label: props.label, visible_tag: props.visible_tag || '', enabled_tag: props.enabled_tag || '', color_tag: props.color_tag || '', active_color: props.active_color || '#002878' };
       if (type === 'Faceplate') return { ...base, template: props.template, root_tag: props.root_tag };
       if (type === 'Trend') return { ...base, tags: props.pens?.tags ?? props.tags ?? ['TankLevel'],
@@ -81,7 +87,7 @@ export function toProject(data, settings = {}) {
           image: props.image || '', size_percent: Number(props.size_percent), show_label: props.show_label ?? true };
       }
       if (type === 'ProgressBar') return { ...numeric, minimum: Number(props.minimum), maximum: Number(props.maximum) };
-      if (type === 'NumericInput' || type === 'Slider' || type === 'NumericStepper') return { ...numeric, ...(type === 'NumericStepper' ? { step: Number(props.step) } : {}), minimum: Number(props.minimum), maximum: Number(props.maximum), minimum_tag: props.minimum_tag || '', maximum_tag: props.maximum_tag || '', security_groups: props.security_groups || [] };
+      if (type === 'NumericInput' || type === 'Slider' || type === 'NumericStepper') return { ...numeric, ...(type === 'NumericStepper' ? { step: Number(props.step), extension: props.extension } : {}), minimum: Number(props.minimum), maximum: Number(props.maximum), minimum_tag: props.minimum_tag || '', maximum_tag: props.maximum_tag || '', security_groups: props.security_groups || [] };
       if (['AnalogRange', 'TankLevel', 'RadialGauge'].includes(type)) {
         return { ...numeric, ...Object.fromEntries(['minimum', 'maximum', 'normal_low', 'normal_high'].map(key => [key, Number(props[key])])) };
       }

@@ -1,6 +1,8 @@
 // Public build-time authoring boundary. Projects contain data, never factories.
 import React from 'react';
 import { EditControl } from './edit-control.jsx';
+import { migrateNumericStepper } from './control-extension-model.mjs';
+export { numericStepperRequirement, migrateNumericStepper } from './control-extension-model.mjs';
 
 export const numericStepperManifest = Object.freeze({
   contract_version: 1, id: 'openhmi.numeric-stepper', revision: 1,
@@ -28,5 +30,12 @@ export function defineControlExtension(manifest, definition) {
 
 // Uses the same quality, security, touch entry, limits and audited value route.
 export function NumericStepperRuntime(props) {
-  return <EditControl {...props} stepper />;
+  let control;
+  try { control = migrateNumericStepper(props); }
+  catch (error) {
+    return <article className="hmi-control" data-control="stepper" role="alert">
+      <strong>Numeric Stepper unavailable</strong><p>{error.message}</p>
+    </article>;
+  }
+  return <EditControl {...control} stepper />;
 }

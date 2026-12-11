@@ -30,6 +30,8 @@ test('numeric stepper previews bounded decimal edits and blocks stale entry', as
     await page.getByRole('button', { name: 'Apply live', exact: true }).click();
     await expect(page.getByRole('status', { name: 'Draft status' })).toContainText('Applied live');
     expect((await (await page.request.get('/api/project')).json()).active.controls[0].step).toBe(0.1);
+    expect((await (await page.request.get('/api/project')).json()).active.controls[0].extension)
+      .toEqual({ id: 'openhmi.numeric-stepper', contract_version: 1, revision: 1 });
     await page.goto('/runtime');
     const control = page.locator('[data-control="stepper"]');
     const increase = control.getByRole('button', { name: 'Increase Dose', exact: true });
@@ -71,6 +73,52 @@ test('numeric stepper previews bounded decimal edits and blocks stale entry', as
     expect((await (await page.request.get('/api/tags')).json()).values.Dose).toBe(0.2);
   } finally {
     await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });
+    await save(original.active);
+    if (JSON.stringify(original.draft) !== JSON.stringify(original.active)) await save(original.draft, false);
+  }
+});
+
+test('incompatible saved stepper shows a local warning while healthy controls remain live', async ({ page }) => {
+  const errors = [], writes = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.request.post('/api/security/login', { data: { name: 'admin', password: 'SecurityTestOnly-2026!' } });
+  const original = await (await page.request.get('/api/project')).json();
+  async function save(project, apply = true) {
+    const current = await (await page.request.get('/api/project')).json();
+    const saved = await page.request.put('/api/project/draft', { data: { project, expected_revision: current.draft_revision } });
+    expect(saved.ok(), await saved.text()).toBe(true);
+    if (apply) expect((await page.request.post('/api/project/apply', {
+      data: { expected_revision: (await saved.json()).draft_revision },
+    })).ok()).toBe(true);
+  }
+  try {
+    await save({ title: 'Saved extension compatibility', tags: [{ name: 'Dose', type: 'number', writable: true, initial: 12.5 }],
+      controls: [{ kind: 'stepper', id: 'dose', label: 'Dose', tag: 'Dose' },
+        { kind: 'numeric', id: 'healthy', label: 'Healthy live readout', tag: 'Dose' }] });
+    const active = await (await page.request.get('/api/project/active')).json();
+    let incompatible = true;
+    await page.route('**/api/project/active', route => {
+      const snapshot = structuredClone(active);
+      snapshot.revision += incompatible ? 1 : 2;
+      if (incompatible) snapshot.project.controls[0].extension.revision = 2;
+      return fulfillProjectRead(route, { json: snapshot });
+    });
+    page.on('request', request => {
+      if (['POST', 'PUT'].includes(request.method()) && /\/api\/controls\//.test(request.url())) writes.push(request.url());
+    });
+    await page.goto('/runtime');
+    const stepper = page.locator('[data-control="stepper"]');
+    await expect(stepper).toContainText('Numeric Stepper unavailable');
+    await expect(stepper).toContainText('saved requirement is incompatible');
+    await expect(stepper.getByRole('button')).toHaveCount(0);
+    await expect(page.locator('[data-control="numeric"]')).toContainText('12.5');
+    incompatible = false;
+    await expect(stepper).not.toContainText('unavailable');
+    await expect(stepper.getByRole('button', { name: 'Increase Dose', exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+    expect(writes).toEqual([]);
+  } finally {
+    await page.unroute('**/api/project/active');
     await save(original.active);
     if (JSON.stringify(original.draft) !== JSON.stringify(original.active)) await save(original.draft, false);
   }

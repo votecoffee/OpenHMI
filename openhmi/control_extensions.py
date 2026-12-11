@@ -12,7 +12,7 @@ from .control_models_inputs import NumericStepperControl
 
 
 class ControlExtensionManifest(StrictModel):
-    contract_version: Literal[1]
+    contract_version: int = Field(ge=1, le=1)
     id: str = Field(pattern=r'^[a-z][a-z0-9.-]{1,99}$')
     revision: int = Field(ge=1)
     kind: str = Field(min_length=1, max_length=100)

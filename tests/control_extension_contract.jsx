@@ -1,6 +1,6 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { numericStepperManifest, defineControlExtension } from '../frontend/control-extension-sdk.jsx';
+import { numericStepperManifest, defineControlExtension, migrateNumericStepper } from '../frontend/control-extension-sdk.jsx';
 import { createNumericStepper } from '../frontend/extensions/numeric-stepper.jsx';
 import { createPaletteFields } from '../frontend/palette-fields.jsx';
 import { createConfig } from '../frontend/controls.jsx';
@@ -9,6 +9,11 @@ import { Live } from '../frontend/live-quality.jsx';
 import { Localization } from '../frontend/localization.jsx';
 
 export function controlExtensionContract(request) {
+  if (request.migrations) return request.migrations.map(control => {
+    const before = JSON.stringify(control);
+    try { return { control: migrateNumericStepper(control), unchanged: before === JSON.stringify(control) }; }
+    catch (error) { return { error: error.message, unchanged: before === JSON.stringify(control) }; }
+  });
   const catalog = { tags: [{ name: 'Dose', type: 'number', writable: true }],
     actions: [], security_groups: [], faceplates: [] };
   const definition = createNumericStepper(catalog, createPaletteFields(catalog));
