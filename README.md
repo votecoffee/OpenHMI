@@ -809,7 +809,7 @@ The integrated Python IDE remains deferred.
 
 ## Contributing
 
-Grid authoring/view/snapshot modules and read-only time/LED modules retain
+Grid authoring/presentation and focused readout/annotation modules retain
 compatible legacy exports. See the [module boundaries](docs/architecture.md#module-boundaries-and-compatibility-checks)
 when extending controls; saved-project and operator behavior remain unchanged.
 

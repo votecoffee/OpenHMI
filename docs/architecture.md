@@ -190,6 +190,11 @@ paths, authorization, revision guards and lock ownership.
   `display-controls.jsx`. A direct LED bundle excludes the edit/write/security
   path; the combined authoring SDK intentionally still supports editable controls.
   SDK version guards, saved contracts and the existing stylesheet stay in place.
+  `annotation-controls.jsx` owns static labels, symbols and their shared catalog.
+  Palette imports are canonical; `display-controls.jsx` keeps identical legacy
+  exports. The annotation bundle has no live-tag/edit/write/security dependency.
+  Configured visibility/enable/color bindings still belong to the shared parent
+  conditional wrapper, rather than the annotation renderer itself.
 - `openhmi/history_routes.py` registers a focused FastAPI router for historian
   queries, recorded-tag search and CSV export. It receives the historian and
   project instance explicitly. `server.py` remains the composition root and

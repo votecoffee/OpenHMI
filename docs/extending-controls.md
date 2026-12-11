@@ -53,6 +53,10 @@ LED drawing belongs to `led-display.jsx`; preserve its `display-controls.jsx`
 compatibility export and keep extension use behind the SDK's version guard.
 The canonical read-only renderer must not import the edit/write path. The combined
 SDK also hosts editable controls and is not itself a read-only dependency boundary.
+Static labels/symbols and their catalog belong to `annotation-controls.jsx`.
+Preserve their `display-controls.jsx` exports and import canonical owners from
+palette code. Keep renderer localization/geometry separate from tag acquisition;
+the common conditional wrapper owns configured visibility/enable/color bindings.
 Keep tank/gauge drawing in `process-graphics.jsx` with its own stylesheet. Process
 controls own sample quality and scale validation; graphics receive the resulting
 position/validity rather than reading live tags or importing palette code.

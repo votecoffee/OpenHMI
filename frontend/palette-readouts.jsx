@@ -2,12 +2,13 @@ import React from 'react';
 import { TagGrid } from './tag-grid.jsx';
 import { TagGridFields, GridSearchField, GridSortField, GridExportField } from './grid-fields.jsx';
 import { GridColumnFields } from './grid-column-fields.jsx';
+import { StaticLabel, ScreenSymbol, annotationSymbols } from './annotation-controls.jsx';
 import { TimeDisplay } from './time-display.jsx';
 import { createLedDisplay } from './extensions/led-display.jsx';
 import { PlcConnectionStatus } from './live-quality.jsx';
 import { SelectedRecipe } from './recipe-controls.jsx';
 import { CurrentUser } from './security.jsx';
-import { TagQuality, NumericDisplay, StaticLabel, ScreenSymbol, TextDisplay, annotationSymbols } from './display-controls.jsx';
+import { TagQuality, NumericDisplay, TextDisplay } from './display-controls.jsx';
 
 export function createReadoutsPalette(catalog, fields) {
   const {

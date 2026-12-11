@@ -15,9 +15,9 @@ let input = '';
 for await (const part of process.stdin) input += part;
 const request = JSON.parse(input);
 const result = await module.exports.contract(request);
-const readoutEntries = { time_display: '../frontend/time-display.jsx', led_display: '../frontend/led-display.jsx' };
-if (Object.hasOwn(readoutEntries, request.operation)) {
-  const bundle = await build({ entryPoints: [fileURLToPath(new URL(readoutEntries[request.operation], import.meta.url))],
+const rendererEntries = { time_display: '../frontend/time-display.jsx', led_display: '../frontend/led-display.jsx', annotations: '../frontend/annotation-controls.jsx' };
+if (Object.hasOwn(rendererEntries, request.operation)) {
+  const bundle = await build({ entryPoints: [fileURLToPath(new URL(rendererEntries[request.operation], import.meta.url))],
     bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true, logLevel: 'silent', loader: { '.css': 'empty' } });
   result.dependencies = Object.keys(bundle.metafile.inputs);
 }

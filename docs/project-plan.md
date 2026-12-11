@@ -1383,6 +1383,14 @@ not close hardware or operator acceptance gates.
      focused tests and the maintained LED canvas/Apply workflow pass. Docs updated;
      Alpha 2 unchanged, source/offline evidence only, no PLC or soak acceptance.
 
+134. Continued #30's annotation separation: static label/symbol rendering and
+     catalog now have a canonical module with identical legacy exports. Bodies,
+     styles, defaults and schemas unchanged; shared conditional bindings retain
+     ownership. New contracts cover catalog/Python enum parity, style/rotation/
+     Unicode round trips, escaping and no live/edit/write bundle dependency. 36
+     focused tests and the canvas drag/save/Apply/highlight workflow pass. Docs
+     updated; Alpha 2 unchanged, no PLC or soak/native-display acceptance.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
