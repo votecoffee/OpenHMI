@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 export const uiText = {
+  gridSortBy: 'Sort by {column}',
   gridSearch: 'Search rows', gridClearSearch: 'Clear search', gridMatches: '{count} of {total} rows', gridNoMatches: 'No matching rows',
   gridUnits: 'Units', gridTag: 'Tag',
   canvasTabs: 'Tabbed container',

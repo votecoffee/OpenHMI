@@ -51,7 +51,23 @@ saved columns reject; malformed renderer input falls back to the three core colu
 Likewise, default/false `search_enabled` is omitted for legacy hashes; true requires
 a current runtime and survives designer, SQL/source and faceplate round trips.
 
-General JSON/SQL datasets, arbitrary column types, sorting, exports and editable
+Enable **Allow name/tag sorting** in current source to make Name and the optional
+Tag header sortable. Activate a header to cycle ascending, descending and original
+configured order. Sorting uses the displayed translated name or logical tag name,
+with numeric-aware language comparison and stable configured-order ties. A locale
+the browser rejects falls back to English comparison. Arrows and accessible
+column direction identify the active sort without relying on color.
+
+Search and sort work together across all matching rows before pagination. Changing
+the sort returns to the first page; clearing search keeps the chosen sort. Live
+values and quality never reorder rows. Unmounting the grid, changing row identities/
+order or visible column keys, or toggling search/sort options resets this local
+view. Hiding Tag clears a tag sort. No project edit, value write, query or extra
+acquisition is caused by sorting. The saved `sort_enabled` defaults to false and is
+omitted for legacy hashes; true needs a current runtime. Source snapshots stay
+inert. Sorting and search both postdate the published Alpha 2 binaries.
+
+General JSON/SQL datasets, arbitrary column types, live-value sorting, exports and editable
 tables remain separate features. This control does not expose HMI internal tables
 or create a general query API. These features are outside the scoped built-in
 grid/tab/workflow contract delivered in #22.
@@ -61,7 +77,7 @@ Design inspiration: Sergio Gallegos's OpenWebHMI
 reviewed at `c6176c071ab0f769c5b9a446e861786363c6425e`: typed read-only presentation
 and bounded page rendering. Independently implemented; no external code or text
 copied. OpenHMI uses configured scalar tag rows with per-row quality rather than
-bound JSON datasets, generic columns or sorting.
+bound JSON datasets or generic columns.
 
 `test_tag_grid.py` covers actual models/serializers/field callbacks, formatting,
 quality/type isolation, bounds, UDT references, SQL/HTTP/source and value-write

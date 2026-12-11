@@ -4,6 +4,7 @@
 .tag-grid-search input { min-width: 0; width: 18ch; max-width: 100%; min-height: 44px; font: inherit; }
 .tag-grid-search button { min-height: 44px; font: inherit; }
 .tag-grid-scroll { overflow: auto; width: 100%; }
+.tag-grid-sort { font: inherit; font-weight: inherit; color: inherit; background: transparent; border: 1px solid #888; min-height: 44px; text-align: start; }
 .hmi-tag-grid table { border-collapse: collapse; width: 100%; }
 .hmi-tag-grid caption { text-align: start; padding-bottom: 6px; }
 .hmi-tag-grid :is(th,td) { text-align: start; padding: 8px; border-bottom: 1px solid #999; overflow-wrap: anywhere; max-width: 35ch; }

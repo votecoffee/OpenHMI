@@ -5,22 +5,33 @@ import { formatNumeric } from './control-common.jsx';
 import { useGridPage } from './grid-page-state.jsx';
 import { gridColumns, gridColumnNames } from './grid-columns.mjs';
 import { filterGridRows } from './grid-search.mjs';
+import { sortGridRows } from './grid-sort.mjs';
 import './tag-grid.css';
 
-export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled = false, columns: configuredColumns }) {
+export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled = false, sort_enabled = false, columns: configuredColumns }) {
   const live = useContext(Live), { text, ui, language } = useLocalization();
   const size = Number.isInteger(page_size) && page_size >= 1 && page_size <= 50 ? page_size : 10;
-  const membership = JSON.stringify([id, search_enabled, rows.map(row => row.id)]);
+  const columns = gridColumns(configuredColumns);
+  const membership = JSON.stringify([id, search_enabled, sort_enabled, rows.map(row => row.id), columns.map(column => column.key)]);
   const [search, setSearch] = useState({ membership, query: '' });
   useEffect(() => setSearch(previous => previous.membership === membership ? previous : { membership, query: '' }), [membership]);
   const query = search_enabled && search.membership === membership ? search.query : '';
-  const matches = filterGridRows(rows, query, row => text(`control.${id}.row.${row.id}.label`, row.label));
-  const [selected, setPage] = useGridPage(id, JSON.stringify(query ? [size, rows.map(row => row.id), query] : [size, rows.map(row => row.id)]));
+  const [sorting, setSorting] = useState({ membership, key: '', direction: '' });
+  useEffect(() => setSorting(previous => previous.membership === membership ? previous : { membership, key: '', direction: '' }), [membership]);
+  const order = sort_enabled && sorting.membership === membership ? sorting : { key: '', direction: '' };
+  const rowLabel = row => text(`control.${id}.row.${row.id}.label`, row.label);
+  const matches = sortGridRows(filterGridRows(rows, query, rowLabel), order.key, order.direction, language.code, rowLabel);
+  const [selected, setPage] = useGridPage(id, JSON.stringify(query || order.key ? [size, rows.map(row => row.id), query, order.key, order.direction] : [size, rows.map(row => row.id)]));
   const pages = Math.max(1, Math.ceil(matches.length / size));
   const page = Math.min(selected, pages - 1);
-  const columns = gridColumns(configuredColumns), unitColumn = columns.some(column => column.key === 'unit');
+  const unitColumn = columns.some(column => column.key === 'unit');
   const heading = column => text(`control.${id}.column.${column.key}`, column.label === gridColumnNames[column.key]
     ? ui({ name: 'gridName', value: 'gridValue', quality: 'gridQuality', unit: 'gridUnits', tag: 'gridTag' }[column.key]) : column.label);
+  function sort(key) {
+    setPage(0);
+    const direction = order.key !== key || !order.direction ? 'ascending' : order.direction === 'ascending' ? 'descending' : '';
+    setSorting({ membership, key: direction ? key : '', direction });
+  }
   return <article className="hmi-control hmi-tag-grid" data-control="tag_grid">
     {search_enabled && <div className="tag-grid-search">
       <label>{ui('gridSearch')}<input type="search" value={query} maxLength={200}
@@ -29,7 +40,14 @@ export function TagGrid({ id, label, rows = [], page_size = 10, search_enabled =
       <span role="status">{ui('gridMatches', { count: matches.length, total: rows.length })}</span>
     </div>}
     <div className="tag-grid-scroll"><table><caption className="hmi-label">{text(`control.${id}.label`, label)}</caption>
-      <thead><tr>{columns.map(column => <th key={column.key} scope="col">{heading(column)}</th>)}</tr></thead>
+      <thead><tr>{columns.map(column => {
+        const sortable = sort_enabled && ['name', 'tag'].includes(column.key);
+        const direction = order.key === column.key ? order.direction : 'none';
+        return <th key={column.key} scope="col" aria-sort={sortable ? direction : undefined}>{sortable
+          ? <button type="button" className="tag-grid-sort" aria-label={ui('gridSortBy', { column: heading(column) })} onClick={() => sort(column.key)}>
+            {heading(column)} <span aria-hidden="true">{direction === 'ascending' ? '▲' : direction === 'descending' ? '▼' : '↕'}</span></button>
+          : heading(column)}</th>;
+      })}</tr></thead>
       <tbody>{matches.length === 0 && <tr><td colSpan={columns.length}>{ui('gridNoMatches')}</td></tr>}{matches.slice(page * size, (page + 1) * size).map(row => {
         const sample = tagValue(live, row.tag, row.value_type);
         const clipped = sample.valid && row.value_type === 'string' && sample.value.length > 2000;
@@ -66,4 +84,8 @@ export function TagGridFields({ value = [], onChange, catalog }) {
 
 export function GridSearchField({ value = false, onChange }) {
   return <label><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} />Allow row search</label>;
+}
+
+export function GridSortField({ value = false, onChange }) {
+  return <label><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} />Allow name/tag sorting</label>;
 }

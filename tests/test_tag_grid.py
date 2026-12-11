@@ -24,6 +24,32 @@ TAGS = [dict(name='Value', type='number', initial=12.5), dict(name='Ready', type
 class TagGridTests(unittest.TestCase):
     fixture = fixtures.SourceReconciliationTests.fixture
 
+    def test_sort_contract_static_translated_names_stable_ties_and_defaults(self):
+        legacy = TagGridControl.model_validate(CONTROL)
+        self.assertNotIn('sort_enabled', legacy.model_dump())
+        self.assertEqual(legacy.model_dump(), TagGridControl.model_validate({**CONTROL, 'sort_enabled': False}).model_dump())
+        configured = TagGridControl.model_validate({**CONTROL, 'sort_enabled': True,
+            'rows': [*ROWS, {**ROWS[0], 'id': 'duplicate'}]})
+        project = Project(title='Sorting', controls=[configured], tags=TAGS)
+        result = frontend('tag_grid', control=configured.model_dump(), project=project.model_dump(),
+            lives=[dict(connected=True, values={'Value': 12.5, 'Ready': False, 'Code': '0012'})],
+            catalog=dict(tags=[dict(name=item['name'], type=item['type']) for item in TAGS]),
+            labels={'value': '设备10', 'ready': '设备2', 'code': '设备1', 'duplicate': '设备10'}, language='zh',
+            sorts=[dict(key='name', direction=direction) for direction in ('ascending', 'descending', '')]
+                + [dict(key='tag', direction='ascending'), dict(key='value', direction='ascending'),
+                   dict(key='name', direction='ascending', language='en-12')])
+        self.assertEqual(result['sorted'], [['code', 'ready', 'value', 'duplicate'], ['value', 'duplicate', 'ready', 'code'],
+            ['value', 'ready', 'code', 'duplicate'], ['code', 'ready', 'value', 'duplicate'], ['value', 'ready', 'code', 'duplicate'],
+            ['code', 'ready', 'value', 'duplicate']])
+        self.assertIs(result['sortEdited'], True)
+        self.assertEqual(Project.model_validate(result['project']).controls[0], configured)
+        self.assertTrue(result['resolved']['sort_enabled'])
+        self.assertIn('aria-sort="none"', result['html'][0])
+        self.assertEqual(referenced_tags(configured.model_dump()), referenced_tags(legacy.model_dump()))
+        for bad in ('true', 1, None):
+            with self.subTest(value=bad), self.assertRaises(ValidationError):
+                TagGridControl.model_validate({**CONTROL, 'sort_enabled': bad})
+
     def test_search_contract_unicode_and_legacy_hash(self):
         legacy = TagGridControl.model_validate(CONTROL)
         self.assertNotIn('search_enabled', legacy.model_dump())
@@ -94,7 +120,7 @@ class TagGridTests(unittest.TestCase):
     def test_sql_http_binding_source_and_readonly_boundary(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         app, client, _, _, _, _ = self.fixture(root)
-        configured = {**CONTROL, 'search_enabled': True, 'columns': [dict(key=key, label=label) for key, label in
+        configured = {**CONTROL, 'search_enabled': True, 'sort_enabled': True, 'columns': [dict(key=key, label=label) for key, label in
             [('value', 'Reading'), ('name', 'Name'), ('quality', '状态'), ('unit', 'Units'), ('tag', 'Tag')]]}
         project = dict(title='Grid', controls=[configured], tags=TAGS)
         before = app.state.store.snapshot()

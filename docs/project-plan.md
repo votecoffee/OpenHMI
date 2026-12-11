@@ -1330,6 +1330,16 @@ not close hardware or operator acceptance gates.
      workflows plus the extended grid case and asset/repo checks pass. Source
      feature only; Alpha 2 assets unchanged. Pilot stays offline, no PLC or soak.
 
+128. Added #24's optional grid Name/Tag sorting: numeric-aware translated labels,
+     stable configured-order ties, ascending/descending/original cycle and visible/
+     accessible direction cues. Search/paging compose locally, quality and screen
+     demand remain unchanged, and hidden columns/options/tab return reset the sort.
+     Browser-rejected locale codes fall back to English without a renderer crash.
+     Strict saved true/default-false hash contracts, actual checkbox/SQL/source/UDT
+     round trips and 37 focused tests pass; three headless workflows plus extended
+     column/option/locale checks pass. README/guide updated; Alpha 2 unchanged.
+     General data/value sorting remains separate; pilot offline, no PLC or soak.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.
