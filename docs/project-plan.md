@@ -1551,6 +1551,12 @@ not close hardware or operator acceptance gates.
      recovery and same-person approval/image/production-copy checks pass. Docs
      updated; source only, Alpha 2 unchanged, no PLC or soak.
 
+153. Published [Alpha 3](releases/v0.1.0-alpha.3.md) from clean source
+     `698bf37`. The Windows EXE and portable ZIP include the live-grid additions
+     and refactors through checkpoint 152. The browser build, 40 targeted tests
+     and three packaged checks passed. All four public assets matched local
+     checksums. Target-station and controller commissioning remain open.
+
 The current control/router/driver/schema-store and live-snapshot separation baseline is delivered.
 Recipe HTTP separation, current JSON/download checks and fixed offline candidate,
 process/browser, managed-stop and bounded watchdog qualifications are delivered.

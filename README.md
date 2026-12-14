@@ -4,7 +4,7 @@
 
 Build and change an HMI live, without web development skills. Customize it with Python.
 
-**[Download Windows EXE](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.exe)** · [Portable ZIP](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.zip) · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.2)
+**[Download Windows EXE](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.3/OpenHMI-0.1.0a3-windows-x64.exe)** · [Portable ZIP](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.3/OpenHMI-0.1.0a3-windows-x64.zip) · [Release notes](https://github.com/votecoffee/OpenHMI/releases/tag/v0.1.0-alpha.3)
 
 <img src="docs/media/application.png" alt="OpenHMI running a local mixing-cell screen with a tank, gauge, live trend, bounded input and alarm controls" width="1440" />
 
@@ -84,15 +84,15 @@ logic, memory-copy behavior and hardware acceptance remain open.
 ### Portable Windows preview
 
 The portable Windows x64 package includes Python, dependencies and browser assets.
-For the [single-file executable](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.exe),
+For the [single-file executable](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.3/OpenHMI-0.1.0a3-windows-x64.exe),
 no extraction or installation is needed:
 
 ```powershell
-.\OpenHMI-0.1.0a2-windows-x64.exe --open-browser
+.\OpenHMI-0.1.0a3-windows-x64.exe --open-browser
 ```
 
 Or use the ZIP bundle:
-[Download the portable app](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.2/OpenHMI-0.1.0a2-windows-x64.zip),
+[Download the portable app](https://github.com/votecoffee/OpenHMI/releases/download/v0.1.0-alpha.3/OpenHMI-0.1.0a3-windows-x64.zip),
 extract the complete ZIP, open its `OpenHMI` folder, then run:
 
 ```powershell
@@ -222,14 +222,13 @@ current highlight. It issues no commands and does not infer completion. See
 and Tag columns, per-row formatting and mandatory quality. A bad tag leaves
 healthy rows visible. It is read-only and
 uses the shared screen subscription. See [live tag grids](docs/tag-grid.md).
-Current source shows an all-row quality summary when unavailable rows are hidden
+Alpha 3 shows an all-row quality summary when unavailable rows are hidden
 by paging or search, with a read-only live review of the affected row names.
-Current source also offers **Allow row search** for local name/tag filtering,
+It also offers **Allow row search** for local name/tag filtering,
 and **Allow name/tag sorting** for stable translated-name or logical-tag order.
 **Allow snapshot CSV export** adds a local download of matching rows across pages,
 with displayed formatting, quality and sample/export times.
-These options preserve acquisition/quality and are off by default;
-the published Alpha 2 binaries predate these additions.
+These options preserve acquisition and quality reporting and are off by default.
 
 In freeform layout, **Pack into tabs** groups selected controls into named panels.
 Hidden widgets unmount; unsent edits reset, while a grid's page survives panel
